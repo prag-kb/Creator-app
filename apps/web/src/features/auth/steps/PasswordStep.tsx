@@ -15,8 +15,10 @@ type PasswordStepProps = {
   onEdit: () => void;
   /** Goes to 3b-r1 (reset password request). */
   onForgotPassword: () => void;
-  /** Logged in: the modal closes and the app moves on to 3f. */
+  /** Logged in: the app moves on to 3f. */
   onLoggedIn: () => void;
+  /** True while 3f is loading: keeps "Log In" in its loading state. */
+  isFinishing?: boolean;
 };
 
 /**
@@ -29,6 +31,7 @@ export function PasswordStep({
   onEdit,
   onForgotPassword,
   onLoggedIn,
+  isFinishing = false,
 }: PasswordStepProps) {
   const [password, setPassword] = useState("");
   const login = useFetch(logIn);
@@ -73,7 +76,7 @@ export function PasswordStep({
           type="submit"
           fullWidth
           isDisabled={!parsed.success}
-          isPending={login.loading}
+          isPending={login.loading || isFinishing}
           className={`mt-6 ${authPrimaryButtonClass}`}
         >
           Log In

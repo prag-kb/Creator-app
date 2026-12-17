@@ -13,8 +13,10 @@ type CreatePasswordStepProps = {
   email: string;
   onBack: () => void;
   onEdit: () => void;
-  /** Account created: the modal closes and the app moves on to 3f. */
+  /** Account created: the app moves on to 3f. */
   onAccountCreated: (email: string) => void;
+  /** True while 3f is loading: keeps "Create Account" in its loading state. */
+  isFinishing?: boolean;
 };
 
 /**
@@ -28,6 +30,7 @@ export function CreatePasswordStep({
   onBack,
   onEdit,
   onAccountCreated,
+  isFinishing = false,
 }: CreatePasswordStepProps) {
   const [password, setPassword] = useState("");
   const [hasLeftField, setHasLeftField] = useState(false);
@@ -75,7 +78,7 @@ export function CreatePasswordStep({
           type="submit"
           fullWidth
           isDisabled={!parsed.success}
-          isPending={register.loading}
+          isPending={register.loading || isFinishing}
           className={`mt-6 ${authPrimaryButtonClass}`}
         >
           Create Account

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PmButton, PmModal } from "@/components/ui";
 import { CaretDoubleLeft } from "@/components/icons";
@@ -24,6 +24,10 @@ type AuthModalProps = {
  * Surface/Raised fill, Elevation/MD shadow, centred over a white-washed landing page.
  * Closes with the "««" exit button, Esc, or a click outside the card.
  * The provider remounts this component on every open, so each open starts at 3a.
+ *
+ * On success it does NOT close itself: it navigates to 3f and stays open (button loading,
+ * not dismissable) until the new route replaces the landing page. Closing first left the
+ * landing page exposed and clickable while /onboarding/profile was still loading.
  */
 export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
   const [step, setStep] = useState<AuthStep>({ name: "email" });
@@ -31,19 +35,25 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const router = useRouter();
+  const [isFinishing, startFinishing] = useTransition();
   const backToEmail = () => setStep({ name: "email" });
 
-  /** Signed up / verified: close the card and move on to 3f (Complete your profile). */
+  // Fetch 3f's code while the user is still signing in, so the switch is quick.
+  useEffect(() => {
+    router.prefetch(ROUTES.onboardingProfile);
+  }, [router]);
+
+  /** Logged in / signed up / verified: move on to 3f. `isFinishing` stays true until 3f renders. */
   function finishAuth() {
-    onOpenChange(false);
-    router.push(ROUTES.onboardingProfile);
+    startFinishing(() => router.push(ROUTES.onboardingProfile));
   }
 
   return (
     <PmModal.Backdrop
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      isDismissable
+      isDismissable={!isFinishing}
+      isKeyboardDismissDisabled={isFinishing}
       variant="transparent"
       className="bg-scrim"
     >
@@ -52,6 +62,7 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
         isIconOnly
         variant="outline"
         aria-label="Close sign in"
+        isDisabled={isFinishing}
         onPress={() => onOpenChange(false)}
         className="absolute top-4 right-4 z-10 h-9 w-10 min-w-0 rounded-lg border-border-default text-text-primary [--button-bg:var(--color-surface-raised)] [--button-bg-hover:var(--color-surface-chip)] md:h-9 lg:top-[calc(50%+16px)] lg:right-[122px]"
       >
@@ -69,6 +80,8 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
         className="group/modal sm:p-6 data-[entering=true]:[animation-name:heroui-overlay-fade-in]"
       >
         <PmModal.Dialog className="surface-card w-full overflow-hidden p-0 group-data-[entering=true]/modal:[animation:heroui-overlay-enter-105_250ms_var(--ease-out-quad)] motion-reduce:animate-none sm:w-[560px] sm:max-w-none">
+          {/* While moving on to 3f the card is locked (no Back / Edit / typing); its button keeps loading. */}
+          <div inert={isFinishing} aria-busy={isFinishing}>
           {step.name === "email" && (
             <EmailStep
               defaultEmail={email}
@@ -100,6 +113,7 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
               onEdit={backToEmail}
               onForgotPassword={() => setStep({ name: "reset-request", email: step.email })}
               onLoggedIn={finishAuth}
+              isFinishing={isFinishing}
             />
           )}
           {step.name === "create-password" && (
@@ -108,6 +122,7 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
               onBack={backToEmail}
               onEdit={backToEmail}
               onAccountCreated={finishAuth}
+              isFinishing={isFinishing}
             />
           )}
           {step.name === "otp" && (
@@ -115,6 +130,7 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
               target={step.phone}
               onBack={() => setStep({ name: "phone" })}
               onVerified={finishAuth}
+              isFinishing={isFinishing}
             />
           )}
           {step.name === "reset-request" && (
@@ -133,6 +149,7 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
               onBackToLogIn={() => setStep({ name: "password", email: step.email })}
             />
           )}
+          </div>
         </PmModal.Dialog>
       </PmModal.Container>
     </PmModal.Backdrop>

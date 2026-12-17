@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PmLink } from "@/components/ui";
 import { AuthModalTrigger } from "@/features/auth";
 
 const NAV_ITEMS = ["Nav 1", "Nav 2", "Nav 3", "Nav 4"];
@@ -22,9 +23,12 @@ export function LandingHeader() {
         <ul className="flex items-center gap-8 text-sm text-ink-body">
           {NAV_ITEMS.map((item) => (
             <li key={item}>
-              <a href="#" className="transition-colors hover:text-ink">
+              <PmLink
+                href="#"
+                className="text-sm text-ink-body no-underline transition-colors hover:text-ink hover:no-underline"
+              >
                 {item}
-              </a>
+              </PmLink>
             </li>
           ))}
         </ul>

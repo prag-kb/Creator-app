@@ -26,6 +26,9 @@
 
   --color-border-default: #e2e0e6; /* Border/Default (Figma) */
 
+  --color-slider-track: #e4e3e8; /* Crop photo zoom slider */
+  --color-slider-thumb: #c4c2cc;
+
   --color-scrim: rgb(255 255 255 / 0.8); /* White wash over the landing page behind the auth card */
 
   --shadow-elevation-md: 0 8px 24px -4px rgb(53 50 65 / 0.1), 0 2px 6px rgb(53 50 65 / 0.04); /* Elevation/MD */

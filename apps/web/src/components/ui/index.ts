@@ -17,6 +17,10 @@ export {
   type PmFieldErrorProps,
 } from "./field/PmField";
 export { PmInputOTP, PM_OTP_DIGITS_ONLY, type PmInputOTPProps } from "./otp/PmInputOTP";
+export { PmFileTrigger, type PmFileTriggerProps } from "./file/PmFileTrigger";
+export { PmLink, type PmLinkProps } from "./link/PmLink";
+export { PmSkeleton, type PmSkeletonProps } from "./skeleton/PmSkeleton";
+export { PmSlider, type PmSliderProps } from "./slider/PmSlider";
 export {
   PmModal,
   type PmModalBackdropProps,

@@ -29,6 +29,8 @@ export function ProfileForm() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
+  // Figma's crop frame shows only the crop card over the landing page, so this card hides meanwhile.
+  const [isCropping, setIsCropping] = useState(false);
   const save = useFetch(saveProfile);
 
   const parsed = profileFormSchema.safeParse({ firstName, lastName, username });
@@ -41,7 +43,9 @@ export function ProfileForm() {
   }
 
   return (
-    <main className="surface-card w-full max-w-[440px] px-6 pt-10 pb-8 sm:px-10 sm:pt-12 sm:pb-12">
+    <main
+      className={`surface-card w-full max-w-[440px] px-6 pt-10 pb-8 sm:px-10 sm:pt-12 sm:pb-12 ${isCropping ? "invisible" : ""}`}
+    >
       <header className="text-center">
         <h1 className="text-2xl leading-10 font-semibold text-text-primary">Complete your profile</h1>
         <p className="mt-4 text-[13px] leading-5 text-text-secondary">This is how fans will see you.</p>
@@ -49,7 +53,7 @@ export function ProfileForm() {
 
       <form noValidate onSubmit={handleSubmit}>
         <div className="mt-6 flex justify-center">
-          <AvatarPicker onChange={setAvatar} />
+          <AvatarPicker onChange={setAvatar} onCroppingChange={setIsCropping} />
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3">

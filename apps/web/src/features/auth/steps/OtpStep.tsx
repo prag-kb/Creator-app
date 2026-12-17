@@ -16,12 +16,14 @@ type OtpStepProps = {
   /** Where the code went, in Figma's format: "+91 98765 43210". */
   target: string;
   onBack: () => void;
-  /** Code accepted: the modal closes and the app moves on to 3f. */
+  /** Code accepted: the app moves on to 3f. */
   onVerified: () => void;
+  /** True while 3f is loading: keeps "Verify" in its loading state. */
+  isFinishing?: boolean;
 };
 
 /** 3e — OTP Verification, ACC-004 default and Filled (Active). "Verify" enables at 6 digits. */
-export function OtpStep({ target, onBack, onVerified }: OtpStepProps) {
+export function OtpStep({ target, onBack, onVerified, isFinishing = false }: OtpStepProps) {
   const [code, setCode] = useState("");
   const verify = useFetch(verifyOtp);
   const resend = useFetch(sendOtp);
@@ -102,7 +104,7 @@ export function OtpStep({ target, onBack, onVerified }: OtpStepProps) {
           type="submit"
           fullWidth
           isDisabled={!isComplete}
-          isPending={verify.loading}
+          isPending={verify.loading || isFinishing}
           className={`mt-6 ${authPrimaryButtonClass}`}
         >
           Verify
