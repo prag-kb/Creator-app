@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# builds
+.next/
+dist/
+out/
+.turbo/
+
+# env and secrets
+.env
+.env.*
+!.env.example
+
+# local notes
+TODO.md
+
+# logs and OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# test output
+playwright-report/
+test-results/

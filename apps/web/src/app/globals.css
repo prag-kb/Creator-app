@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/*
+ * Design tokens.
+ * "(Figma)" marks values read from the Properties panel; everything else is
+ * measured from screenshots and may need correcting. Change values here only.
+ * Names mirror the Figma variables (Text/Primary -> --color-text-primary).
+ */
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif; /* Geist (Figma) */
+  --font-lofi: var(--font-inter), ui-sans-serif, system-ui, sans-serif; /* lo-fi landing only */
+}
+
+@theme {
+  /* --- App design system --- */
+  --color-text-primary: #353241; /* Text/Primary (Figma) */
+  --color-text-secondary: #6e6a7c;
+  --color-text-placeholder: #9a97a6;
+  --color-text-disabled: #a8a5b3;
+
+  --color-surface-raised: #ffffff; /* Surface/Raised (Figma) */
+  --color-surface-subtle: #fafaf9; /* Social sign-in buttons */
+  --color-surface-disabled: #e4e3e8; /* Disabled primary button */
+  --color-surface-chip: #efeeea; /* Email chip on 3b */
+
+  --color-border-default: #e2e0e6; /* Border/Default (Figma) */
+
+  --color-scrim: rgb(255 255 255 / 0.8); /* White wash over the landing page behind the auth card */
+
+  --shadow-elevation-md: 0 8px 24px -4px rgb(53 50 65 / 0.1), 0 2px 6px rgb(53 50 65 / 0.04); /* Elevation/MD */
+
+  /* --- Lo-fi landing page --- */
+  --color-page: #fafafa; /* Hero frame fill (Figma) */
+  --color-bar: #f5f5f5;
+  --color-block: #d9d9d9;
+  --color-block-strong: #cccccc;
+  --color-ink: #171717;
+  --color-ink-heading: #2b2b2b;
+  --color-ink-body: #404040;
+  --color-ink-muted: #737373;
+  --color-ink-subtle: #8a8a8a;
+  --color-line: #ebebeb;
+  --color-line-strong: #d4d4d4;
+  --color-graphite: #4a4a4a;
+}
+
+/* Point HeroUI's theme at the Figma tokens, so every HeroUI component matches by default. */
+:root {
+  --foreground: var(--color-text-primary);
+  --muted: var(--color-text-secondary);
+  --border: var(--color-border-default);
+  --separator: var(--color-border-default);
+  --overlay: var(--color-surface-raised);
+
+  --field-background: var(--color-surface-raised);
+  --field-foreground: var(--color-text-primary);
+  --field-placeholder: var(--color-text-placeholder);
+  --field-border: var(--color-border-default);
+  --field-border-width: 1px;
+  --field-radius: 10px;
+  --field-shadow: none;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}

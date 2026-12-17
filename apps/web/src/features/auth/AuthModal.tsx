@@ -1,0 +1,82 @@
+"use client";
+
+import { useState } from "react";
+import { PmButton, PmModal } from "@/components/ui";
+import { CaretDoubleLeft } from "@/components/icons";
+import { lookupAccount } from "./api";
+import { CreatePasswordStep } from "./steps/CreatePasswordStep";
+import { EmailStep } from "./steps/EmailStep";
+import { PasswordStep } from "./steps/PasswordStep";
+
+type AuthModalProps = {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+};
+
+/** Which screen of the auth flow the card shows. More steps (3c, 3e, 3b-r1…) are added here. */
+type AuthStep =
+  | { name: "email" }
+  | { name: "password"; email: string }
+  | { name: "create-password"; email: string };
+
+/**
+ * Figma "Auth Card": 560 fixed width, hug height, radius 24, 1px Border/Default,
+ * Surface/Raised fill, Elevation/MD shadow, centred over a white-washed landing page.
+ * Closes with the "««" exit button, Esc, or a click outside the card.
+ * The provider remounts this component on every open, so each open starts at 3a.
+ */
+export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
+  const [step, setStep] = useState<AuthStep>({ name: "email" });
+  const [email, setEmail] = useState("");
+
+  return (
+    <PmModal.Backdrop
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      isDismissable
+      variant="transparent"
+      className="bg-scrim"
+    >
+      {/* Figma: "««" box to the right of the card (x≈1276, just below centre at 1440×960). Top-right on smaller screens. */}
+      <PmButton
+        isIconOnly
+        variant="outline"
+        aria-label="Close sign in"
+        onPress={() => onOpenChange(false)}
+        className="absolute top-4 right-4 z-10 h-9 w-10 min-w-0 rounded-lg border-border-default text-text-primary [--button-bg:var(--color-surface-raised)] [--button-bg-hover:var(--color-surface-chip)] md:h-9 lg:top-[calc(50%+16px)] lg:right-[122px]"
+      >
+        <CaretDoubleLeft />
+      </PmButton>
+
+      {/*
+        HeroUI scales the full-screen container to 105% on open. With scroll="outside" that briefly
+        overflows the backdrop, a 10px scrollbar appears, and the card jumps 5px right when it goes.
+        So the container only fades, and the card itself does the scale-in (it never overflows).
+      */}
+      <PmModal.Container
+        placement="center"
+        scroll="outside"
+        className="group/modal sm:p-6 data-[entering=true]:[animation-name:heroui-overlay-fade-in]"
+      >
+        <PmModal.Dialog className="w-full overflow-hidden rounded-[24px] border border-border-default bg-surface-raised p-0 shadow-elevation-md group-data-[entering=true]/modal:[animation:heroui-overlay-enter-105_250ms_var(--ease-out-quad)] motion-reduce:animate-none sm:w-[560px] sm:max-w-none">
+          {step.name === "email" && (
+            <EmailStep
+              defaultEmail={email}
+              onContinue={async (value) => {
+                setEmail(value);
+                const { exists } = await lookupAccount(value);
+                setStep({ name: exists ? "password" : "create-password", email: value });
+              }}
+            />
+          )}
+          {step.name === "password" && (
+            <PasswordStep email={step.email} onBack={() => setStep({ name: "email" })} />
+          )}
+          {step.name === "create-password" && (
+            <CreatePasswordStep email={step.email} onBack={() => setStep({ name: "email" })} />
+          )}
+        </PmModal.Dialog>
+      </PmModal.Container>
+    </PmModal.Backdrop>
+  );
+}
