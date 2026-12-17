@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Cropper, { type Area, type Point } from "react-easy-crop";
-import { useElementWidth } from "@/hooks/useElementWidth";
+import { useElementSize } from "@/hooks/useElementSize";
 
 export type ImageCropArea = Area;
 
@@ -40,7 +40,7 @@ export function ImageCropper({
   className = "",
 }: ImageCropperProps) {
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
-  const [frameRef, frameWidth] = useElementWidth<HTMLDivElement>();
+  const [frameRef, { width: frameWidth }] = useElementSize<HTMLDivElement>();
   const cropDiameter = Math.round(frameWidth * cropRatio);
 
   return (

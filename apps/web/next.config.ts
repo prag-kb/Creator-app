@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Hide Next.js's "N" development badge. Compile / runtime errors still pop up in development.
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -5,4 +5,6 @@ export const ROUTES = {
   onboardingProfile: "/onboarding/profile",
   /** 3g — Here's your website (after 3f Continue). */
   onboardingWebsite: "/onboarding/website",
+  /** Dashboard: Bookings is its first screen (C0 / C1). */
+  dashboard: "/bookings",
 } as const;

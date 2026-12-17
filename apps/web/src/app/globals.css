@@ -12,7 +12,12 @@
   --font-lofi: var(--font-inter), ui-sans-serif, system-ui, sans-serif; /* lo-fi landing only */
 }
 
-@theme {
+/*
+ * `static`: always output every token as a CSS variable. Without it Tailwind only outputs the
+ * ones it sees used, and it can miss tokens used only inside var(...) in arbitrary classes
+ * (e.g. [--button-bg:var(--color-brand)]): the dev server dropped --color-brand that way.
+ */
+@theme static {
   /* --- App design system --- */
   --color-text-primary: #353241; /* Text/Primary (Figma) */
   --color-text-secondary: #6e6a7c;
@@ -25,6 +30,8 @@
   --color-surface-chip: #efeeea; /* Email chip on 3b */
 
   --color-border-default: #e2e0e6; /* Border/Default (Figma) */
+
+  --color-brand: #5b3df5; /* Brand purple: "Complete Building the Website", creator site default accent */
 
   --color-slider-track: #e4e3e8; /* Crop photo zoom slider */
   --color-slider-thumb: #c4c2cc;

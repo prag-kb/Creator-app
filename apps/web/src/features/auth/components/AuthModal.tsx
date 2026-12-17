@@ -5,13 +5,10 @@ import { useRouter } from "next/navigation";
 import { PmButton, PmModal } from "@/components/ui";
 import { CaretDoubleLeft } from "@/components/icons";
 import { ROUTES } from "@/lib/routes";
-import { CreatePasswordStep } from "../steps/CreatePasswordStep";
-import { EmailStep } from "../steps/EmailStep";
 import { OtpStep } from "../steps/OtpStep";
 import { PasswordStep } from "../steps/PasswordStep";
-import { PhoneStep } from "../steps/PhoneStep";
-import { ResetRequestStep } from "../steps/ResetRequestStep";
-import { ResetSentStep } from "../steps/ResetSentStep";
+import { ResetPasswordStep } from "../steps/ResetPasswordStep";
+import { SignInStep } from "../steps/SignInStep";
 import type { AuthStep } from "../types";
 
 type AuthModalProps = {
@@ -82,73 +79,92 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
         <PmModal.Dialog className="surface-card w-full overflow-hidden p-0 group-data-[entering=true]/modal:[animation:heroui-overlay-enter-105_250ms_var(--ease-out-quad)] motion-reduce:animate-none sm:w-[560px] sm:max-w-none">
           {/* While moving on to 3f the card is locked (no Back / Edit / typing); its button keeps loading. */}
           <div inert={isFinishing} aria-busy={isFinishing}>
-          {step.name === "email" && (
-            <EmailStep
-              defaultEmail={email}
-              onAccountResolved={(account) => {
-                setEmail(account.email);
-                setStep(
-                  account.exists
-                    ? { name: "password", email: account.email }
-                    : { name: "create-password", email: account.email },
-                );
-              }}
-              onUseMobile={() => setStep({ name: "phone" })}
-            />
-          )}
-          {step.name === "phone" && (
-            <PhoneStep
-              defaultPhone={phone}
-              onUseEmail={backToEmail}
-              onCodeSent={({ raw, display }) => {
-                setPhone(raw);
-                setStep({ name: "otp", phone: display });
-              }}
-            />
-          )}
-          {step.name === "password" && (
-            <PasswordStep
-              email={step.email}
-              onBack={backToEmail}
-              onEdit={backToEmail}
-              onForgotPassword={() => setStep({ name: "reset-request", email: step.email })}
-              onLoggedIn={finishAuth}
-              isFinishing={isFinishing}
-            />
-          )}
-          {step.name === "create-password" && (
-            <CreatePasswordStep
-              email={step.email}
-              onBack={backToEmail}
-              onEdit={backToEmail}
-              onAccountCreated={finishAuth}
-              isFinishing={isFinishing}
-            />
-          )}
-          {step.name === "otp" && (
-            <OtpStep
-              target={step.phone}
-              onBack={() => setStep({ name: "phone" })}
-              onVerified={finishAuth}
-              isFinishing={isFinishing}
-            />
-          )}
-          {step.name === "reset-request" && (
-            <ResetRequestStep
-              email={step.email}
-              onBack={() => setStep({ name: "password", email: step.email })}
-              onEdit={backToEmail}
-              onSent={(sentTo) => setStep({ name: "reset-sent", email: sentTo })}
-            />
-          )}
-          {step.name === "reset-sent" && (
-            <ResetSentStep
-              email={step.email}
-              onBack={() => setStep({ name: "reset-request", email: step.email })}
-              onEdit={backToEmail}
-              onBackToLogIn={() => setStep({ name: "password", email: step.email })}
-            />
-          )}
+            {/* 3a / 3a-phone. `key` resets the field when switching method. */}
+            {step.name === "email" && (
+              <SignInStep
+                key="email"
+                method="email"
+                defaultValue={email}
+                onSwitchMethod={() => setStep({ name: "phone" })}
+                onAccountResolved={(account) => {
+                  setEmail(account.email);
+                  setStep(
+                    account.exists
+                      ? { name: "password", email: account.email }
+                      : { name: "create-password", email: account.email },
+                  );
+                }}
+              />
+            )}
+            {step.name === "phone" && (
+              <SignInStep
+                key="phone"
+                method="phone"
+                defaultValue={phone}
+                onSwitchMethod={backToEmail}
+                onCodeSent={({ raw, display }) => {
+                  setPhone(raw);
+                  setStep({ name: "otp", phone: display });
+                }}
+              />
+            )}
+
+            {/* 3b / 3c */}
+            {step.name === "password" && (
+              <PasswordStep
+                key="login"
+                mode="login"
+                email={step.email}
+                onBack={backToEmail}
+                onEdit={backToEmail}
+                onForgotPassword={() => setStep({ name: "reset-request", email: step.email })}
+                onSuccess={finishAuth}
+                isFinishing={isFinishing}
+              />
+            )}
+            {step.name === "create-password" && (
+              <PasswordStep
+                key="create"
+                mode="create"
+                email={step.email}
+                onBack={backToEmail}
+                onEdit={backToEmail}
+                onSuccess={finishAuth}
+                isFinishing={isFinishing}
+              />
+            )}
+
+            {/* 3e */}
+            {step.name === "otp" && (
+              <OtpStep
+                target={step.phone}
+                onBack={() => setStep({ name: "phone" })}
+                onVerified={finishAuth}
+                isFinishing={isFinishing}
+              />
+            )}
+
+            {/* 3b-r1 / 3b-r2 */}
+            {step.name === "reset-request" && (
+              <ResetPasswordStep
+                key="request"
+                stage="request"
+                email={step.email}
+                onBack={() => setStep({ name: "password", email: step.email })}
+                onEdit={backToEmail}
+                onSent={(sentTo) => setStep({ name: "reset-sent", email: sentTo })}
+              />
+            )}
+            {step.name === "reset-sent" && (
+              <ResetPasswordStep
+                key="sent"
+                stage="sent"
+                email={step.email}
+                onBack={() => setStep({ name: "reset-request", email: step.email })}
+                onEdit={backToEmail}
+                onBackToLogIn={() => setStep({ name: "password", email: step.email })}
+              />
+            )}
           </div>
         </PmModal.Dialog>
       </PmModal.Container>

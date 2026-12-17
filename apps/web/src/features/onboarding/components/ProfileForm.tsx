@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { PmButton, PmInput, PmLabel, PmTextField } from "@/components/ui";
 import { useFetch } from "@/hooks/useFetch";
@@ -32,14 +32,16 @@ export function ProfileForm() {
   // Figma's crop frame shows only the crop card over the landing page, so this card hides meanwhile.
   const [isCropping, setIsCropping] = useState(false);
   const save = useFetch(saveProfile);
+  // Stays true until 3g has rendered, so this card (and its loading button) never leaves a gap.
+  const [isLeaving, startLeaving] = useTransition();
 
   const parsed = profileFormSchema.safeParse({ firstName, lastName, username });
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (save.loading || !parsed.success) return;
+    if (save.loading || isLeaving || !parsed.success) return;
     const result = await save.execute({ ...parsed.data, avatar });
-    if (result.ok) router.push(ROUTES.onboardingWebsite);
+    if (result.ok) startLeaving(() => router.push(ROUTES.onboardingWebsite));
   }
 
   return (
@@ -112,7 +114,7 @@ export function ProfileForm() {
           type="submit"
           fullWidth
           isDisabled={!parsed.success}
-          isPending={save.loading}
+          isPending={save.loading || isLeaving}
           className={`mt-5 ${primaryButtonClass}`}
         >
           Continue

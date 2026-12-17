@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { PM_OTP_DIGITS_ONLY, PmButton, PmInputOTP, PmModal } from "@/components/ui";
+import { PM_OTP_DIGITS_ONLY, PmButton, PmInputOTP } from "@/components/ui";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useFetch } from "@/hooks/useFetch";
 import { sendOtp, verifyOtp } from "../api/authApi";
-import { AuthBackButton } from "../components/AuthBackButton";
+import { AuthCardHeader } from "../components/AuthCardHeader";
 import { authPrimaryButtonClass } from "../styles";
 import { AUTH_MESSAGES, OTP_LENGTH, otpFormSchema } from "../zSchema";
 
@@ -50,14 +50,12 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
 
   return (
     <div className="px-6 pt-8 pb-8 sm:px-12 sm:pt-10 sm:pb-12">
-      <AuthBackButton onBack={onBack} />
-
-      <PmModal.Heading className="mt-6 text-base leading-6 font-semibold text-text-primary">
-        Enter verification code
-      </PmModal.Heading>
-      <p className="mt-1 text-sm leading-6 text-text-secondary">
-        We sent a {OTP_LENGTH}-digit code to {target}.
-      </p>
+      <AuthCardHeader
+        variant="step"
+        title="Enter verification code"
+        subtitle={`We sent a ${OTP_LENGTH}-digit code to ${target}.`}
+        onBack={onBack}
+      />
 
       <form noValidate onSubmit={handleSubmit} className="mt-6">
         <PmInputOTP
