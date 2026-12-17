@@ -11,7 +11,7 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
       <div inert>
         <LandingPage />
       </div>
-      <div className="fixed inset-0 z-10 overflow-y-auto overscroll-contain bg-scrim">
+      <div className="fixed inset-0 z-10 overflow-y-auto overscroll-contain scrim">
         <div className="flex min-h-full items-center justify-center p-4 sm:p-6">{children}</div>
       </div>
     </>

@@ -78,7 +78,7 @@ export function AvatarPicker({ onChange, onCroppingChange, showRequired = false 
         isIconOnly
         aria-label={previewUrl ? "Change profile photo" : "Add profile photo"}
         className={`relative size-[90px] min-w-0 rounded-full p-0 text-text-primary [--button-bg-hover:transparent] md:size-[90px] ${
-          error ? "ring-2 ring-danger" : ""
+          error ? "ring-2 ring-border-error" : ""
         }`}
       >
         {previewUrl ? (
@@ -88,6 +88,20 @@ export function AvatarPicker({ onChange, onCroppingChange, showRequired = false 
           <AvatarUpload className="size-[90px]" />
         )}
       </FileUpload>
+
+      {/* Figma PRO-002: once a photo is in, "Replace Photo" sits 6px under the avatar. */}
+      {previewUrl && (
+        <FileUpload
+          name="avatar"
+          accept={AVATAR_TYPES}
+          maxSizeBytes={AVATAR_MAX_BYTES}
+          onSelect={handleSelect}
+          onReject={handleReject}
+          className="mt-1.5 h-auto min-w-0 px-0 text-[13px] leading-4 font-medium text-text-secondary [--button-bg-hover:transparent] hover:text-text-primary hover:underline md:h-auto"
+        >
+          Replace Photo
+        </FileUpload>
+      )}
 
       {error && (
         <ErrorText announce className="mt-3">

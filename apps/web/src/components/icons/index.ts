@@ -20,14 +20,16 @@ import GoogleLogoSvg from "@public/g_logo.svg";
 import PasswordVisibilityToggleSvg from "@public/Password Visibility Toggle.svg";
 
 /**
- * The only entry point for icons. Each one is a Figma SVG export in /public, turned into a
+ * The only entry point for icons. Each one is a Figma SVG export in /public (user exports in the
+ * root; icons exported straight from Assignment.fig in /public/icons, added here when a screen
+ * needs them), turned into a
  * React component by SVGR (see next.config.ts). Size defaults to the Figma export; pass
  * width / height to change it. Single-colour icons follow the text colour (currentColor).
  */
 export type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
 export const AppleLogo = AppleLogoSvg as IconComponent;
-/** TEMPORARY file: replace public/arrow_left.svg with the Figma export of the "←" arrow. */
+/** "←" back arrow: Figma Icon/ArrowLeft, exported from Assignment.fig. */
 export const ArrowLeft = ArrowLeftSvg as IconComponent;
 /** 90×90 empty avatar with the "+" badge (3f). The badge follows the text colour. */
 export const AvatarUpload = AvatarUploadSvg as IconComponent;

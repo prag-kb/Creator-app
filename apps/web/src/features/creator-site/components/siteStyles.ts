@@ -1,6 +1,6 @@
-/** Buttons filled with the creator's chosen colour (set as --site-accent on the site root). */
+/** Buttons filled with the creator's chosen colour (--site-accent / --site-accent-hover on the site root). */
 export const accentButtonClass =
-  "[--button-bg:var(--site-accent)] [--button-bg-hover:var(--site-accent)] [--button-fg:white] hover:opacity-90";
+  "[--button-bg:var(--site-accent)] [--button-bg-hover:var(--site-accent-hover)] [--button-fg:white]";
 
 /** White button with a light border (Connect, Members Only…). */
 export const outlineButtonClass =

@@ -9,12 +9,15 @@ const figtree = Figtree({ subsets: ["latin"], display: "swap" });
 const dmSans = DM_Sans({ subsets: ["latin"], display: "swap" });
 const urbanist = Urbanist({ subsets: ["latin"], display: "swap" });
 
-/** Swatch colours (estimated from the Figma screenshot). The first one is the default. */
+/**
+ * Swatch colours: Figma's "Accent Color" variable modes (Accent/Primary + Accent/PrimaryHover).
+ * The first one is the default.
+ */
 export const SITE_COLORS = [
-  { id: "purple", label: "Purple", value: "#5b3df5" },
-  { id: "charcoal", label: "Charcoal", value: "#111111" },
-  { id: "orange", label: "Orange", value: "#f25c05" },
-  { id: "red", label: "Red", value: "#ef3b2d" },
+  { id: "purple", label: "Purple", value: "#592eff", hover: "#3f1fd1" }, // purple/600, purple/700
+  { id: "charcoal", label: "Charcoal", value: "#2b2b2b", hover: "#4a4a4a" }, // accent/charcoal(-hover)
+  { id: "orange", label: "Orange", value: "#ff4d00", hover: "#c23a00" }, // accent/flare-orange(-hover)
+  { id: "red", label: "Red", value: "#e9281f", hover: "#b91a12" }, // accent/signal-red(-hover)
 ] as const;
 
 /** Font choices. Geist is the app font (already loaded in the root layout). */

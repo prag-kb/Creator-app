@@ -38,7 +38,8 @@ const METHODS = {
 
 const socialButtonClass =
   "h-10 w-full gap-2.5 rounded-[10px] border border-border-default text-sm font-semibold md:h-10 " +
-  "[--button-bg:var(--color-surface-subtle)] [--button-bg-hover:var(--color-border-default)] [--button-fg:var(--color-text-primary)]";
+  // Figma Button "Secondary": Action/Secondary, hover Action/SecondaryHover, pressed Action/SecondaryPressed.
+  "[--button-bg:var(--color-action-secondary)] [--button-bg-hover:var(--color-action-secondary-hover)] [--button-bg-pressed:var(--color-action-secondary-pressed)] [--button-fg:var(--color-text-primary)]";
 
 /** Phone field: keeps only digits and one leading "+", capped at 13 characters ("+919876543210"). */
 function cleanPhoneInput(value: string) {

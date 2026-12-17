@@ -22,6 +22,7 @@ export type CreatorSiteProps = {
 export function CreatorSite({ theme, avatarSrc }: CreatorSiteProps) {
   const style = {
     "--site-accent": siteColor(theme.colorId).value,
+    "--site-accent-hover": siteColor(theme.colorId).hover,
     fontFamily: siteFont(theme.fontId).fontFamily,
   } as CSSProperties;
 

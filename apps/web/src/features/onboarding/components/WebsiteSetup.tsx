@@ -170,7 +170,7 @@ export function WebsiteSetup() {
           isDisabled={isBusy && leavingVia !== "complete"}
           isPending={save.loading || leavingVia === "complete"}
           onPress={handleComplete}
-          className="h-16 w-full rounded-lg px-9 text-sm sm:w-auto font-medium [--button-bg-hover:var(--color-brand)] [--button-bg:var(--color-brand)] [--button-fg:white] hover:opacity-90 md:h-16"
+          className="h-16 w-full rounded-lg px-9 text-sm sm:w-auto font-medium [--button-bg-hover:var(--color-action-primary-hover)] [--button-bg:var(--color-action-primary)] [--button-fg:var(--color-text-inverse)] md:h-16"
         >
           Complete Building the Website
         </PmButton>

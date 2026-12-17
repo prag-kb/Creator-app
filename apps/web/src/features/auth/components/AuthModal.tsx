@@ -52,7 +52,7 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
       isDismissable={!isFinishing}
       isKeyboardDismissDisabled={isFinishing}
       variant="transparent"
-      className="bg-scrim"
+      className="scrim"
     >
       {/* Figma: "««" box to the right of the card (x≈1276, just below centre at 1440×960). Top-right on smaller screens. */}
       <PmButton

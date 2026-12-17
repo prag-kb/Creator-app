@@ -12,10 +12,11 @@ out/
 .env.*
 !.env.example
 
-# local notes and tool settings
+# local notes, tool settings and design source
 TODO.md
 scenarios_missed.md
 .claude/
+*.fig
 
 # logs and OS files
 npm-debug.log*
