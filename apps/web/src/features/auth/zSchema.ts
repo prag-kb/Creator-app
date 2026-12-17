@@ -8,7 +8,8 @@ import { z } from "zod";
 /** Copy taken from Figma. */
 export const AUTH_MESSAGES = {
   invalidEmail: "Please enter a valid email address.", // 3a error state
-  passwordHint: "Use 8+ characters with a mix of letters, numbers & symbols.", // 3c hint
+  passwordHint: "Use 8+ characters with a mix of letters, numbers & symbols.", // 3c hint (grey)
+  passwordRules: "Password must be 8+ characters and include a letter, a number, and a symbol.", // 3c error state
   passwordRequired: "Enter your password.",
   incorrectPassword: "Incorrect password. Try again or reset it.", // 3b error state (copy from the Figma file)
   otpMismatch: "That code didn't match. Try again.", // 3e error state (copy from the Figma file)
@@ -30,11 +31,11 @@ export const PASSWORD_RULES = {
 
 export const newPasswordField = z
   .string()
-  .refine(PASSWORD_RULES.minLength, { error: AUTH_MESSAGES.passwordHint })
-  .refine(PASSWORD_RULES.maxLength, { error: AUTH_MESSAGES.passwordHint })
-  .refine(PASSWORD_RULES.hasLetter, { error: AUTH_MESSAGES.passwordHint })
-  .refine(PASSWORD_RULES.hasNumber, { error: AUTH_MESSAGES.passwordHint })
-  .refine(PASSWORD_RULES.hasSymbol, { error: AUTH_MESSAGES.passwordHint });
+  .refine(PASSWORD_RULES.minLength, { error: AUTH_MESSAGES.passwordRules })
+  .refine(PASSWORD_RULES.maxLength, { error: AUTH_MESSAGES.passwordRules })
+  .refine(PASSWORD_RULES.hasLetter, { error: AUTH_MESSAGES.passwordRules })
+  .refine(PASSWORD_RULES.hasNumber, { error: AUTH_MESSAGES.passwordRules })
+  .refine(PASSWORD_RULES.hasSymbol, { error: AUTH_MESSAGES.passwordRules });
 
 /** 3a — Sign in or sign up with email. */
 export const emailFormSchema = z.object({

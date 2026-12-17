@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { PmButton, PmFieldError, PmInput, PmLabel, PmTextField } from "@/components/ui";
 import { AppleLogo, DeviceMobile, Envelope, GoogleLogo } from "@/components/icons";
+import { ErrorText } from "@/components/shared/ErrorText";
 import { useFetch } from "@/hooks/useFetch";
 import { lookupAccount, sendOtp, type AccountLookup } from "../api/authApi";
 import { AuthCardHeader } from "../components/AuthCardHeader";
@@ -146,7 +147,7 @@ export function SignInStep(props: SignInStepProps) {
               placeholder={config.placeholder}
               className={`mt-4 ${authInputClass}`}
             />
-            <PmFieldError className="mt-2 text-sm">{error}</PmFieldError>
+            <PmFieldError className="mt-2">{error && <ErrorText>{error}</ErrorText>}</PmFieldError>
           </PmTextField>
 
           <PmButton

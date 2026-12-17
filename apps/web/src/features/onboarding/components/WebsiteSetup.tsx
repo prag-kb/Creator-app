@@ -64,7 +64,7 @@ export function WebsiteSetup() {
   const isBusy = save.loading || isLeaving;
 
   return (
-    <main className="min-h-dvh bg-white px-4 pt-10 pb-12 sm:px-12">
+    <main className="min-h-dvh bg-white px-4 pt-6 pb-12 sm:px-12">
       <header className="text-center">
         <h1 className="text-[28px] leading-9 font-semibold text-text-primary">Here&apos;s your website</h1>
         <p className="mt-1 text-sm leading-5 text-text-secondary">

@@ -11,6 +11,7 @@ import LinkSimpleSvg from "@public/LinkSimple.svg";
 import NavIconSvg from "@public/nav_icon.svg";
 import PinSvg from "@public/pin.svg";
 import VerificationBadgeSvg from "@public/verification_badge.svg";
+import WarningSvg from "@public/warning.svg";
 import SmallZoomSvg from "@public/small_zoom.svg";
 import BackIconSvg from "@public/back_icon.svg";
 import DeviceMobileSvg from "@public/DeviceMobile.svg";
@@ -44,6 +45,8 @@ export const LinkSimple = LinkSimpleSvg as IconComponent;
 export const NavIcon = NavIconSvg as IconComponent;
 export const Pin = PinSvg as IconComponent;
 export const VerificationBadge = VerificationBadgeSvg as IconComponent;
+/** "⚠" in error messages and the Upload failed state. */
+export const Warning = WarningSvg as IconComponent;
 /** "««" — exits the auth modal. */
 export const CaretDoubleLeft = BackIconSvg as IconComponent;
 export const DeviceMobile = DeviceMobileSvg as IconComponent;

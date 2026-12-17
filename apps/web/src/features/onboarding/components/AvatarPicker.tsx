@@ -3,25 +3,29 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AvatarUpload } from "@/components/icons";
-import { FileUpload } from "@/components/shared/FileUpload";
+import { ErrorText } from "@/components/shared/ErrorText";
+import { FileUpload, type FileRejection } from "@/components/shared/FileUpload";
+import { AVATAR_MAX_BYTES, AVATAR_TYPES, PROFILE_MESSAGES } from "../zSchema";
 import { CropPhotoModal, type PendingPhoto } from "./CropPhotoModal";
 
-const ACCEPTED_TYPES = ["image/png", "image/jpeg"];
-
 type AvatarPickerProps = {
-  /** The cropped photo (what gets uploaded). */
+  /** The cropped, uploaded photo. */
   onChange: (file: File) => void;
   /** True while "Crop your photo" is open (3f hides its card then, as in Figma). */
   onCroppingChange?: (isCropping: boolean) => void;
+  /** Show Figma's "A profile photo is required" (the parent decides when). */
+  showRequired?: boolean;
 };
 
 /**
- * 3f avatar: the Figma "Avatar Upload" circle (90×90). Pick a PNG/JPG -> "Crop your photo"
- * -> "Save Photo" puts the cropped photo in the circle; "Cancel" keeps the previous one.
+ * 3f avatar: the Figma "Avatar Upload" circle (90×90). Pick a PNG/JPG under 5MB -> "Crop your
+ * photo" -> "Save Photo" crops + uploads it into the circle. A rejected file or a missing photo
+ * shows Figma's red ring + "⚠" message.
  */
-export function AvatarPicker({ onChange, onCroppingChange }: AvatarPickerProps) {
+export function AvatarPicker({ onChange, onCroppingChange, showRequired = false }: AvatarPickerProps) {
   const [pending, setPending] = useState<PendingPhoto | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   // Object URLs hold memory until revoked; refs let the unmount cleanup see the latest ones.
   const urls = useRef<{ pending: string | null; preview: string | null }>({ pending: null, preview: null });
 
@@ -33,6 +37,8 @@ export function AvatarPicker({ onChange, onCroppingChange }: AvatarPickerProps) 
     };
   }, []);
 
+  const error = fileError ?? (showRequired && !previewUrl ? PROFILE_MESSAGES.photoRequired : null);
+
   function setPendingPhoto(next: PendingPhoto | null) {
     if (urls.current.pending) URL.revokeObjectURL(urls.current.pending);
     urls.current.pending = next?.url ?? null;
@@ -41,27 +47,39 @@ export function AvatarPicker({ onChange, onCroppingChange }: AvatarPickerProps) 
   }
 
   function handleSelect([file]: File[]) {
+    setFileError(null);
     setPendingPhoto({ file, url: URL.createObjectURL(file) });
   }
 
-  function handleSave(cropped: File) {
+  function handleReject([rejection]: FileRejection[]) {
+    setFileError(
+      rejection.reason === "size" ? PROFILE_MESSAGES.photoTooLarge : PROFILE_MESSAGES.photoWrongType,
+    );
+  }
+
+  function handleSave(uploaded: File) {
     if (urls.current.preview) URL.revokeObjectURL(urls.current.preview);
-    const url = URL.createObjectURL(cropped);
+    const url = URL.createObjectURL(uploaded);
     urls.current.preview = url;
     setPreviewUrl(url);
-    onChange(cropped);
+    setFileError(null);
+    onChange(uploaded);
     setPendingPhoto(null);
   }
 
   return (
-    <>
+    <div className="flex flex-col items-center">
       <FileUpload
         name="avatar"
-        accept={ACCEPTED_TYPES}
+        accept={AVATAR_TYPES}
+        maxSizeBytes={AVATAR_MAX_BYTES}
         onSelect={handleSelect}
+        onReject={handleReject}
         isIconOnly
         aria-label={previewUrl ? "Change profile photo" : "Add profile photo"}
-        className="relative size-[90px] min-w-0 rounded-full p-0 text-text-primary [--button-bg-hover:transparent] md:size-[90px]"
+        className={`relative size-[90px] min-w-0 rounded-full p-0 text-text-primary [--button-bg-hover:transparent] md:size-[90px] ${
+          error ? "ring-2 ring-danger" : ""
+        }`}
       >
         {previewUrl ? (
           <Image src={previewUrl} alt="" fill unoptimized sizes="90px" className="rounded-full object-cover" />
@@ -71,7 +89,13 @@ export function AvatarPicker({ onChange, onCroppingChange }: AvatarPickerProps) 
         )}
       </FileUpload>
 
+      {error && (
+        <ErrorText announce className="mt-3">
+          {error}
+        </ErrorText>
+      )}
+
       <CropPhotoModal photo={pending} onCancel={() => setPendingPhoto(null)} onSave={handleSave} />
-    </>
+    </div>
   );
 }

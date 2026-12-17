@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { PM_OTP_DIGITS_ONLY, PmButton, PmInputOTP } from "@/components/ui";
+import { ErrorText } from "@/components/shared/ErrorText";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useFetch } from "@/hooks/useFetch";
 import { sendOtp, verifyOtp } from "../api/authApi";
@@ -74,15 +75,20 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
         >
           <PmInputOTP.Group className="w-full gap-2 sm:gap-6">
             {SLOT_INDEXES.map((index) => (
-              <PmInputOTP.Slot key={index} index={index} className="h-14 rounded-[10px] text-text-primary" />
+              // Figma's error state: red border (HeroUI's invalid style) and red digits.
+              <PmInputOTP.Slot
+                key={index}
+                index={index}
+                className="h-14 rounded-[10px] text-text-primary data-[invalid=true]:text-danger"
+              />
             ))}
           </PmInputOTP.Group>
         </PmInputOTP>
 
         {isInvalid && (
-          <p role="alert" className="mt-2 text-center text-sm text-danger">
+          <ErrorText announce className="mt-3 justify-center">
             {AUTH_MESSAGES.otpMismatch}
-          </p>
+          </ErrorText>
         )}
 
         <p className="mt-5 text-center text-xs leading-5 text-text-secondary">

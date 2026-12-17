@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { PmButton, PmFieldError, PmInput, PmTextField } from "@/components/ui";
+import { ErrorText } from "@/components/shared/ErrorText";
 import { Eye } from "@/components/icons";
 import { authInputClass } from "../styles";
 import { PASSWORD_MAX_LENGTH } from "../zSchema";
@@ -62,7 +63,7 @@ export function PasswordField({
         </PmButton>
       </div>
       {children}
-      <PmFieldError className="mt-2 text-xs leading-4">{error}</PmFieldError>
+      <PmFieldError className="mt-2">{error && <ErrorText>{error}</ErrorText>}</PmFieldError>
     </PmTextField>
   );
 }

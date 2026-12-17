@@ -1,14 +1,17 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { PmButton, PmInput, PmLabel, PmTextField } from "@/components/ui";
+import { PmButton, PmFieldError, PmInput, PmLabel, PmTextField } from "@/components/ui";
+import { ErrorText } from "@/components/shared/ErrorText";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useFetch } from "@/hooks/useFetch";
 import { ROUTES } from "@/lib/routes";
 import { primaryButtonClass } from "@/styles/classes";
-import { saveProfile } from "../api/onboardingApi";
+import { checkUsername, saveProfile } from "../api/onboardingApi";
 import {
   NAME_MAX_LENGTH,
+  PROFILE_MESSAGES,
   USERNAME_ALLOWED,
   USERNAME_MAX_LENGTH,
   profileFormSchema,
@@ -18,10 +21,13 @@ import { AvatarPicker } from "./AvatarPicker";
 const labelClass = "text-xs leading-4 font-medium text-text-primary";
 const inputClass = "mt-2 h-[52px] w-full px-3 text-base sm:text-sm";
 
+const namesSchema = profileFormSchema.pick({ firstName: true, lastName: true });
+const usernameSchema = profileFormSchema.shape.username;
+
 /**
- * 3f — Profile Completion (Creator), PRO-001 default and Filled (Active).
- * Figma "Auth Card" at 440 wide. "Continue" enables once first name, last name and a valid
- * username are filled; the photo is optional in these frames.
+ * 3f — Profile Completion (Creator): PRO-001 default, Filled, and the error states
+ * (photo required, file too large, username taken). "Continue" stays disabled until every
+ * field is valid: photo saved, names filled, username valid AND confirmed free.
  */
 export function ProfileForm() {
   const router = useRouter();
@@ -32,15 +38,34 @@ export function ProfileForm() {
   // Figma's crop frame shows only the crop card over the landing page, so this card hides meanwhile.
   const [isCropping, setIsCropping] = useState(false);
   const save = useFetch(saveProfile);
+  const usernameCheck = useFetch(checkUsername);
   // Stays true until 3g has rendered, so this card (and its loading button) never leaves a gap.
   const [isLeaving, startLeaving] = useTransition();
 
-  const parsed = profileFormSchema.safeParse({ firstName, lastName, username });
+  const namesValid = namesSchema.safeParse({ firstName, lastName }).success;
+  const usernameValid = usernameSchema.safeParse(username).success;
+
+  // PLUG checkUsername: asked once typing pauses; re-asked if the name changes (suggestions use it).
+  const checkKey = JSON.stringify([username, firstName, lastName]);
+  const debouncedKey = useDebouncedValue(checkKey, 400);
+  const runUsernameCheck = usernameCheck.execute;
+  useEffect(() => {
+    const [name, first, last] = JSON.parse(debouncedKey) as [string, string, string];
+    if (usernameSchema.safeParse(name).success) runUsernameCheck(name, { firstName: first, lastName: last });
+  }, [debouncedKey, runUsernameCheck]);
+
+  // Only trust an answer about the username that is typed right now.
+  const answer = usernameCheck.data?.username === username ? usernameCheck.data : null;
+  const isUsernameTaken = usernameValid && answer?.available === false;
+  const isUsernameFree = usernameValid && answer?.available === true && debouncedKey === checkKey;
+
+  const parsed = profileFormSchema.safeParse({ avatar, firstName, lastName, username });
+  const canContinue = parsed.success && isUsernameFree;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (save.loading || isLeaving || !parsed.success) return;
-    const result = await save.execute({ ...parsed.data, avatar });
+    if (save.loading || isLeaving || !canContinue || !parsed.success) return;
+    const result = await save.execute(parsed.data);
     if (result.ok) startLeaving(() => router.push(ROUTES.onboardingWebsite));
   }
 
@@ -55,7 +80,12 @@ export function ProfileForm() {
 
       <form noValidate onSubmit={handleSubmit}>
         <div className="mt-6 flex justify-center">
-          <AvatarPicker onChange={setAvatar} onCroppingChange={setIsCropping} />
+          <AvatarPicker
+            onChange={setAvatar}
+            onCroppingChange={setIsCropping}
+            // Figma's "photo required" warning, once everything else is ready.
+            showRequired={namesValid && usernameValid}
+          />
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
@@ -94,6 +124,8 @@ export function ProfileForm() {
           name="username"
           value={username}
           onChange={(value) => setUsername(value.toLowerCase().replace(USERNAME_ALLOWED, ""))}
+          isInvalid={isUsernameTaken}
+          validationBehavior="aria"
           className="mt-6 flex flex-col gap-0"
         >
           <PmLabel className={labelClass}>Username</PmLabel>
@@ -103,7 +135,26 @@ export function ProfileForm() {
             placeholder="Choose a username"
             className={inputClass}
           />
+          <PmFieldError className="mt-2">
+            {isUsernameTaken && <ErrorText>{PROFILE_MESSAGES.usernameTaken}</ErrorText>}
+          </PmFieldError>
         </PmTextField>
+
+        {/* Figma: "Try:" chips under the error; pressing one fills the field. */}
+        {isUsernameTaken && answer && answer.suggestions.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-text-secondary">Try:</span>
+            {answer.suggestions.map((suggestion) => (
+              <PmButton
+                key={suggestion}
+                onPress={() => setUsername(suggestion)}
+                className="h-6 rounded-full px-2.5 text-[11px] font-medium [--button-bg-hover:var(--color-border-default)] [--button-bg:var(--color-surface-chip)] [--button-fg:var(--color-text-primary)] md:h-6"
+              >
+                {suggestion}
+              </PmButton>
+            ))}
+          </div>
+        )}
 
         {/* Live preview of the creator's public link. */}
         <p aria-live="polite" className="mt-8 text-center text-xs leading-4 text-text-secondary">
@@ -113,7 +164,7 @@ export function ProfileForm() {
         <PmButton
           type="submit"
           fullWidth
-          isDisabled={!parsed.success}
+          isDisabled={!canContinue}
           isPending={save.loading || isLeaving}
           className={`mt-5 ${primaryButtonClass}`}
         >

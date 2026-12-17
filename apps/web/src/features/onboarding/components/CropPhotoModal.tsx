@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { PmButton, PmModal, PmSlider } from "@/components/ui";
-import { BigZoom, SmallZoom } from "@/components/icons";
+import { BigZoom, SmallZoom, Warning } from "@/components/icons";
 import { ImageCropper, type ImageCropArea } from "@/components/shared/ImageCropper";
 import { useFetch } from "@/hooks/useFetch";
 import { primaryButtonClass } from "@/styles/classes";
+import { uploadAvatar } from "../api/onboardingApi";
 import { cropImageToFile } from "../lib/cropImage";
+import { PROFILE_MESSAGES } from "../zSchema";
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 3;
@@ -14,19 +16,23 @@ const ZOOM_STEP = 0.25;
 
 const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
 
+const cancelButtonClass =
+  "h-12 w-40 shrink-0 rounded-[10px] text-sm font-normal text-text-primary [--button-bg-hover:var(--color-surface-chip)] md:h-12";
+
 export type PendingPhoto = { file: File; url: string };
 
 type CropPhotoModalProps = {
   /** The photo just picked; null keeps the modal closed. */
   photo: PendingPhoto | null;
   onCancel: () => void;
+  /** Cropped AND uploaded. */
   onSave: (cropped: File) => void;
 };
 
 /**
- * 3f — Crop Photo (After Upload). 440-wide card: square photo frame with a fixed centre
- * circle (drag to move the photo), zoom slider between Figma's small / big image icons,
- * "Cancel" and "Save Photo".
+ * 3f — Crop Photo (After Upload) and Crop Photo (Upload Failed). 440-wide card.
+ * "Save Photo" crops, then uploads (PLUG: uploadAvatar). If the upload fails the card switches to
+ * Figma's "Upload failed" view; "Try Again" re-sends the same crop.
  */
 export function CropPhotoModal({ photo, onCancel, onSave }: CropPhotoModalProps) {
   return (
@@ -65,12 +71,59 @@ function CropPhotoContent({
 }) {
   const [zoom, setZoom] = useState(MIN_ZOOM);
   const [area, setArea] = useState<ImageCropArea | null>(null);
+  const [cropped, setCropped] = useState<File | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
   const crop = useFetch(cropImageToFile);
+  const upload = useFetch(uploadAvatar);
+
+  async function send(file: File) {
+    const result = await upload.execute(file);
+    if (result.ok) onSave(result.data.file);
+    else setHasFailed(true);
+  }
 
   async function handleSave() {
     if (!area) return;
     const result = await crop.execute(photo.url, area, photo.file);
-    if (result.ok) onSave(result.data);
+    if (!result.ok) return;
+    setCropped(result.data);
+    await send(result.data);
+  }
+
+  if (hasFailed && cropped) {
+    return (
+      <div className="px-6 pt-8 pb-8 sm:px-8">
+        <PmModal.Heading className="text-center text-[22px] leading-7 font-semibold text-text-primary">
+          {PROFILE_MESSAGES.uploadFailedTitle}
+        </PmModal.Heading>
+        <p className="mx-auto mt-4 max-w-[340px] text-center text-xs leading-[18px] text-text-secondary">
+          {PROFILE_MESSAGES.uploadFailedBody}
+        </p>
+
+        <div
+          role="alert"
+          className="mt-5 flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-xl bg-surface-chip"
+        >
+          <span className="flex size-10 items-center justify-center rounded-full bg-white">
+            <Warning className="size-5 text-text-primary" />
+          </span>
+          <span className="text-xs text-text-primary">{PROFILE_MESSAGES.uploadFailedTitle}</span>
+        </div>
+
+        <div className="mt-6 flex gap-3">
+          <PmButton variant="ghost" onPress={onCancel} className={cancelButtonClass}>
+            Cancel
+          </PmButton>
+          <PmButton
+            isPending={upload.loading}
+            onPress={() => send(cropped)}
+            className={`flex-1 ${primaryButtonClass}`}
+          >
+            Try Again
+          </PmButton>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -128,16 +181,12 @@ function CropPhotoContent({
       </div>
 
       <div className="mt-6 flex gap-3">
-        <PmButton
-          variant="ghost"
-          onPress={onCancel}
-          className="h-12 w-40 shrink-0 rounded-[10px] text-sm font-normal text-text-primary [--button-bg-hover:var(--color-surface-chip)] md:h-12"
-        >
+        <PmButton variant="ghost" onPress={onCancel} className={cancelButtonClass}>
           Cancel
         </PmButton>
         <PmButton
           isDisabled={!area}
-          isPending={crop.loading}
+          isPending={crop.loading || upload.loading}
           onPress={handleSave}
           className={`flex-1 ${primaryButtonClass}`}
         >
