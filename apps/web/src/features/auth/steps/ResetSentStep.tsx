@@ -6,10 +6,6 @@ import { requestPasswordReset } from "../api/authApi";
 import { AuthStepIntro } from "../components/AuthStepIntro";
 import { authPrimaryButtonClass } from "../styles";
 
-/** Not in Figma: feedback after "Resend link". */
-const RESENT = "We've sent another link.";
-const RESEND_FAILED = "We couldn't resend the link. Please try again.";
-
 type ResetSentStepProps = {
   email: string;
   onBack: () => void;
@@ -21,9 +17,6 @@ type ResetSentStepProps = {
 /** 3b-recovery-2 — Check Your Inbox, ACC-006. "Resend link" sends again without leaving the screen. */
 export function ResetSentStep({ email, onBack, onEdit, onBackToLogIn }: ResetSentStepProps) {
   const resend = useFetch(requestPasswordReset);
-
-  const status =
-    resend.status === "success" ? RESENT : resend.status === "error" ? RESEND_FAILED : null;
 
   return (
     <div className="px-6 pt-8 pb-8 sm:px-12 sm:pt-10 sm:pb-12">
@@ -45,16 +38,10 @@ export function ResetSentStep({ email, onBack, onEdit, onBackToLogIn }: ResetSen
           variant="ghost"
           isDisabled={resend.loading}
           onPress={() => resend.execute(email)}
-          className="inline-flex h-auto min-w-0 px-0 align-baseline text-xs font-semibold text-text-primary [--button-bg-hover:transparent] hover:underline disabled:opacity-60 md:h-auto"
+          className="inline-flex h-auto min-w-0 px-0 align-baseline text-xs font-semibold text-text-primary [--button-bg-hover:transparent] hover:underline md:h-auto"
         >
-          {resend.loading ? "Sending…" : "Resend link"}
+          Resend link
         </PmButton>
-      </p>
-      <p
-        role="status"
-        className={`mt-1 min-h-4 text-xs leading-4 ${resend.status === "error" ? "text-danger" : "text-text-secondary"}`}
-      >
-        {status}
       </p>
     </div>
   );

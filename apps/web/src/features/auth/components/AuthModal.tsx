@@ -1,11 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { PmButton, PmModal } from "@/components/ui";
 import { CaretDoubleLeft } from "@/components/icons";
+import { ROUTES } from "@/lib/routes";
 import { CreatePasswordStep } from "../steps/CreatePasswordStep";
 import { EmailStep } from "../steps/EmailStep";
+import { OtpStep } from "../steps/OtpStep";
 import { PasswordStep } from "../steps/PasswordStep";
+import { PhoneStep } from "../steps/PhoneStep";
 import { ResetRequestStep } from "../steps/ResetRequestStep";
 import { ResetSentStep } from "../steps/ResetSentStep";
 import type { AuthStep } from "../types";
@@ -23,8 +27,17 @@ type AuthModalProps = {
  */
 export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
   const [step, setStep] = useState<AuthStep>({ name: "email" });
+  // Remembered so going back to 3a / 3a-phone keeps what was typed.
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const router = useRouter();
   const backToEmail = () => setStep({ name: "email" });
+
+  /** Signed up / verified: close the card and move on to 3f (Complete your profile). */
+  function finishAuth() {
+    onOpenChange(false);
+    router.push(ROUTES.onboardingProfile);
+  }
 
   return (
     <PmModal.Backdrop
@@ -55,7 +68,7 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
         scroll="outside"
         className="group/modal sm:p-6 data-[entering=true]:[animation-name:heroui-overlay-fade-in]"
       >
-        <PmModal.Dialog className="w-full overflow-hidden rounded-[24px] border border-border-default bg-surface-raised p-0 shadow-elevation-md group-data-[entering=true]/modal:[animation:heroui-overlay-enter-105_250ms_var(--ease-out-quad)] motion-reduce:animate-none sm:w-[560px] sm:max-w-none">
+        <PmModal.Dialog className="surface-card w-full overflow-hidden p-0 group-data-[entering=true]/modal:[animation:heroui-overlay-enter-105_250ms_var(--ease-out-quad)] motion-reduce:animate-none sm:w-[560px] sm:max-w-none">
           {step.name === "email" && (
             <EmailStep
               defaultEmail={email}
@@ -67,6 +80,17 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
                     : { name: "create-password", email: account.email },
                 );
               }}
+              onUseMobile={() => setStep({ name: "phone" })}
+            />
+          )}
+          {step.name === "phone" && (
+            <PhoneStep
+              defaultPhone={phone}
+              onUseEmail={backToEmail}
+              onCodeSent={({ raw, display }) => {
+                setPhone(raw);
+                setStep({ name: "otp", phone: display });
+              }}
             />
           )}
           {step.name === "password" && (
@@ -75,10 +99,23 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
               onBack={backToEmail}
               onEdit={backToEmail}
               onForgotPassword={() => setStep({ name: "reset-request", email: step.email })}
+              onLoggedIn={finishAuth}
             />
           )}
           {step.name === "create-password" && (
-            <CreatePasswordStep email={step.email} onBack={backToEmail} onEdit={backToEmail} />
+            <CreatePasswordStep
+              email={step.email}
+              onBack={backToEmail}
+              onEdit={backToEmail}
+              onAccountCreated={finishAuth}
+            />
+          )}
+          {step.name === "otp" && (
+            <OtpStep
+              target={step.phone}
+              onBack={() => setStep({ name: "phone" })}
+              onVerified={finishAuth}
+            />
           )}
           {step.name === "reset-request" && (
             <ResetRequestStep

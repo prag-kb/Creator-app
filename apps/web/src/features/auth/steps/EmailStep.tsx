@@ -1,17 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { PmButton, PmFieldError, PmInput, PmLabel, PmModal, PmTextField } from "@/components/ui";
+import { PmButton, PmFieldError, PmInput, PmLabel, PmTextField } from "@/components/ui";
 import { DeviceMobile } from "@/components/icons";
 import { useFetch } from "@/hooks/useFetch";
 import { lookupAccount, type AccountLookup } from "../api/authApi";
-import { AuthLogo } from "../components/AuthLogo";
+import { AuthWelcomeHeader } from "../components/AuthWelcomeHeader";
 import { SocialSignIn } from "../components/SocialSignIn";
 import { authInputClass, authPrimaryButtonClass } from "../styles";
 import { emailFormSchema, firstErrorMessage } from "../zSchema";
-
-/** Not in Figma: shown if the account lookup itself fails. */
-const LOOKUP_FAILED = "Something went wrong. Please try again.";
 
 type EmailStepProps = {
   /** Prefills the field when the user comes back from a later step ("←" or "Edit"). */
@@ -25,10 +22,8 @@ type EmailStepProps = {
 /** 3a — Sign In or Sign Up (Creator), ACC-001. */
 export function EmailStep({ defaultEmail = "", onAccountResolved, onUseMobile }: EmailStepProps) {
   const [email, setEmail] = useState(defaultEmail);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const lookup = useFetch(lookupAccount);
-
-  const error = validationError ?? (lookup.error ? LOOKUP_FAILED : null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,10 +31,10 @@ export function EmailStep({ defaultEmail = "", onAccountResolved, onUseMobile }:
 
     const parsed = emailFormSchema.safeParse({ email });
     if (!parsed.success) {
-      setValidationError(firstErrorMessage(parsed.error));
+      setError(firstErrorMessage(parsed.error));
       return;
     }
-    setValidationError(null);
+    setError(null);
 
     const result = await lookup.execute(parsed.data.email);
     if (result.ok) onAccountResolved(result.data);
@@ -48,15 +43,7 @@ export function EmailStep({ defaultEmail = "", onAccountResolved, onUseMobile }:
   return (
     <>
       <div className="px-6 pt-8 pb-6 sm:px-12 sm:pt-12 sm:pb-8">
-        <header className="flex flex-col items-center text-center">
-          <AuthLogo />
-          <PmModal.Heading className="mt-6 text-xl leading-7 font-semibold text-text-primary">
-            Welcome to Creators.app
-          </PmModal.Heading>
-          <p className="mt-1 text-sm leading-6 text-text-secondary">
-            Please sign in or sign up below.
-          </p>
-        </header>
+        <AuthWelcomeHeader />
 
         <form noValidate onSubmit={handleSubmit} className="mt-4">
           <PmTextField
@@ -65,8 +52,7 @@ export function EmailStep({ defaultEmail = "", onAccountResolved, onUseMobile }:
             value={email}
             onChange={(value) => {
               setEmail(value);
-              setValidationError(null);
-              if (lookup.error) lookup.reset();
+              setError(null);
             }}
             isInvalid={error !== null}
             validationBehavior="aria"

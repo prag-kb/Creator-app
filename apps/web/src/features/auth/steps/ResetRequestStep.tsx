@@ -8,9 +8,6 @@ import { AuthStepIntro } from "../components/AuthStepIntro";
 import { authPrimaryButtonClass } from "../styles";
 import { resetRequestFormSchema } from "../zSchema";
 
-/** Not in Figma: shown if sending the link fails. */
-const SEND_FAILED = "We couldn't send the link. Please try again.";
-
 type ResetRequestStepProps = {
   email: string;
   onBack: () => void;
@@ -51,11 +48,6 @@ export function ResetRequestStep({ email, onBack, onEdit, onSent }: ResetRequest
         >
           Send Reset Link
         </PmButton>
-        {sendLink.error && (
-          <p role="alert" className="mt-2 text-sm text-danger">
-            {SEND_FAILED}
-          </p>
-        )}
       </form>
     </div>
   );

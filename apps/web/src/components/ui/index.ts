@@ -16,6 +16,7 @@ export {
   type PmInputProps,
   type PmFieldErrorProps,
 } from "./field/PmField";
+export { PmInputOTP, PM_OTP_DIGITS_ONLY, type PmInputOTPProps } from "./otp/PmInputOTP";
 export {
   PmModal,
   type PmModalBackdropProps,

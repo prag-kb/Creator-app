@@ -10,7 +10,8 @@ export const AUTH_MESSAGES = {
   invalidEmail: "Please enter a valid email address.", // 3a error state
   passwordHint: "Use 8+ characters with a mix of letters, numbers & symbols.", // 3c hint
   passwordRequired: "Enter your password.",
-  passwordTooLong: "Use 16 characters or fewer.", // not in Figma
+  incorrectPassword: "Incorrect password. Try again or reset it.", // 3b error state (copy from the Figma file)
+  otpMismatch: "That code didn't match. Try again.", // 3e error state (copy from the Figma file)
 } as const;
 
 const emailField = z.email({ error: AUTH_MESSAGES.invalidEmail });
@@ -30,7 +31,7 @@ export const PASSWORD_RULES = {
 export const newPasswordField = z
   .string()
   .refine(PASSWORD_RULES.minLength, { error: AUTH_MESSAGES.passwordHint })
-  .refine(PASSWORD_RULES.maxLength, { error: AUTH_MESSAGES.passwordTooLong })
+  .refine(PASSWORD_RULES.maxLength, { error: AUTH_MESSAGES.passwordHint })
   .refine(PASSWORD_RULES.hasLetter, { error: AUTH_MESSAGES.passwordHint })
   .refine(PASSWORD_RULES.hasNumber, { error: AUTH_MESSAGES.passwordHint })
   .refine(PASSWORD_RULES.hasSymbol, { error: AUTH_MESSAGES.passwordHint });
@@ -47,7 +48,7 @@ export const loginFormSchema = z.object({
   password: z
     .string()
     .min(1, { error: AUTH_MESSAGES.passwordRequired })
-    .max(PASSWORD_MAX_LENGTH, { error: AUTH_MESSAGES.passwordTooLong }),
+    .max(PASSWORD_MAX_LENGTH),
 });
 export type LoginFormValues = z.infer<typeof loginFormSchema>;
 
@@ -63,6 +64,33 @@ export const resetRequestFormSchema = z.object({
   email: emailField,
 });
 export type ResetRequestFormValues = z.infer<typeof resetRequestFormSchema>;
+
+/** "+91" + 10 digits. The phone field holds at most this many characters. */
+export const PHONE_MAX_LENGTH = 13;
+
+/**
+ * 3a-phone — Sign in or sign up with a mobile number. Accepts "+919876543210", "919876543210"
+ * or "9876543210" and normalises to Figma's display format "+91 98765 43210" (used on 3e).
+ */
+export const phoneFormSchema = z.object({
+  phone: z
+    .string()
+    .transform((value) => value.replace(/[\s-]/g, ""))
+    .pipe(z.string().regex(/^(\+?91)?[6-9]\d{9}$/))
+    .transform((digits) => {
+      const local = digits.slice(-10);
+      return `+91 ${local.slice(0, 5)} ${local.slice(5)}`;
+    }),
+});
+export type PhoneFormValues = z.infer<typeof phoneFormSchema>;
+
+export const OTP_LENGTH = 6;
+
+/** 3e — 6-digit verification code. */
+export const otpFormSchema = z.object({
+  code: z.string().regex(new RegExp(`^\\d{${OTP_LENGTH}}$`)),
+});
+export type OtpFormValues = z.infer<typeof otpFormSchema>;
 
 /** First error message of a failed parse, for showing under a field. */
 export function firstErrorMessage(error: z.ZodError): string | null {

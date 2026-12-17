@@ -2,36 +2,43 @@
 
 import { useState, type FormEvent } from "react";
 import { PmButton } from "@/components/ui";
+import { useFetch } from "@/hooks/useFetch";
+import { logIn } from "../api/authApi";
 import { AuthStepIntro } from "../components/AuthStepIntro";
 import { PasswordField } from "../components/PasswordField";
 import { authPrimaryButtonClass, authTextButtonClass } from "../styles";
-import { loginFormSchema, type LoginFormValues } from "../zSchema";
+import { AUTH_MESSAGES, loginFormSchema } from "../zSchema";
 
 type PasswordStepProps = {
   email: string;
   onBack: () => void;
   onEdit: () => void;
   /** Goes to 3b-r1 (reset password request). */
-  onForgotPassword?: () => void;
-  /** Called with valid credentials. Becomes a useFetch(logIn) call in the API phase. */
-  onLogIn?: (values: LoginFormValues) => void;
+  onForgotPassword: () => void;
+  /** Logged in: the modal closes and the app moves on to 3f. */
+  onLoggedIn: () => void;
 };
 
-/** 3b — Continue with Email (Existing Account), ACC-001 default and Filled (Active). */
+/**
+ * 3b — Continue with Email (Existing Account), ACC-001 default and Filled (Active).
+ * No password rules on login: a wrong password only shows "Incorrect password…".
+ */
 export function PasswordStep({
   email,
   onBack,
   onEdit,
   onForgotPassword,
-  onLogIn,
+  onLoggedIn,
 }: PasswordStepProps) {
   const [password, setPassword] = useState("");
-  const isValid = loginFormSchema.safeParse({ email, password }).success;
+  const login = useFetch(logIn);
+  const parsed = loginFormSchema.safeParse({ email, password });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = loginFormSchema.safeParse({ email, password });
-    if (parsed.success) onLogIn?.(parsed.data);
+    if (login.loading || !parsed.success) return;
+    const result = await login.execute(parsed.data);
+    if (result.ok) onLoggedIn();
   }
 
   return (
@@ -47,9 +54,13 @@ export function PasswordStep({
       <form noValidate onSubmit={handleSubmit} className="mt-8">
         <PasswordField
           value={password}
-          onChange={setPassword}
+          onChange={(value) => {
+            setPassword(value);
+            if (login.error) login.reset();
+          }}
           placeholder="Enter your password"
           autoComplete="current-password"
+          error={login.error ? AUTH_MESSAGES.incorrectPassword : null}
         />
 
         <div className="mt-2 flex justify-end">
@@ -61,7 +72,8 @@ export function PasswordStep({
         <PmButton
           type="submit"
           fullWidth
-          isDisabled={!isValid}
+          isDisabled={!parsed.success}
+          isPending={login.loading}
           className={`mt-6 ${authPrimaryButtonClass}`}
         >
           Log In

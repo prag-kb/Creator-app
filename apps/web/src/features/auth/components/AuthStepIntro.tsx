@@ -1,7 +1,7 @@
 "use client";
 
-import { PmButton, PmModal } from "@/components/ui";
-import { ArrowLeft } from "@/components/icons";
+import { PmModal } from "@/components/ui";
+import { AuthBackButton } from "./AuthBackButton";
 import { EmailChip } from "./EmailChip";
 
 type AuthStepIntroProps = {
@@ -14,22 +14,12 @@ type AuthStepIntroProps = {
   onEdit: () => void;
 };
 
-/** Top of every step after 3a (3b, 3c, 3b-r1, 3b-r2): back arrow, email strip with Edit, left-aligned title + subtitle. */
+/** Top of the email steps after 3a (3b, 3c, 3b-r1, 3b-r2): back arrow, email strip with Edit, left-aligned title + subtitle. */
 export function AuthStepIntro({ email, title, subtitle, onBack, onEdit }: AuthStepIntroProps) {
   return (
     <>
-      <PmButton
-        isIconOnly
-        variant="ghost"
-        aria-label="Back"
-        onPress={onBack}
-        className="size-6 min-w-0 rounded-md text-text-primary [--button-bg-hover:var(--color-surface-chip)] md:size-6"
-      >
-        <ArrowLeft />
-      </PmButton>
-
+      <AuthBackButton onBack={onBack} />
       <EmailChip email={email} onEdit={onEdit} className="mt-6" />
-
       <PmModal.Heading className="mt-6 text-base leading-6 font-semibold text-text-primary">
         {title}
       </PmModal.Heading>
