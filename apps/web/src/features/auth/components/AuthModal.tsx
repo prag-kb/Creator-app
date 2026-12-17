@@ -3,21 +3,17 @@
 import { useState } from "react";
 import { PmButton, PmModal } from "@/components/ui";
 import { CaretDoubleLeft } from "@/components/icons";
-import { lookupAccount } from "./api";
-import { CreatePasswordStep } from "./steps/CreatePasswordStep";
-import { EmailStep } from "./steps/EmailStep";
-import { PasswordStep } from "./steps/PasswordStep";
+import { CreatePasswordStep } from "../steps/CreatePasswordStep";
+import { EmailStep } from "../steps/EmailStep";
+import { PasswordStep } from "../steps/PasswordStep";
+import { ResetRequestStep } from "../steps/ResetRequestStep";
+import { ResetSentStep } from "../steps/ResetSentStep";
+import type { AuthStep } from "../types";
 
 type AuthModalProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 };
-
-/** Which screen of the auth flow the card shows. More steps (3c, 3e, 3b-r1…) are added here. */
-type AuthStep =
-  | { name: "email" }
-  | { name: "password"; email: string }
-  | { name: "create-password"; email: string };
 
 /**
  * Figma "Auth Card": 560 fixed width, hug height, radius 24, 1px Border/Default,
@@ -28,6 +24,7 @@ type AuthStep =
 export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
   const [step, setStep] = useState<AuthStep>({ name: "email" });
   const [email, setEmail] = useState("");
+  const backToEmail = () => setStep({ name: "email" });
 
   return (
     <PmModal.Backdrop
@@ -62,18 +59,42 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
           {step.name === "email" && (
             <EmailStep
               defaultEmail={email}
-              onContinue={async (value) => {
-                setEmail(value);
-                const { exists } = await lookupAccount(value);
-                setStep({ name: exists ? "password" : "create-password", email: value });
+              onAccountResolved={(account) => {
+                setEmail(account.email);
+                setStep(
+                  account.exists
+                    ? { name: "password", email: account.email }
+                    : { name: "create-password", email: account.email },
+                );
               }}
             />
           )}
           {step.name === "password" && (
-            <PasswordStep email={step.email} onBack={() => setStep({ name: "email" })} />
+            <PasswordStep
+              email={step.email}
+              onBack={backToEmail}
+              onEdit={backToEmail}
+              onForgotPassword={() => setStep({ name: "reset-request", email: step.email })}
+            />
           )}
           {step.name === "create-password" && (
-            <CreatePasswordStep email={step.email} onBack={() => setStep({ name: "email" })} />
+            <CreatePasswordStep email={step.email} onBack={backToEmail} onEdit={backToEmail} />
+          )}
+          {step.name === "reset-request" && (
+            <ResetRequestStep
+              email={step.email}
+              onBack={() => setStep({ name: "password", email: step.email })}
+              onEdit={backToEmail}
+              onSent={(sentTo) => setStep({ name: "reset-sent", email: sentTo })}
+            />
+          )}
+          {step.name === "reset-sent" && (
+            <ResetSentStep
+              email={step.email}
+              onBack={() => setStep({ name: "reset-request", email: step.email })}
+              onEdit={backToEmail}
+              onBackToLogIn={() => setStep({ name: "password", email: step.email })}
+            />
           )}
         </PmModal.Dialog>
       </PmModal.Container>

@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -9,6 +8,27 @@ const nextConfig: NextConfig = {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
+      },
+      // Figma SVG exports (in /public) import as React components through SVGR.
+      "*.svg": {
+        loaders: [
+          {
+            loader: "@svgr/webpack",
+            options: {
+              // Single-colour Figma fills follow the text colour; multi-colour icons (Google G) are untouched.
+              replaceAttrValues: { "#353241": "currentColor", black: "currentColor" },
+              svgProps: { "aria-hidden": "true", focusable: "false" },
+              svgoConfig: {
+                plugins: [
+                  { name: "preset-default", params: { overrides: { removeViewBox: false } } },
+                  // Figma's clipPath ids (clip0_1_1545…) get a per-file prefix so two icons can't clash.
+                  "prefixIds",
+                ],
+              },
+            },
+          },
+        ],
+        as: "*.js",
       },
     },
   },

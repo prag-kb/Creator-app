@@ -3,41 +3,46 @@
 import { useState, type FormEvent } from "react";
 import { PmButton, PmFieldError, PmInput, PmLabel, PmModal, PmTextField } from "@/components/ui";
 import { DeviceMobile } from "@/components/icons";
+import { useFetch } from "@/hooks/useFetch";
+import { lookupAccount, type AccountLookup } from "../api/authApi";
 import { AuthLogo } from "../components/AuthLogo";
 import { SocialSignIn } from "../components/SocialSignIn";
-import { emailSchema } from "../schemas";
 import { authInputClass, authPrimaryButtonClass } from "../styles";
+import { emailFormSchema, firstErrorMessage } from "../zSchema";
+
+/** Not in Figma: shown if the account lookup itself fails. */
+const LOOKUP_FAILED = "Something went wrong. Please try again.";
 
 type EmailStepProps = {
   /** Prefills the field when the user comes back from a later step ("←" or "Edit"). */
   defaultEmail?: string;
-  /** Called with a valid email. Decides between 3b (existing account) and 3c (new account). */
-  onContinue?: (email: string) => void | Promise<void>;
+  /** Called after the lookup: existing account -> 3b, new account -> 3c. */
+  onAccountResolved: (account: AccountLookup) => void;
   /** Switches to the mobile-number version (3a-phone). */
   onUseMobile?: () => void;
 };
 
 /** 3a — Sign In or Sign Up (Creator), ACC-001. */
-export function EmailStep({ defaultEmail = "", onContinue, onUseMobile }: EmailStepProps) {
+export function EmailStep({ defaultEmail = "", onAccountResolved, onUseMobile }: EmailStepProps) {
   const [email, setEmail] = useState(defaultEmail);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, setIsPending] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const lookup = useFetch(lookupAccount);
+
+  const error = validationError ?? (lookup.error ? LOOKUP_FAILED : null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isPending) return;
-    const result = emailSchema.safeParse(email.trim());
-    if (!result.success) {
-      setError(result.error.issues[0]?.message ?? null);
+    if (lookup.loading) return;
+
+    const parsed = emailFormSchema.safeParse({ email });
+    if (!parsed.success) {
+      setValidationError(firstErrorMessage(parsed.error));
       return;
     }
-    setError(null);
-    setIsPending(true);
-    try {
-      await onContinue?.(result.data);
-    } finally {
-      setIsPending(false);
-    }
+    setValidationError(null);
+
+    const result = await lookup.execute(parsed.data.email);
+    if (result.ok) onAccountResolved(result.data);
   }
 
   return (
@@ -60,7 +65,8 @@ export function EmailStep({ defaultEmail = "", onContinue, onUseMobile }: EmailS
             value={email}
             onChange={(value) => {
               setEmail(value);
-              if (error) setError(null);
+              setValidationError(null);
+              if (lookup.error) lookup.reset();
             }}
             isInvalid={error !== null}
             validationBehavior="aria"
@@ -90,7 +96,7 @@ export function EmailStep({ defaultEmail = "", onContinue, onUseMobile }: EmailS
             type="submit"
             fullWidth
             isDisabled={email.trim() === ""}
-            isPending={isPending}
+            isPending={lookup.loading}
             className={`mt-6 ${authPrimaryButtonClass}`}
           >
             Continue with Email

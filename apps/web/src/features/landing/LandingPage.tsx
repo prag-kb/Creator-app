@@ -1,6 +1,6 @@
-import { AuthModalProvider } from "@/features/auth/AuthModalProvider";
-import { LandingHeader } from "./LandingHeader";
-import { LandingHero } from "./LandingHero";
+import { AuthModalProvider } from "@/features/auth";
+import { LandingHeader } from "./components/LandingHeader";
+import { LandingHero } from "./components/LandingHero";
 
 /** "Landing Page — Lo-Fi (Dummy)". Sign In / Join as a Creator open the auth modal over it. */
 export function LandingPage() {

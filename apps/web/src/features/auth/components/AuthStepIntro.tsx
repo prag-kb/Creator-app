@@ -8,12 +8,14 @@ type AuthStepIntroProps = {
   email: string;
   title: string;
   subtitle: string;
-  /** "←" and "Edit" both go back to 3a with the email kept. */
+  /** "←": back to the previous screen. */
   onBack: () => void;
+  /** "Edit" on the email strip: back to 3a to change the email. */
+  onEdit: () => void;
 };
 
-/** Top of the steps after 3a (3b, 3c…): back arrow, email strip with Edit, left-aligned title + subtitle. */
-export function AuthStepIntro({ email, title, subtitle, onBack }: AuthStepIntroProps) {
+/** Top of every step after 3a (3b, 3c, 3b-r1, 3b-r2): back arrow, email strip with Edit, left-aligned title + subtitle. */
+export function AuthStepIntro({ email, title, subtitle, onBack, onEdit }: AuthStepIntroProps) {
   return (
     <>
       <PmButton
@@ -26,7 +28,7 @@ export function AuthStepIntro({ email, title, subtitle, onBack }: AuthStepIntroP
         <ArrowLeft />
       </PmButton>
 
-      <EmailChip email={email} onEdit={onBack} className="mt-6" />
+      <EmailChip email={email} onEdit={onEdit} className="mt-6" />
 
       <PmModal.Heading className="mt-6 text-base leading-6 font-semibold text-text-primary">
         {title}

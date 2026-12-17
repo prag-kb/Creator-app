@@ -5,7 +5,9 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // HeroUI may only be imported inside the wrapper layer, so swapping it touches one folder.
+  // Import boundaries:
+  // - HeroUI only inside the wrapper layer (src/components/ui), so swapping it touches one folder.
+  // - Features talk to each other only through their index.ts ("@/features/auth"), never deep paths.
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/components/ui/**"],
@@ -18,8 +20,22 @@ const eslintConfig = defineConfig([
               group: ["@heroui/*"],
               message: "Import Pm* components from \"@/components/ui\" instead.",
             },
+            {
+              group: ["@/features/*/*"],
+              message: "Import from the feature's entry point (\"@/features/<name>\"), not its internal files.",
+            },
           ],
         },
+      ],
+    },
+  },
+  // Shared UI must not depend on any feature.
+  {
+    files: ["src/components/ui/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["@/features/*"], message: "Shared UI must not import features." }] },
       ],
     },
   },

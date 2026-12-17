@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AuthModalTrigger } from "@/features/auth/AuthModalTrigger";
+import { AuthModalTrigger } from "@/features/auth";
 
 const NAV_ITEMS = ["Nav 1", "Nav 2", "Nav 3", "Nav 4"];
 

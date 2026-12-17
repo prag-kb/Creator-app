@@ -5,24 +5,33 @@ import { PmButton } from "@/components/ui";
 import { AuthStepIntro } from "../components/AuthStepIntro";
 import { PasswordField } from "../components/PasswordField";
 import { authPrimaryButtonClass, authTextButtonClass } from "../styles";
+import { loginFormSchema, type LoginFormValues } from "../zSchema";
 
 type PasswordStepProps = {
   email: string;
   onBack: () => void;
+  onEdit: () => void;
   /** Goes to 3b-r1 (reset password request). */
   onForgotPassword?: () => void;
-  /** Called with the password. Wired to POST /api/auth/login in the API phase. */
-  onLogIn?: (password: string) => void;
+  /** Called with valid credentials. Becomes a useFetch(logIn) call in the API phase. */
+  onLogIn?: (values: LoginFormValues) => void;
 };
 
 /** 3b — Continue with Email (Existing Account), ACC-001 default and Filled (Active). */
-export function PasswordStep({ email, onBack, onForgotPassword, onLogIn }: PasswordStepProps) {
+export function PasswordStep({
+  email,
+  onBack,
+  onEdit,
+  onForgotPassword,
+  onLogIn,
+}: PasswordStepProps) {
   const [password, setPassword] = useState("");
+  const isValid = loginFormSchema.safeParse({ email, password }).success;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (password === "") return;
-    onLogIn?.(password);
+    const parsed = loginFormSchema.safeParse({ email, password });
+    if (parsed.success) onLogIn?.(parsed.data);
   }
 
   return (
@@ -32,6 +41,7 @@ export function PasswordStep({ email, onBack, onForgotPassword, onLogIn }: Passw
         title="Enter your password"
         subtitle="Welcome back! Enter your password to continue."
         onBack={onBack}
+        onEdit={onEdit}
       />
 
       <form noValidate onSubmit={handleSubmit} className="mt-8">
@@ -51,7 +61,7 @@ export function PasswordStep({ email, onBack, onForgotPassword, onLogIn }: Passw
         <PmButton
           type="submit"
           fullWidth
-          isDisabled={password === ""}
+          isDisabled={!isValid}
           className={`mt-6 ${authPrimaryButtonClass}`}
         >
           Log In

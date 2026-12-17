@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { PmButton, PmFieldError, PmInput, PmTextField } from "@/components/ui";
 import { Eye } from "@/components/icons";
 import { authInputClass } from "../styles";
+import { PASSWORD_MAX_LENGTH } from "../zSchema";
 
 type PasswordFieldProps = {
   value: string;
@@ -40,6 +41,7 @@ export function PasswordField({
       <div className="relative">
         <PmInput
           autoFocus
+          maxLength={PASSWORD_MAX_LENGTH}
           autoComplete={autoComplete}
           placeholder={placeholder}
           className={`${authInputClass} pr-14`}

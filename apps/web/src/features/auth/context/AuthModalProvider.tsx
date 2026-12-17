@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useMemo, useState, type ReactNode } from "react";
-import { AuthModal } from "./AuthModal";
+import { AuthModal } from "../components/AuthModal";
 
 type AuthModalContextValue = {
   open: () => void;
