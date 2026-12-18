@@ -10,13 +10,14 @@ let users: ReturnType<typeof createFakeUsers>;
 let otpRows: ReturnType<typeof createFakeOtp>;
 let logs: string[];
 
-function build(demoCode?: string): OtpService {
+function build(demoCode?: string, demoPhone?: string): OtpService {
   return createOtpService({
     otp: otpRows,
     users,
     sessions: createSessionService({ sessions: createFakeSessions(), now: clock.now }),
     secret: "x".repeat(32),
     demoCode,
+    demoPhone,
     now: clock.now,
     log: (msg) => logs.push(msg),
   });
@@ -30,6 +31,14 @@ beforeEach(() => {
 });
 
 describe("otp service", () => {
+  it("demo code is used only for the demo phone when one is set", async () => {
+    const otp = build("100100", PHONE);
+    await expect(otp.send(PHONE)).resolves.toEqual({ code: "100100" });
+    const other = await otp.send("+919812345678");
+    expect(other.code).toMatch(/^\d{6}$/);
+    expect(other.code).not.toBe("100100");
+  });
+
   it("all accepted phone formats map to one E.164 number", () => {
     const formats = ["9876543210", "+919876543210", "919876543210", "+91 98765 43210"];
     const results = formats.map((phone) => toE164(phoneFormSchema.parse({ phone }).phone));

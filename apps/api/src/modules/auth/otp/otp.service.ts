@@ -23,6 +23,8 @@ export function createOtpService(deps: {
   sessions: SessionService;
   secret: string;
   demoCode?: string;
+  /** Limits demoCode to this E.164 number; without it, demoCode is used for every number. */
+  demoPhone?: string;
   now: () => Date;
   log: (msg: string) => void;
 }): OtpService {
@@ -38,7 +40,8 @@ export function createOtpService(deps: {
       const sent = await deps.otp.countSince(phone, new Date(at.getTime() - HOUR_MS));
       if (sent >= MAX_SENDS_PER_HOUR) throw new AppError(429, "RATE_LIMITED");
 
-      const code = deps.demoCode ?? generateOtpCode();
+      const code =
+        deps.demoCode && (!deps.demoPhone || phone === deps.demoPhone) ? deps.demoCode : generateOtpCode();
       await deps.otp.create({
         phone,
         codeHash: hash(phone, code),

@@ -16,6 +16,7 @@ const otpService = createOtpService({
   sessions: sessionService,
   secret: env.OTP_SECRET,
   demoCode: env.OTP_DEMO_CODE,
+  demoPhone: env.OTP_DEMO_PHONE,
   now,
   log: (msg) => console.log(msg),
 });
