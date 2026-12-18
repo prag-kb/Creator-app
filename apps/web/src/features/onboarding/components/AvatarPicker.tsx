@@ -5,7 +5,7 @@ import Image from "next/image";
 import { AvatarUpload } from "@/components/icons";
 import { ErrorText } from "@/components/shared/ErrorText";
 import { FileUpload, type FileRejection } from "@/components/shared/FileUpload";
-import { AVATAR_MAX_BYTES, AVATAR_TYPES, PROFILE_MESSAGES } from "../zSchema";
+import { AVATAR_MAX_BYTES, AVATAR_TYPES, PROFILE_MESSAGES } from "@/schemas/onboarding";
 import { CropPhotoModal, type PendingPhoto } from "./CropPhotoModal";
 
 type AvatarPickerProps = {

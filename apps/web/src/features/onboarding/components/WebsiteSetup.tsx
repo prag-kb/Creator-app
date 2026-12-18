@@ -5,21 +5,21 @@ import { useRouter } from "next/navigation";
 import { PmButton, PmToggleButton, PmToggleButtonGroup } from "@/components/ui";
 import { CreditCard, ImagePlaceholder, LinkSimple } from "@/components/icons";
 import { BrowserFrame } from "@/components/shared/BrowserFrame";
+import { CreatorSite } from "@/features/creator-site";
 import {
-  CreatorSite,
   DEFAULT_SITE_THEME,
   SITE_COLORS,
   SITE_FONTS,
   type SiteColorId,
   type SiteFontId,
   type SiteTheme,
-} from "@/features/creator-site";
+} from "@/lib/siteTheme";
 import { useFetch } from "@/hooks/useFetch";
 import { ROUTES } from "@/lib/routes";
-import { saveSiteTheme } from "../api/onboardingApi";
-import { useSavedProfile } from "../hooks/useSavedProfile";
+import { saveSiteTheme } from "@/api/onboardingApi";
+import { useMe } from "@/hooks/useMe";
 
-/** Username shown when 3f wasn't completed in this session (Figma's example). */
+/** Username shown when 3f wasn't completed or the profile couldn't be loaded (Figma's example). */
 const FALLBACK_USERNAME = "aanya";
 
 const FEATURES = [
@@ -43,13 +43,13 @@ function firstKey(keys: Set<string | number>) {
  */
 export function WebsiteSetup() {
   const router = useRouter();
-  const profile = useSavedProfile();
+  const me = useMe();
   const [theme, setTheme] = useState<SiteTheme>(DEFAULT_SITE_THEME);
   const save = useFetch(saveSiteTheme);
   const [isLeaving, startLeaving] = useTransition();
   const [leavingVia, setLeavingVia] = useState<"complete" | "skip" | null>(null);
 
-  const username = profile?.username || FALLBACK_USERNAME;
+  const username = me?.profile?.username || FALLBACK_USERNAME;
 
   function goToDashboard(via: "complete" | "skip") {
     setLeavingVia(via);
@@ -83,7 +83,7 @@ export function WebsiteSetup() {
         >
           {/* A picture of the site: visible and scrollable, not clickable or focusable. */}
           <div inert>
-            <CreatorSite theme={theme} avatarSrc={profile?.avatarDataUrl} />
+            <CreatorSite theme={theme} avatarSrc={me?.profile?.avatarUrl} />
           </div>
         </BrowserFrame>
 

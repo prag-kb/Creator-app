@@ -6,9 +6,9 @@ import { BigZoom, SmallZoom, Warning } from "@/components/icons";
 import { ImageCropper, type ImageCropArea } from "@/components/shared/ImageCropper";
 import { useFetch } from "@/hooks/useFetch";
 import { primaryButtonClass } from "@/styles/classes";
-import { uploadAvatar } from "../api/onboardingApi";
-import { cropImageToFile } from "../lib/cropImage";
-import { PROFILE_MESSAGES } from "../zSchema";
+import { uploadAvatar } from "@/api/onboardingApi";
+import { cropImageToFile } from "@/lib/cropImage";
+import { PROFILE_MESSAGES } from "@/schemas/onboarding";
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 3;

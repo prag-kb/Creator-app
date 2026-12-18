@@ -4,16 +4,16 @@ import { useState, type FormEvent } from "react";
 import type { z } from "zod";
 import { PmButton, PmDescription } from "@/components/ui";
 import { useFetch } from "@/hooks/useFetch";
-import { logIn, registerAccount } from "../api/authApi";
+import { logIn, registerAccount } from "@/api/authApi";
 import { AuthCardHeader } from "../components/AuthCardHeader";
 import { PasswordField } from "../components/PasswordField";
-import { authPrimaryButtonClass, authTextButtonClass } from "../styles";
+import { authPrimaryButtonClass, authTextButtonClass } from "@/styles/auth";
 import {
   AUTH_MESSAGES,
   createAccountFormSchema,
   firstErrorMessage,
   loginFormSchema,
-} from "../zSchema";
+} from "@/schemas/auth";
 
 type Credentials = { email: string; password: string };
 

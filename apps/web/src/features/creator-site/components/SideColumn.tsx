@@ -1,7 +1,7 @@
 import { PmButton } from "@/components/ui";
 import { ChevronDown, EventDot } from "@/components/icons";
-import { DEMO_SITE } from "../demoContent";
-import { accentButtonClass, siteCardClass } from "./siteStyles";
+import { DEMO_SITE } from "@/constants/demoContent";
+import { accentButtonClass, siteCardClass } from "@/styles/site";
 
 /** Figma: the creator's colour in the top-left corner fading to near-black at the bottom-right. */
 const eventBackground = "linear-gradient(140deg, var(--site-accent) 0%, #241f3d 58%, #18161f 100%)";

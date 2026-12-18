@@ -5,6 +5,15 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
+  // The browser calls /api/* on the web origin (first-party cookie); Next forwards it to the Express API.
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${process.env.API_URL ?? "http://localhost:4000"}/api/:path*`,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

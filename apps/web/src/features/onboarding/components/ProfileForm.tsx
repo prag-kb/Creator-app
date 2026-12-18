@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { PmButton, PmFieldError, PmInput, PmLabel, PmTextField } from "@/components/ui";
 import { ErrorText } from "@/components/shared/ErrorText";
@@ -8,14 +8,14 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useFetch } from "@/hooks/useFetch";
 import { ROUTES } from "@/lib/routes";
 import { primaryButtonClass } from "@/styles/classes";
-import { checkUsername, saveProfile } from "../api/onboardingApi";
+import { checkUsername, saveProfile } from "@/api/onboardingApi";
 import {
   NAME_MAX_LENGTH,
   PROFILE_MESSAGES,
   USERNAME_ALLOWED,
   USERNAME_MAX_LENGTH,
   profileFormSchema,
-} from "../zSchema";
+} from "@/schemas/onboarding";
 import { AvatarPicker } from "./AvatarPicker";
 
 const labelClass = "text-xs leading-4 font-medium text-text-primary";
@@ -45,19 +45,26 @@ export function ProfileForm() {
   const namesValid = namesSchema.safeParse({ firstName, lastName }).success;
   const usernameValid = usernameSchema.safeParse(username).success;
 
-  // PLUG checkUsername: asked once typing pauses; re-asked if the name changes (suggestions use it).
-  const checkKey = JSON.stringify([username, firstName, lastName]);
-  const debouncedKey = useDebouncedValue(checkKey, 400);
+  // PLUG checkUsername: asked once typing pauses (500 ms), for the username only. Editing the
+  // names doesn't re-check; the check reads the latest names when it runs (suggestions use them).
+  const debouncedUsername = useDebouncedValue(username, 500);
+  const namesRef = useRef({ firstName, lastName });
+  useEffect(() => {
+    namesRef.current = { firstName, lastName };
+  }, [firstName, lastName]);
   const runUsernameCheck = usernameCheck.execute;
   useEffect(() => {
-    const [name, first, last] = JSON.parse(debouncedKey) as [string, string, string];
-    if (usernameSchema.safeParse(name).success) runUsernameCheck(name, { firstName: first, lastName: last });
-  }, [debouncedKey, runUsernameCheck]);
+    if (!usernameSchema.safeParse(debouncedUsername).success) return;
+    // Cancels the in-flight request when a newer value arrives or the form unmounts.
+    const controller = new AbortController();
+    runUsernameCheck(debouncedUsername, namesRef.current, controller.signal);
+    return () => controller.abort();
+  }, [debouncedUsername, runUsernameCheck]);
 
   // Only trust an answer about the username that is typed right now.
   const answer = usernameCheck.data?.username === username ? usernameCheck.data : null;
   const isUsernameTaken = usernameValid && answer?.available === false;
-  const isUsernameFree = usernameValid && answer?.available === true && debouncedKey === checkKey;
+  const isUsernameFree = usernameValid && answer?.available === true && debouncedUsername === username;
 
   const parsed = profileFormSchema.safeParse({ avatar, firstName, lastName, username });
   const canContinue = parsed.success && isUsernameFree;

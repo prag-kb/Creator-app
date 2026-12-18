@@ -5,10 +5,10 @@ import { PmButton, PmFieldError, PmInput, PmLabel, PmTextField } from "@/compone
 import { AppleLogo, DeviceMobile, Envelope, GoogleLogo } from "@/components/icons";
 import { ErrorText } from "@/components/shared/ErrorText";
 import { useFetch } from "@/hooks/useFetch";
-import { lookupAccount, sendOtp, type AccountLookup } from "../api/authApi";
+import { lookupAccount, sendOtp, type AccountLookup } from "@/api/authApi";
 import { AuthCardHeader } from "../components/AuthCardHeader";
-import { authInputClass, authPrimaryButtonClass } from "../styles";
-import { PHONE_MAX_LENGTH, emailFormSchema, firstErrorMessage, phoneFormSchema } from "../zSchema";
+import { authInputClass, authPrimaryButtonClass } from "@/styles/auth";
+import { PHONE_MAX_LENGTH, emailFormSchema, firstErrorMessage, phoneFormSchema } from "@/schemas/auth";
 
 /** Everything that differs between 3a (email) and 3a-phone. */
 const METHODS = {

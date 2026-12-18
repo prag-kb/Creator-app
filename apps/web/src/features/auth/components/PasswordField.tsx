@@ -4,8 +4,8 @@ import { useState, type ReactNode } from "react";
 import { PmButton, PmFieldError, PmInput, PmTextField } from "@/components/ui";
 import { ErrorText } from "@/components/shared/ErrorText";
 import { Eye } from "@/components/icons";
-import { authInputClass } from "../styles";
-import { PASSWORD_MAX_LENGTH } from "../zSchema";
+import { authInputClass } from "@/styles/auth";
+import { PASSWORD_MAX_LENGTH } from "@/schemas/auth";
 
 type PasswordFieldProps = {
   value: string;

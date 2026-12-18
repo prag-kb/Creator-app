@@ -1,7 +1,7 @@
 import { PmButton } from "@/components/ui";
 import { ImagePlaceholder, Pin } from "@/components/icons";
-import { DEMO_SITE, type DemoPost } from "../demoContent";
-import { outlineButtonClass } from "./siteStyles";
+import { DEMO_SITE, type DemoPost } from "@/constants/demoContent";
+import { outlineButtonClass } from "@/styles/site";
 
 /** Empty photo tile (Figma: grey card with an image icon), optionally a dark "+N" overflow tile. */
 function PhotoTile({ more, className = "" }: { more?: number; className?: string }) {

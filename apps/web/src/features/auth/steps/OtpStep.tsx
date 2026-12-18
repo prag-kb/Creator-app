@@ -5,10 +5,10 @@ import { PM_OTP_DIGITS_ONLY, PmButton, PmInputOTP } from "@/components/ui";
 import { ErrorText } from "@/components/shared/ErrorText";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useFetch } from "@/hooks/useFetch";
-import { sendOtp, verifyOtp } from "../api/authApi";
+import { sendOtp, verifyOtp } from "@/api/authApi";
 import { AuthCardHeader } from "../components/AuthCardHeader";
-import { authPrimaryButtonClass } from "../styles";
-import { AUTH_MESSAGES, OTP_LENGTH, otpFormSchema } from "../zSchema";
+import { authPrimaryButtonClass } from "@/styles/auth";
+import { AUTH_MESSAGES, OTP_LENGTH, otpFormSchema } from "@/schemas/auth";
 
 const RESEND_AFTER_SECONDS = 30;
 const SLOT_INDEXES = Array.from({ length: OTP_LENGTH }, (_, index) => index);

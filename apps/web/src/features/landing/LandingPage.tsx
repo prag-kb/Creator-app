@@ -1,4 +1,4 @@
-import { AuthModalProvider } from "@/features/auth";
+import { AuthModalProvider } from "@/context/AuthModalProvider";
 import { LandingHeader } from "./components/LandingHeader";
 import { LandingHero } from "./components/LandingHero";
 

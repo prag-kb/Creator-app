@@ -2,7 +2,7 @@
 
 import { PmButton, PmModal } from "@/components/ui";
 import { ArrowLeft } from "@/components/icons";
-import { authTextButtonClass } from "../styles";
+import { authTextButtonClass } from "@/styles/auth";
 
 export type AuthCardHeaderProps =
   /** 3a / 3a-phone: logo placeholder, "Welcome to Creators.app", subtitle — centred. */

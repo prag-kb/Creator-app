@@ -9,7 +9,7 @@ import { OtpStep } from "../steps/OtpStep";
 import { PasswordStep } from "../steps/PasswordStep";
 import { ResetPasswordStep } from "../steps/ResetPasswordStep";
 import { SignInStep } from "../steps/SignInStep";
-import type { AuthStep } from "../types";
+import type { AuthStep } from "@/types/auth";
 
 type AuthModalProps = {
   isOpen: boolean;

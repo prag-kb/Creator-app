@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
 import { PmButton } from "@/components/ui";
 import { NavIcon } from "@/components/icons";
-import { DEMO_SITE } from "../demoContent";
-import { siteColor, siteFont, type SiteTheme } from "../siteTheme";
+import { DEMO_SITE } from "@/constants/demoContent";
+import { siteColor, siteFont, type SiteTheme } from "@/lib/siteTheme";
 import { FeedColumn } from "./FeedColumn";
 import { ProfileColumn } from "./ProfileColumn";
 import { SideColumn } from "./SideColumn";
-import { accentButtonClass } from "./siteStyles";
+import { accentButtonClass } from "@/styles/site";
 
 export type CreatorSiteProps = {
   theme: SiteTheme;

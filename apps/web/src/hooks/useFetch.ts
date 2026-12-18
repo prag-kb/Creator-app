@@ -40,7 +40,8 @@ function toError(cause: unknown): Error {
  *
  * Pass a stable function (an import from an api/ file, not an inline arrow), because
  * `execute` changes whenever fetcherFn does. If a newer call starts before an older one
- * finishes, the older result is dropped so the UI never shows stale data.
+ * finishes, the older result is dropped so the UI never shows stale data. A call cancelled through an
+ * AbortSignal resolves `{ ok: false }` but leaves no error state.
  */
 export function useFetch<TData, TArgs extends unknown[]>(
   fetcherFn: (...args: TArgs) => Promise<TData>,
@@ -69,6 +70,11 @@ export function useFetch<TData, TArgs extends unknown[]>(
         return { ok: true, data };
       } catch (cause) {
         const error = toError(cause);
+        // A call the caller cancelled (AbortSignal) is not a failure: no error state.
+        if (error.name === "AbortError") {
+          if (isCurrent()) setState(IDLE);
+          return { ok: false, error };
+        }
         if (isCurrent()) setState({ data: null, error, status: "error" });
         return { ok: false, error };
       }

@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { PmButton } from "@/components/ui";
 import { ChevronDown, VerificationBadge } from "@/components/icons";
-import { DEMO_SITE } from "../demoContent";
-import { accentButtonClass, outlineButtonClass, siteCardClass } from "./siteStyles";
+import { DEMO_SITE } from "@/constants/demoContent";
+import { accentButtonClass, outlineButtonClass, siteCardClass } from "@/styles/site";
 
 /** Left column: cover + avatar profile card, then Highlights. */
 export function ProfileColumn({ avatarSrc }: { avatarSrc: string }) {
@@ -22,13 +22,15 @@ export function ProfileColumn({ avatarSrc }: { avatarSrc: string }) {
         <div className="flex flex-col items-center px-6 pb-6 text-center">
           {/*
             Frame = the creator's chosen colour (--site-accent), so it changes with the swatch.
-            Optimised by Next (demo JPG is ~1.3 MB); 3f crops are data URLs, which Next leaves as-is.
+            Demo JPG (~1.3 MB) is optimised by Next. The API's /api/ avatar is already cropped to its final size, so it
+            skips the optimizer (which would need extra config for the ?v= query string).
           */}
           <Image
             src={avatarSrc}
             alt=""
             width={96}
             height={96}
+            unoptimized={avatarSrc.startsWith("/api/")}
             className="-mt-12 size-24 rounded-full border-[3px] border-[var(--site-accent)] object-cover"
           />
 

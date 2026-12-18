@@ -3,10 +3,10 @@
 import type { FormEvent } from "react";
 import { PmButton } from "@/components/ui";
 import { useFetch } from "@/hooks/useFetch";
-import { requestPasswordReset } from "../api/authApi";
+import { requestPasswordReset } from "@/api/authApi";
 import { AuthCardHeader } from "../components/AuthCardHeader";
-import { authPrimaryButtonClass } from "../styles";
-import { resetRequestFormSchema } from "../zSchema";
+import { authPrimaryButtonClass } from "@/styles/auth";
+import { resetRequestFormSchema } from "@/schemas/auth";
 
 type CommonProps = {
   email: string;
