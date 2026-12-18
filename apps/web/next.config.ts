@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
             loader: "@svgr/webpack",
             options: {
               // Single-colour Figma fills follow the text colour; multi-colour icons (Google G) are untouched.
-              replaceAttrValues: { "#353241": "currentColor", black: "currentColor" },
+              replaceAttrValues: { "#353241": "currentColor", "#5F5F69": "currentColor", black: "currentColor" },
               svgProps: { "aria-hidden": "true", focusable: "false" },
               svgoConfig: {
                 plugins: [

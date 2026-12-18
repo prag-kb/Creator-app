@@ -18,6 +18,33 @@ import DeviceMobileSvg from "@public/DeviceMobile.svg";
 import EnvelopeSvg from "@public/Envelope.svg";
 import GoogleLogoSvg from "@public/g_logo.svg";
 import PasswordVisibilityToggleSvg from "@public/Password Visibility Toggle.svg";
+import BookOpenSvg from "@public/BookOpen.svg";
+import CalendarSvg from "@public/Calendar.svg";
+import ChartBarSvg from "@public/ChartBar.svg";
+import ChatCircleDotsSvg from "@public/ChatCircleDots.svg";
+import HandshakeSvg from "@public/Handshake.svg";
+import HouseSvg from "@public/House.svg";
+import ImagesSvg from "@public/Images.svg";
+import LightningSvg from "@public/Lightning.svg";
+import WalletSvg from "@public/Wallet.svg";
+import UpDownSvg from "@public/up_down.svg";
+import ArrowUpRightSvg from "@public/icons/ArrowUpRight.svg";
+import BellSvg from "@public/icons/Bell.svg";
+import BroadcastSvg from "@public/icons/Broadcast.svg";
+import CaretLeftSvg from "@public/icons/CaretLeft.svg";
+import CaretRightSvg from "@public/icons/CaretRight.svg";
+import CheckSvg from "@public/icons/Check.svg";
+import ClockSvg from "@public/icons/Clock.svg";
+import CurrencyCircleDollarSvg from "@public/icons/CurrencyCircleDollar.svg";
+import GlobeSvg from "@public/icons/Globe.svg";
+import LockSvg from "@public/icons/Lock.svg";
+import PaperPlaneTiltSvg from "@public/icons/PaperPlaneTilt.svg";
+import PhoneSvg from "@public/icons/Phone.svg";
+import PlaySvg from "@public/icons/Play.svg";
+import ShieldSvg from "@public/icons/Shield.svg";
+import SparkleSvg from "@public/icons/Sparkle.svg";
+import TrendUpSvg from "@public/icons/TrendUp.svg";
+import VideoCameraSvg from "@public/icons/VideoCamera.svg";
 
 /**
  * The only entry point for icons. Each one is a Figma SVG export in /public (user exports in the
@@ -56,3 +83,33 @@ export const DeviceMobile = DeviceMobileSvg as IconComponent;
 export const Envelope = EnvelopeSvg as IconComponent;
 export const Eye = PasswordVisibilityToggleSvg as IconComponent;
 export const GoogleLogo = GoogleLogoSvg as IconComponent;
+
+export const BookOpen = BookOpenSvg as IconComponent;
+export const Calendar = CalendarSvg as IconComponent;
+export const ChartBar = ChartBarSvg as IconComponent;
+export const ChatCircleDots = ChatCircleDotsSvg as IconComponent;
+export const Handshake = HandshakeSvg as IconComponent;
+export const House = HouseSvg as IconComponent;
+export const Images = ImagesSvg as IconComponent;
+export const Lightning = LightningSvg as IconComponent;
+export const Wallet = WalletSvg as IconComponent;
+/** Stacked up / down carets (16×33) on the sidebar's account block. */
+export const UpDown = UpDownSvg as IconComponent;
+export const ArrowUpRight = ArrowUpRightSvg as IconComponent;
+export const Bell = BellSvg as IconComponent;
+export const CaretLeft = CaretLeftSvg as IconComponent;
+export const CaretRight = CaretRightSvg as IconComponent;
+export const Check = CheckSvg as IconComponent;
+export const Clock = ClockSvg as IconComponent;
+export const CurrencyCircleDollar = CurrencyCircleDollarSvg as IconComponent;
+export const Globe = GlobeSvg as IconComponent;
+export const Lock = LockSvg as IconComponent;
+export const PaperPlaneTilt = PaperPlaneTiltSvg as IconComponent;
+export const Phone = PhoneSvg as IconComponent;
+export const Play = PlaySvg as IconComponent;
+export const Shield = ShieldSvg as IconComponent;
+export const Sparkle = SparkleSvg as IconComponent;
+export const VideoCamera = VideoCameraSvg as IconComponent;
+/** C1 stats cards: "Icon/ Broadcast" (violet tile) and "Icon/ TrendUp" ("+12 from last week"). */
+export const Broadcast = BroadcastSvg as IconComponent;
+export const TrendUp = TrendUpSvg as IconComponent;
