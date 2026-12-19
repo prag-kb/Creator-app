@@ -17,8 +17,8 @@ import { Check, Wallet } from "@/components/icons";
 import { useFetch } from "@/hooks/useFetch";
 import { formatRupees, formatTime, modeLabel } from "@/lib/callTime";
 import { declineRequest } from "@/api/bookingsApi";
-import { DECLINE_MESSAGE_MAX, declineFormSchema } from "@/schemas/bookings";
-import type { BookingsOverview, CallRequest, DeclineReason } from "@/types/bookings";
+import { DECLINE_MESSAGE_MAX, declineFormSchema } from "@purplemerit/shared";
+import type { BookingsOverview, CallRequest, DeclineReason } from "@purplemerit/shared";
 import { firstNameOf } from "./CallParts";
 
 /** C36's reason chips, in Figma's order. */
@@ -39,6 +39,8 @@ type DeclineRequestModalProps = {
   onOpenChange: (isOpen: boolean) => void;
   /** Called with the updated overview once the decline went through (C32 toast). */
   onDeclined: (overview: BookingsOverview) => void;
+  /** Called when the API refuses the decline (e.g. the request expired meanwhile). */
+  onFailed: () => void;
 };
 
 /**
@@ -46,7 +48,7 @@ type DeclineRequestModalProps = {
  * Opens with Figma's state: "I’m not available then" picked and "Send my booking link" ticked.
  * The parent remounts it on every open (key), so each one starts fresh.
  */
-export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined }: DeclineRequestModalProps) {
+export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined, onFailed }: DeclineRequestModalProps) {
   const [reason, setReason] = useState<DeclineReason>("not-available");
   const [message, setMessage] = useState("");
   const [sendBookingLink, setSendBookingLink] = useState(true);
@@ -61,6 +63,7 @@ export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined 
     if (decline.loading || !parsed.success) return;
     const result = await decline.execute(request.id, parsed.data);
     if (result.ok) onDeclined(result.data);
+    else onFailed();
   }
 
   return (

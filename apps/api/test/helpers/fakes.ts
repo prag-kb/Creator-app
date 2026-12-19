@@ -4,6 +4,8 @@ import type { SessionRepository } from "../../src/modules/auth/session/session.r
 import type { UserRecord, UsersRepository } from "../../src/modules/users/users.repository.js";
 import { AppError } from "../../src/lib/AppError.js";
 import type { ProfileRepository, StoredAvatar } from "../../src/modules/profile/profile.repository.js";
+import type { BookingRow, BookingsRepository } from "../../src/modules/bookings/bookings.repository.js";
+import type { AvailabilityRepository, StoredAvailability } from "../../src/modules/availability/availability.repository.js";
 
 export type Clock = { current: Date; now: () => Date; advance: (ms: number) => void };
 
@@ -148,6 +150,65 @@ export function createFakeProfile(): ProfileRepository & {
       const owner = usernames.get(fields.username);
       if (owner && owner !== userId) throw new AppError(409, "USERNAME_TAKEN");
       usernames.set(fields.username, userId);
+    },
+  };
+}
+
+export function createFakeBookings(): BookingsRepository & {
+  rows: (BookingRow & { creatorId: string })[];
+  seededAt: Map<string, Date>;
+} {
+  const rows: (BookingRow & { creatorId: string })[] = [];
+  const seededAt = new Map<string, Date>();
+  const TWO_HOURS = 2 * 60 * 60 * 1000;
+  return {
+    rows,
+    seededAt,
+    async listOpen(creatorId) {
+      return rows
+        .filter((r) => r.creatorId === creatorId && (r.status === "pending" || r.status === "accepted"))
+        .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+    },
+    async find(creatorId, id) {
+      return rows.find((r) => r.creatorId === creatorId && r.id === id) ?? null;
+    },
+    async move(creatorId, id, from, to, _decline, at) {
+      const row = rows.find((r) => r.creatorId === creatorId && r.id === id && r.status === from);
+      if (!row) return false;
+      row.status = to;
+      row.statusChangedAt = at;
+      return true;
+    },
+    async cancelUpcoming(creatorId, now) {
+      for (const r of rows) {
+        if (r.creatorId === creatorId && r.status === "accepted" && r.startsAt.getTime() + r.durationMin * 60_000 > now.getTime()) {
+          r.status = "cancelled";
+        }
+      }
+    },
+    async seedIfStale(creatorId, now, demo) {
+      const last = seededAt.get(creatorId);
+      if (last && last.getTime() >= now.getTime() - TWO_HOURS) return;
+      seededAt.set(creatorId, now);
+      for (let i = rows.length - 1; i >= 0; i--) if (rows[i]!.creatorId === creatorId) rows.splice(i, 1);
+      for (const b of demo.pending) rows.push({ ...b, id: randomUUID(), creatorId, status: "pending", statusChangedAt: null });
+      for (const b of demo.accepted) rows.push({ ...b, id: randomUUID(), creatorId, status: "accepted", statusChangedAt: null });
+    },
+  };
+}
+
+export function createFakeAvailability(): AvailabilityRepository & { saved: Map<string, StoredAvailability> } {
+  const saved = new Map<string, StoredAvailability>();
+  return {
+    saved,
+    async find(userId) {
+      return saved.get(userId) ?? null;
+    },
+    async exists(userId) {
+      return saved.has(userId);
+    },
+    async upsert(userId, value) {
+      saved.set(userId, value);
     },
   };
 }

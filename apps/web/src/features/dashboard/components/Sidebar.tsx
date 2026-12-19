@@ -10,6 +10,7 @@ import {
   CaretRight,
   ChartBar,
   ChatCircleDots,
+  ChevronDown,
   Handshake,
   House,
   Images,
@@ -131,6 +132,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             <>
               <Avatar src={profile?.avatarUrl} name={fullName || siteUrl} />
               <span className="min-w-0 flex-1 truncate text-left">{siteUrl}</span>
+              {/* Figma Icon/CaretDown, 16×16, 12px from the pill's right edge. */}
+              <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
             </>
           ) : (
             <>

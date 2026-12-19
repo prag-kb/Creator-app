@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { PmSkeleton } from "@/components/ui";
 import { useFetch } from "@/hooks/useFetch";
 import { getBookingsOverview } from "@/api/bookingsApi";
-import type { BookingsOverview } from "@/types/bookings";
+import type { BookingsOverview } from "@purplemerit/shared";
 import { BookingsIntro } from "./BookingsIntro";
 import { CallsDashboard } from "./CallsDashboard";
 

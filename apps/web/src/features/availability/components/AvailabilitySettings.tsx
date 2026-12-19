@@ -27,19 +27,18 @@ import {
   getBookingsOverview,
   saveAvailability,
 } from "@/api/bookingsApi";
-import {
-  BOOKING_LINK_DOMAIN,
-  RECOMMENDED_RULES,
-} from "@/constants/bookingsDemo";
+import { BOOKING_LINK_DOMAIN } from "@/constants/bookings";
 import { StatusToast } from "@/components/shared/StatusToast";
 import { useFetch } from "@/hooks/useFetch";
 import { useMe } from "@/hooks/useMe";
 import { ROUTES } from "@/lib/routes";
-import type {
-  Availability,
-  BookingRules,
-  UnavailableDays,
-} from "@/types/bookings";
+import {
+  RECOMMENDED_RULES,
+  RULE_OPTIONS,
+  type Availability,
+  type BookingRules,
+  type UnavailableDays,
+} from "@purplemerit/shared";
 import { UnavailableDaysModal } from "./UnavailableDaysModal";
 import { WeeklyHours } from "./WeeklyHours";
 
@@ -52,7 +51,7 @@ const RULES: {
   {
     key: "breakMin",
     label: "Break between calls",
-    options: [5, 10, 15, 30].map((minutes) => ({
+    options: RULE_OPTIONS.breakMin.map((minutes) => ({
       value: minutes,
       label: `${minutes} min`,
     })),
@@ -60,7 +59,7 @@ const RULES: {
   {
     key: "noticeHours",
     label: "Notice before a booking",
-    options: [2, 12, 24, 48].map((hours) => ({
+    options: RULE_OPTIONS.noticeHours.map((hours) => ({
       value: hours,
       label: `${hours} hours`,
     })),
@@ -68,7 +67,7 @@ const RULES: {
   {
     key: "bookAheadDays",
     label: "Book up to",
-    options: [7, 14, 30, 60, 90].map((days) => ({
+    options: RULE_OPTIONS.bookAheadDays.map((days) => ({
       value: days,
       label: `${days} days ahead`,
     })),

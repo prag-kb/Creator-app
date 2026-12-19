@@ -1,5 +1,12 @@
 import moment, { type Moment } from "moment";
-import type { CallMode, CallRequest, TimeOfDay, TimeRange, UpcomingCall } from "@/types/bookings";
+import {
+  requestExpiresAt,
+  type CallMode,
+  type CallRequest,
+  type TimeOfDay,
+  type TimeRange,
+  type UpcomingCall,
+} from "@purplemerit/shared";
 
 /**
  * Time maths and Figma's date / time wording for Bookings and Availability, all through moment.
@@ -8,9 +15,6 @@ import type { CallMode, CallRequest, TimeOfDay, TimeRange, UpcomingCall } from "
 
 /** The join button opens this many minutes before a call (Figma: "You can join 10 minutes before the call."). */
 export const JOIN_WINDOW_MIN = 10;
-/** Requests expire 48h after they were made, or 2h before the call, whichever is first. */
-const REQUEST_TTL_HOURS = 48;
-const REQUEST_CUTOFF_HOURS = 2;
 
 export type CallPhase = "scheduled" | "joinable" | "live" | "ended";
 
@@ -46,11 +50,9 @@ export function timeSince(iso: string, now: Moment): string {
   return formatDuration(now.diff(moment(iso), "minutes", true));
 }
 
-/** When an unanswered request expires. */
+/** When an unanswered request expires (Figma: 48h after it was made, or 2h before the call; rule in shared). */
 export function respondBy(request: Pick<CallRequest, "requestedAt" | "startsAt">): Moment {
-  const ttl = moment(request.requestedAt).add(REQUEST_TTL_HOURS, "hours");
-  const cutoff = moment(request.startsAt).subtract(REQUEST_CUTOFF_HOURS, "hours");
-  return moment.min(ttl, cutoff);
+  return moment(requestExpiresAt(request.requestedAt, request.startsAt));
 }
 
 /** "22h" for "Respond in 22h" (minutes under an hour). */

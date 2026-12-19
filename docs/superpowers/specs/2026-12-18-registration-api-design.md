@@ -1,5 +1,7 @@
 # Registration API design (branch `api/create_registration`)
 
+> Note (2026-12-19): data access moved from Prisma to plain SQL with pg. See 2026-12-19-bookings-api-design.md §11.
+
 Date: 2026-12-18. Status: **draft, waiting for approval.** The user's decisions are in section 11.
 
 ## 1. Intent

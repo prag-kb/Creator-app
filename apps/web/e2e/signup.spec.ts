@@ -50,7 +50,8 @@ test("demo login", async ({ page }) => {
   await continueWithEmail(page, "aanya@example.com");
   await page.getByPlaceholder("Enter your password").fill("Creator@123");
   await page.getByRole("button", { name: "Log In" }).click();
-  await expect(page).toHaveURL(/\/onboarding\/profile/);
+  // The demo account has finished its profile, so sign-in skips onboarding (decided 2026-12-18).
+  await expect(page).toHaveURL(/\/bookings$/);
 });
 
 test("wrong password shows Figma's error", async ({ page }) => {
@@ -63,9 +64,10 @@ test("wrong password shows Figma's error", async ({ page }) => {
 test("phone sign-in with the demo code", async ({ page }) => {
   await openSignIn(page);
   await page.getByRole("button", { name: "Use Mobile Number" }).click();
-  await page.getByLabel("Mobile number").fill(`${6 + Math.floor(Math.random() * 4)}${digits(9)}`);
+  // OTP_DEMO_CODE works only for OTP_DEMO_PHONE (decided 2026-12-18).
+  await page.getByLabel("Mobile number").fill("9876543210");
   await page.getByRole("button", { name: "Send Code" }).click();
-  await page.getByRole("textbox", { name: "Verification code" }).pressSequentially("482916");
+  await page.getByRole("textbox", { name: "Verification code" }).pressSequentially("100100");
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page).toHaveURL(/\/onboarding\/profile/);
 });

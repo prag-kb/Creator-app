@@ -1,8 +1,8 @@
 import type { Moment } from "moment";
 import { Clock } from "@/components/icons";
-import { initialOf } from "@/constants/bookingsDemo";
+import { initialOf } from "@/constants/bookings";
 import { respondIn } from "@/lib/callTime";
-import type { CallPerson, CallRequest } from "@/types/bookings";
+import type { CallPerson, CallRequest } from "@purplemerit/shared";
 
 /** Small pieces shared by the calls dashboard (C1), the request panel (C23) and the decline modal (C36). */
 

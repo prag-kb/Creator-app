@@ -11,5 +11,5 @@
     "esModuleInterop": true,
     "types": ["node"]
   },
-  "include": ["src", "prisma", "test", "prisma.config.ts", "vitest.config.ts"]
+  "include": ["src", "db", "test", "vitest.config.ts"]
 }

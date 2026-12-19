@@ -30,7 +30,13 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     send(res, 400, "VALIDATION_FAILED", "Invalid JSON body.");
     return;
   }
-  const e = err as { type?: string; status?: unknown; statusCode?: unknown } | null;
+  const e = err as { type?: string; status?: unknown; statusCode?: unknown; code?: unknown } | null;
+  // Safety net: a value Postgres can't read as its column type (e.g. "abc" for a UUID id) is the client's
+  // mistake, not a server error. Routes validate ids first; this only catches a missed one.
+  if (e?.code === "22P02") {
+    send(res, 400, "VALIDATION_FAILED", "Invalid request.");
+    return;
+  }
   if (e?.type === "entity.too.large") {
     send(res, 413, "VALIDATION_FAILED", "Request body is too large.");
     return;

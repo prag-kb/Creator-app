@@ -1,6 +1,5 @@
 import { PROFILE_MESSAGES, type ProfileFields } from "@purplemerit/shared";
-import { prisma } from "../../db/prisma.js";
-import { Prisma } from "../../generated/prisma/client.js";
+import { isUniqueViolation, query } from "../../db/pool.js";
 import { AppError } from "../../lib/AppError.js";
 
 export type StoredAvatar = { mime: string; bytes: Buffer; updatedAt: Date };
@@ -15,48 +14,48 @@ export type ProfileRepository = {
 
 export const profileRepository: ProfileRepository = {
   async usernamesTaken(candidates, exceptUserId) {
-    const rows = await prisma.user.findMany({
-      where: { username: { in: candidates }, id: { not: exceptUserId } },
-      select: { username: true },
-    });
-    return new Set(rows.flatMap((row) => (row.username ? [row.username] : [])));
+    const rows = await query<{ username: string }>(
+      "SELECT username FROM users WHERE username = ANY($1::text[]) AND id <> $2",
+      [candidates, exceptUserId],
+    );
+    return new Set(rows.map((row) => row.username));
   },
 
   async upsertAvatar(userId, { mime, bytes, size }) {
-    const data = { mime, bytes: new Uint8Array(bytes), size };
-    const row = await prisma.avatar.upsert({
-      where: { userId },
-      create: { userId, ...data },
-      update: data,
-      select: { updatedAt: true },
-    });
-    return { updatedAt: row.updatedAt };
+    // On conflict the set_updated_at trigger refreshes updated_at, which versions the avatar URL.
+    const [row] = await query<{ updatedAt: Date }>(
+      `INSERT INTO avatars (user_id, mime, bytes, size) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (user_id) DO UPDATE SET mime = EXCLUDED.mime, bytes = EXCLUDED.bytes, size = EXCLUDED.size
+       RETURNING updated_at AS "updatedAt"`,
+      [userId, mime, bytes, size],
+    );
+    return { updatedAt: row!.updatedAt };
   },
 
   async getAvatar(userId) {
-    const row = await prisma.avatar.findUnique({ where: { userId } });
-    return row ? { mime: row.mime, bytes: Buffer.from(row.bytes), updatedAt: row.updatedAt } : null;
+    const [row] = await query<StoredAvatar>(
+      `SELECT mime, bytes, updated_at AS "updatedAt" FROM avatars WHERE user_id = $1`,
+      [userId],
+    );
+    return row ?? null;
   },
 
   async hasAvatar(userId) {
-    return (await prisma.avatar.count({ where: { userId } })) > 0;
+    const [row] = await query<{ exists: boolean }>(
+      "SELECT EXISTS (SELECT 1 FROM avatars WHERE user_id = $1) AS exists",
+      [userId],
+    );
+    return row!.exists;
   },
 
   async saveProfile(userId, fields, completedAt) {
     try {
-      await prisma.user.update({
-        where: { id: userId },
-        data: {
-          firstName: fields.firstName,
-          lastName: fields.lastName,
-          username: fields.username,
-          profileCompletedAt: completedAt,
-        },
-      });
+      await query(
+        `UPDATE users SET first_name = $2, last_name = $3, username = $4, profile_completed_at = $5 WHERE id = $1`,
+        [userId, fields.firstName, fields.lastName, fields.username, completedAt],
+      );
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new AppError(409, "USERNAME_TAKEN", PROFILE_MESSAGES.usernameTaken);
-      }
+      if (isUniqueViolation(error)) throw new AppError(409, "USERNAME_TAKEN", PROFILE_MESSAGES.usernameTaken);
       throw error;
     }
   },

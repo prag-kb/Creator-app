@@ -17,11 +17,10 @@ import {
 } from "@/components/ui";
 import { Calendar, CaretLeft, CaretRight, Warning } from "@/components/icons";
 import { getBookingsOverview } from "@/api/bookingsApi";
-import { demoNow } from "@/constants/bookingsDemo";
 import { useFetch } from "@/hooks/useFetch";
 import { formatTime, modeLabel } from "@/lib/callTime";
-import { unavailableDaysSchema } from "@/schemas/availability";
-import type { UnavailableDays } from "@/types/bookings";
+import { unavailableDaysSchema } from "@purplemerit/shared";
+import type { UnavailableDays } from "@purplemerit/shared";
 
 type UnavailableDaysModalProps = {
   isOpen: boolean;
@@ -83,7 +82,7 @@ function AddUnavailableDaysForm({
   onClose: () => void;
   onAdd: (days: UnavailableDays) => void;
 }) {
-  const [today] = useState(() => parseDate(demoNow().format("YYYY-MM-DD")));
+  const [today] = useState(() => parseDate(moment().format("YYYY-MM-DD")));
   const [focused, setFocused] = useState<CalendarDate>(today);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [note, setNote] = useState("");

@@ -1,7 +1,7 @@
 import type { ApiErrorBody } from "@purplemerit/shared";
 
 type ApiRequestOptions = {
-  method?: "GET" | "POST" | "PATCH";
+  method?: "GET" | "POST" | "PATCH" | "PUT";
   json?: unknown;
   formData?: FormData;
   query?: Record<string, string>;

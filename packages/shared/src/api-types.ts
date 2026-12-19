@@ -39,3 +39,5 @@ export const usernameCheckQuerySchema = z.object({
   last: z.string().default(""),
 });
 export const profileBodySchema = profileFieldsSchema;
+/** `:userId` in /api/avatars/:userId (ids are UUIDs). */
+export const userIdParamsSchema = z.object({ userId: z.uuid() });

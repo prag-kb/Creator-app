@@ -1,4 +1,4 @@
-import { prisma } from "../../../db/prisma.js";
+import { query } from "../../../db/pool.js";
 
 export type PasswordResetRepository = {
   create(input: { userId: string; tokenHash: string; expiresAt: Date }): Promise<void>;
@@ -6,6 +6,10 @@ export type PasswordResetRepository = {
 
 export const passwordResetRepository: PasswordResetRepository = {
   async create({ userId, tokenHash, expiresAt }) {
-    await prisma.passwordReset.create({ data: { userId, tokenHash, expiresAt } });
+    await query("INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES ($1, $2, $3)", [
+      userId,
+      tokenHash,
+      expiresAt,
+    ]);
   },
 };

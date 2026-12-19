@@ -103,4 +103,9 @@ describe("profile routes", () => {
     expect(check.body.available).toBe(true);
     expect((await agent.patch("/api/profile").send(profile)).status).toBe(200);
   });
+
+  it("a malformed avatar id is 400, an unknown one 404", async () => {
+    expect((await newAgent().get("/api/avatars/not-a-uuid")).status).toBe(400);
+    expect((await newAgent().get("/api/avatars/0193d1a2-0000-7000-8000-000000000000")).status).toBe(404);
+  });
 });

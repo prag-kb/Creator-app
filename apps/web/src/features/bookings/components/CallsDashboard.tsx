@@ -22,7 +22,7 @@ import {
 import { useFetch } from "@/hooks/useFetch";
 import { useMe } from "@/hooks/useMe";
 import { useNow } from "@/hooks/useNow";
-import { BOOKING_LINK_DOMAIN } from "@/constants/bookingsDemo";
+import { BOOKING_LINK_DOMAIN } from "@/constants/bookings";
 import {
   JOIN_WINDOW_MIN,
   callEnd,
@@ -39,8 +39,8 @@ import {
   type CallPhase,
 } from "@/lib/callTime";
 import { ROUTES } from "@/lib/routes";
-import { acceptRequest, cancelAllUpcoming, undoDecline } from "@/api/bookingsApi";
-import type { BookingsOverview, CallMode, CallRequest, UpcomingCall } from "@/types/bookings";
+import { acceptRequest, cancelAllUpcoming, getBookingsOverview, undoDecline } from "@/api/bookingsApi";
+import type { BookingsOverview, CallMode, CallRequest, UpcomingCall } from "@purplemerit/shared";
 import { PersonAvatar, RespondInChip, firstNameOf, otherRequestsText } from "./CallParts";
 import { StatusToast } from "@/components/shared/StatusToast";
 import { DeclineRequestModal } from "./DeclineRequestModal";
@@ -565,6 +565,7 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
   const accept = useFetch(acceptRequest);
   const undo = useFetch(undoDecline);
   const cancelAll = useFetch(cancelAllUpcoming);
+  const reload = useFetch(getBookingsOverview);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   // Panel / modal keep their request while closing, so the exit animation has content.
   const [details, setDetails] = useState<{ request: CallRequest; isOpen: boolean } | null>(null);
@@ -576,12 +577,24 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
   const upcoming = overview.upcoming.filter((call) => callPhase(call, now) !== "ended");
   const nextCall = upcoming[0];
 
+  /**
+   * After a refused action (the request expired, was already answered, or the demo was refreshed) the
+   * page reloads the list, so the stale card goes away. Figma has no error message for these.
+   */
+  async function reloadOverview() {
+    const result = await reload.execute();
+    if (result.ok) onOverviewChange(result.data);
+  }
+
   /** Accept has no follow-up screen in Figma: the request simply moves to Upcoming. */
   async function handleAccept(request: CallRequest) {
     setAcceptingId(request.id);
     const result = await accept.execute(request.id);
     setAcceptingId(null);
-    if (!result.ok) return;
+    if (!result.ok) {
+      await reloadOverview();
+      return;
+    }
     onOverviewChange(result.data);
     setDetails((current) => (current?.request.id === request.id ? { ...current, isOpen: false } : current));
   }
@@ -593,9 +606,12 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
 
   async function handleUndo(request: CallRequest) {
     const result = await undo.execute(request.id);
-    if (!result.ok) return;
-    onOverviewChange(result.data);
     setDeclined(null);
+    if (!result.ok) {
+      await reloadOverview();
+      return;
+    }
+    onOverviewChange(result.data);
   }
 
   /** C49 has no confirmation step in Figma: the menu item cancels straight away. */
@@ -690,6 +706,10 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
             onOverviewChange(next);
             setDeclining({ ...declining, isOpen: false });
             setDeclined(declining.request);
+          }}
+          onFailed={() => {
+            setDeclining({ ...declining, isOpen: false });
+            void reloadOverview();
           }}
         />
       )}

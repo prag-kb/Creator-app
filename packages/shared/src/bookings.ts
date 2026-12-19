@@ -1,6 +1,7 @@
+import { z } from "zod";
+
 /**
- * Bookings (1:1 calls) and Availability. Dates are ISO strings so the same shapes can come
- * from the API later; the demo seed is built relative to "now" (see constants/bookingsDemo.ts).
+ * Bookings (1:1 calls): shapes shared by the web app and the API. Dates are ISO strings in responses.
  */
 
 export type CallMode = "video" | "voice";
@@ -67,7 +68,7 @@ export type BookingStats = {
   /** "+12 from last week" for each card, same order. */
   weeklyChange: { audio: number; bookings: number; video: number; live: number };
   earnedThisMonth: number;
-  /** "+18% vs September". */
+  /** "+18% vs <last month>". */
   earnedChangePct: number;
 };
 
@@ -81,34 +82,29 @@ export type BookingsOverview = {
   aiAgentBrands: string[];
 };
 
-/** "HH:mm", 24-hour, in the creator's time zone. */
-export type TimeOfDay = string;
+/** C36 message box: Figma's "0 / 300" counter. */
+export const DECLINE_MESSAGE_MAX = 300;
 
-export type TimeRange = { start: TimeOfDay; end: TimeOfDay };
+/** C36 — Decline · Fan: a reason, an optional note, and whether to send the booking link. */
+export const declineFormSchema = z.object({
+  reason: z.enum(["not-available", "not-offered", "fully-booked", "other"]),
+  message: z.string().trim().max(DECLINE_MESSAGE_MAX),
+  sendBookingLink: z.boolean(),
+});
+export type DeclineFormValues = z.infer<typeof declineFormSchema>;
 
-/** 0 = Sunday … 6 = Saturday. An empty list means "Unavailable". */
-export type WeeklyHours = Record<0 | 1 | 2 | 3 | 4 | 5 | 6, TimeRange[]>;
+/** `:id` in /api/bookings/:id/… */
+export const bookingIdParamsSchema = z.object({ id: z.uuid() });
 
-export type Weekday = keyof WeeklyHours;
+/** Figma (C5 note): "unanswered requests expire after 48h or 2h before the call". */
+export const REQUEST_TTL_HOURS = 48;
+export const REQUEST_CUTOFF_HOURS = 2;
 
-export type UnavailableDays = {
-  id: string;
-  /** "YYYY-MM-DD", inclusive. */
-  from: string;
-  to: string;
-  /** "Travelling" / "Goa shoot" (optional note for yourself). */
-  note: string;
-};
+const HOUR_MS = 60 * 60 * 1000;
 
-export type BookingRules = {
-  breakMin: number;
-  bookAheadDays: number;
-  noticeHours: number;
-};
-
-export type Availability = {
-  timeZone: string;
-  weekly: WeeklyHours;
-  unavailable: UnavailableDays[];
-  rules: BookingRules;
-};
+/** When an unanswered request expires: 48h after it was made, or 2h before the call, whichever is first. */
+export function requestExpiresAt(requestedAt: string | Date, startsAt: string | Date): Date {
+  const ttl = new Date(requestedAt).getTime() + REQUEST_TTL_HOURS * HOUR_MS;
+  const cutoff = new Date(startsAt).getTime() - REQUEST_CUTOFF_HOURS * HOUR_MS;
+  return new Date(Math.min(ttl, cutoff));
+}

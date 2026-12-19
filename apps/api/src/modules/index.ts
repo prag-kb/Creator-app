@@ -3,6 +3,8 @@ import { authRouter } from "./auth/index.js";
 import { profileRouter } from "./profile/profile.routes.js";
 import { siteRouter } from "./site/site.routes.js";
 import { meRouter } from "./me/me.routes.js";
+import { availabilityRouter } from "./availability/availability.routes.js";
+import { bookingsRouter } from "./bookings/bookings.routes.js";
 
 export const apiRouter = Router();
 
@@ -10,3 +12,5 @@ apiRouter.use(authRouter);
 apiRouter.use(profileRouter);
 apiRouter.use(siteRouter);
 apiRouter.use(meRouter);
+apiRouter.use(availabilityRouter);
+apiRouter.use(bookingsRouter);

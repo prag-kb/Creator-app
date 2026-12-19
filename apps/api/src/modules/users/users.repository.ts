@@ -1,9 +1,19 @@
-import { prisma } from "../../db/prisma.js";
-import { Prisma } from "../../generated/prisma/client.js";
-import type { User } from "../../generated/prisma/client.js";
 import { AppError } from "../../lib/AppError.js";
+import { isUniqueViolation, query } from "../../db/pool.js";
 
-export type UserRecord = User;
+export type UserRecord = {
+  id: string;
+  email: string | null;
+  phone: string | null;
+  passwordHash: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  username: string | null;
+  profileCompletedAt: Date | null;
+  siteCompletedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 export type UsersRepository = {
   findById(id: string): Promise<UserRecord | null>;
@@ -13,19 +23,43 @@ export type UsersRepository = {
   createWithPhone(phone: string): Promise<UserRecord>;
 };
 
+/** Every column of UserRecord, snake_case → camelCase. */
+const USER_COLUMNS = `
+  id, email, phone,
+  password_hash AS "passwordHash",
+  first_name AS "firstName",
+  last_name AS "lastName",
+  username,
+  profile_completed_at AS "profileCompletedAt",
+  site_completed_at AS "siteCompletedAt",
+  created_at AS "createdAt",
+  updated_at AS "updatedAt"`;
+
+async function findOne(where: string, value: string): Promise<UserRecord | null> {
+  const [user] = await query<UserRecord>(`SELECT ${USER_COLUMNS} FROM users WHERE ${where} = $1`, [value]);
+  return user ?? null;
+}
+
 export const usersRepository: UsersRepository = {
-  findById: (id) => prisma.user.findUnique({ where: { id } }),
-  findByEmail: (email) => prisma.user.findUnique({ where: { email } }),
-  findByPhone: (phone) => prisma.user.findUnique({ where: { phone } }),
+  findById: (id) => findOne("id", id),
+  findByEmail: (email) => findOne("email", email),
+  findByPhone: (phone) => findOne("phone", phone),
+
   async createWithEmail({ email, passwordHash }) {
     try {
-      return await prisma.user.create({ data: { email, passwordHash } });
+      const [user] = await query<UserRecord>(
+        `INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING ${USER_COLUMNS}`,
+        [email, passwordHash],
+      );
+      return user!;
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new AppError(409, "EMAIL_TAKEN");
-      }
+      if (isUniqueViolation(error)) throw new AppError(409, "EMAIL_TAKEN");
       throw error;
     }
   },
-  createWithPhone: (phone) => prisma.user.create({ data: { phone } }),
+
+  async createWithPhone(phone) {
+    const [user] = await query<UserRecord>(`INSERT INTO users (phone) VALUES ($1) RETURNING ${USER_COLUMNS}`, [phone]);
+    return user!;
+  },
 };

@@ -1,5 +1,5 @@
 import type { SiteTheme } from "@purplemerit/shared";
-import { prisma } from "../../db/prisma.js";
+import { query, withTransaction } from "../../db/pool.js";
 
 export type SiteRepository = {
   upsert(userId: string, theme: SiteTheme, completedAt: Date): Promise<void>;
@@ -7,13 +7,14 @@ export type SiteRepository = {
 
 export const siteRepository: SiteRepository = {
   async upsert(userId, theme, completedAt) {
-    await prisma.$transaction([
-      prisma.site.upsert({
-        where: { userId },
-        create: { userId, colorId: theme.colorId, fontId: theme.fontId },
-        update: { colorId: theme.colorId, fontId: theme.fontId },
-      }),
-      prisma.user.update({ where: { id: userId }, data: { siteCompletedAt: completedAt } }),
-    ]);
+    await withTransaction(async (client) => {
+      await query(
+        `INSERT INTO sites (user_id, color_id, font_id) VALUES ($1, $2, $3)
+         ON CONFLICT (user_id) DO UPDATE SET color_id = EXCLUDED.color_id, font_id = EXCLUDED.font_id`,
+        [userId, theme.colorId, theme.fontId],
+        client,
+      );
+      await query("UPDATE users SET site_completed_at = $2 WHERE id = $1", [userId, completedAt], client);
+    });
   },
 };

@@ -5,7 +5,7 @@ import type { Moment } from "moment";
 import { PmButton, PmDrawer } from "@/components/ui";
 import { Calendar, Phone, VideoCamera, Wallet } from "@/components/icons";
 import { formatRupees, formatSlot, modeLabel } from "@/lib/callTime";
-import type { CallRequest } from "@/types/bookings";
+import type { CallRequest } from "@purplemerit/shared";
 import { PersonAvatar, RespondInChip, firstNameOf, otherRequestsText } from "./CallParts";
 
 type RequestDetailsPanelProps = {

@@ -7,11 +7,11 @@ import { usePathname } from "next/navigation";
 import { PmButton } from "@/components/ui";
 import { VideoCamera } from "@/components/icons";
 import { getBookingsOverview } from "@/api/bookingsApi";
-import { initialOf } from "@/constants/bookingsDemo";
+import { initialOf } from "@/constants/bookings";
 import { useFetch } from "@/hooks/useFetch";
 import { useNow } from "@/hooks/useNow";
 import { callPhase, modeLabel, timeUntil } from "@/lib/callTime";
-import type { UpcomingCall } from "@/types/bookings";
+import type { UpcomingCall } from "@purplemerit/shared";
 
 const STORAGE_KEY = "pm.callAlerts.v1";
 const SNOOZE_MIN = 5;

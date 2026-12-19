@@ -1,4 +1,4 @@
-import { prisma } from "../../db/prisma.js";
+import { query } from "../../db/pool.js";
 
 type MeRecord = {
   id: string;
@@ -12,25 +12,26 @@ type MeRecord = {
   site: { colorId: string; fontId: string } | null;
 };
 
+type MeRow = Omit<MeRecord, "site"> & { colorId: string | null; fontId: string | null };
+
 export type MeRepository = { findMe(userId: string): Promise<MeRecord | null> };
 
 export const meRepository: MeRepository = {
   async findMe(userId) {
-    const u = await prisma.user.findUnique({
-      where: { id: userId },
-      include: { avatar: { select: { updatedAt: true } }, site: true },
-    });
-    if (!u) return null;
-    return {
-      id: u.id,
-      email: u.email,
-      phone: u.phone,
-      firstName: u.firstName,
-      lastName: u.lastName,
-      username: u.username,
-      profileCompletedAt: u.profileCompletedAt,
-      avatarUpdatedAt: u.avatar?.updatedAt ?? null,
-      site: u.site ? { colorId: u.site.colorId, fontId: u.site.fontId } : null,
-    };
+    const [row] = await query<MeRow>(
+      `SELECT u.id, u.email, u.phone,
+              u.first_name AS "firstName", u.last_name AS "lastName", u.username,
+              u.profile_completed_at AS "profileCompletedAt",
+              a.updated_at AS "avatarUpdatedAt",
+              s.color_id AS "colorId", s.font_id AS "fontId"
+         FROM users u
+         LEFT JOIN avatars a ON a.user_id = u.id
+         LEFT JOIN sites s ON s.user_id = u.id
+        WHERE u.id = $1`,
+      [userId],
+    );
+    if (!row) return null;
+    const { colorId, fontId, ...user } = row;
+    return { ...user, site: colorId && fontId ? { colorId, fontId } : null };
   },
 };
