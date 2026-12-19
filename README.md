@@ -2,7 +2,9 @@
 
 Creators.app sign-up journey: landing page, sign-in / sign-up modal (email + password or phone + OTP, password reset), profile completion (avatar upload and crop, name, username), the "Here's your website" setup step, and the Bookings dashboard (call requests, upcoming calls, availability). The Next.js web app is backed by an Express + PostgreSQL API.
 
-**Live URL:** `<to be added after deploy>`
+**Live URL:** https://pm-creator-app.vercel.app
+
+On the live site the demo phone number below is the one to use: no SMS is sent, so codes for other numbers only appear in the API's server log.
 
 ## Demo credentials
 
