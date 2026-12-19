@@ -13,12 +13,19 @@ out/
 !.env.example
 !.env.test.example
 
-# local notes, tool settings and design source
-TODO.md
-scenarios_missed.md
-INTERVIEW_PREP.md
+# markdown: only README files are committed
+*.md
+!README.md
+
+# local tool settings, agent workspaces and design source
 .claude/
+.superpowers/
 *.fig
+
+# local tool caches and deploy links
+coverage/
+*.tsbuildinfo
+.vercel/
 
 # logs and OS files
 npm-debug.log*
