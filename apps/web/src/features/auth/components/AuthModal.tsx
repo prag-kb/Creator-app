@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PmButton, PmModal } from "@/components/ui";
 import { CaretDoubleLeft } from "@/components/icons";
@@ -24,11 +24,6 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
   const router = useRouter();
   const [isFinishing, startFinishing] = useTransition();
   const backToEmail = () => setStep({ name: "email" });
-
-  useEffect(() => {
-    router.prefetch(ROUTES.onboardingProfile);
-    router.prefetch(ROUTES.dashboard);
-  }, [router]);
 
   function finishAuth() {
     startFinishing(async () => {
