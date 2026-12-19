@@ -47,14 +47,14 @@ test("email sign-up reaches the dashboard", async ({ page }) => {
 });
 
 test("demo login", async ({ page }) => {
-  await continueWithEmail(page, "aanya@example.com");
+  await continueWithEmail(page, "ananya@example.com");
   await page.getByPlaceholder("Enter your password").fill("Creator@123");
   await page.getByRole("button", { name: "Log In" }).click();
   await expect(page).toHaveURL(/\/bookings$/);
 });
 
 test("wrong password shows Figma's error", async ({ page }) => {
-  await continueWithEmail(page, "aanya@example.com");
+  await continueWithEmail(page, "ananya@example.com");
   await page.getByPlaceholder("Enter your password").fill("Wrong@1234");
   await page.getByRole("button", { name: "Log In" }).click();
   await expect(page.getByText("Incorrect password. Try again or reset it.")).toBeVisible();
@@ -65,9 +65,9 @@ test("phone sign-in with the demo code", async ({ page }) => {
   await page.getByRole("button", { name: "Use Mobile Number" }).click();
   await page.getByLabel("Mobile number").fill("9876543210");
   await page.getByRole("button", { name: "Send Code" }).click();
-  await page.getByRole("textbox", { name: "Verification code" }).pressSequentially("100100");
+  await page.getByRole("textbox", { name: "Verification code" }).pressSequentially("123123");
   await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page).toHaveURL(/\/onboarding\/profile/);
+  await expect(page).toHaveURL(/\/bookings$/);
 });
 
 test("guard redirects without a session", async ({ browser, baseURL }) => {

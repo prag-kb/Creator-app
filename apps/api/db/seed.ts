@@ -2,8 +2,9 @@ import { readFile } from "node:fs/promises";
 import { pool, query, withTransaction } from "../src/db/pool.js";
 import { hashPassword } from "../src/lib/crypto.js";
 
-const EMAIL = "aanya@example.com";
+const EMAIL = "ananya@example.com";
 const PASSWORD = "Creator@123";
+const PHONE = "+919876543210";
 
 async function main(): Promise<void> {
   const bytes = await readFile(new URL("../../web/public/site_avatar.jpg", import.meta.url));
@@ -11,16 +12,17 @@ async function main(): Promise<void> {
 
   await withTransaction(async (client) => {
     const [user] = await query<{ id: string }>(
-      `INSERT INTO users (email, password_hash, first_name, last_name, username, profile_completed_at)
-       VALUES ($1, $2, 'Aanya', 'Kapoor', 'aanya', now())
+      `INSERT INTO users (email, phone, password_hash, first_name, last_name, username, profile_completed_at)
+       VALUES ($1, $2, $3, 'Ananya', 'Kapoor', 'ananya', now())
        ON CONFLICT (email) DO UPDATE
-         SET password_hash = EXCLUDED.password_hash,
+         SET phone = EXCLUDED.phone,
+             password_hash = EXCLUDED.password_hash,
              first_name = EXCLUDED.first_name,
              last_name = EXCLUDED.last_name,
              username = EXCLUDED.username,
              profile_completed_at = EXCLUDED.profile_completed_at
        RETURNING id`,
-      [EMAIL, passwordHash],
+      [EMAIL, PHONE, passwordHash],
       client,
     );
     await query(

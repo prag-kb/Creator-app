@@ -8,10 +8,10 @@ Creators.app sign-up journey: landing page, sign-in / sign-up modal (email + pas
 
 | Method | Value |
 | --- | --- |
-| Email sign-in | `aanya@example.com` / `Creator@123` |
-| Phone sign-in | `9876543210`, then code `100100` (30 s resend cooldown, 5 codes per hour per number). Other numbers get a random code, printed in the API server log |
+| Email sign-in | `ananya@example.com` / `Creator@123` |
+| Phone sign-in | `9876543210`, then code `123123` (30 s resend cooldown, 5 codes per hour per number). Other numbers get a random code, printed in the API server log |
 
-The email account is created by the seed script (`npm run db:seed -w api`). The demo phone and code are set in `apps/api/.env` with `OTP_DEMO_PHONE=+919876543210` and `OTP_DEMO_CODE=100100`; signing in with the phone the first time creates its account.
+Both sign-in methods open the same account (Ananya Kapoor, `ananya`), created by the seed script (`npm run db:seed -w api`). The demo phone and code are set in `apps/api/.env` with `OTP_DEMO_PHONE=+919876543210` and `OTP_DEMO_CODE=123123`.
 
 **Bookings demo:** Figma has no fan-side booking page, so each account gets demo bookings (Figma's people and prices) the first time it opens /bookings, with real dates relative to that moment: Kabir's call starts about 15 minutes later, so the join window, the live call and the call alerts can be seen. The demo is refreshed when it is more than 2 hours old. Bookings start on the "Get started" screen until availability is saved once.
 
