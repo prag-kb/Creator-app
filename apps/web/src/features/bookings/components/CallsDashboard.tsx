@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import moment, { type Moment } from "moment";
-import { PmButton, PmDropdown, PmLinkButton, PmSkeleton, PmToggleButton, PmToggleButtonGroup } from "@/components/ui";
+import { PmButton, PmLinkButton, PmSkeleton, PmToggleButton, PmToggleButtonGroup } from "@/components/ui";
 import {
   ArrowUpRight,
   Bell,
@@ -332,31 +332,17 @@ function RequestCard({ request, now, isSelected, isAccepting, onViewDetails, onD
   );
 }
 
-/** C49: "⋯" opens a red one-item menu, "Cancel all upcoming calls". */
-function MoreMenu({ onCancelAll }: { onCancelAll: () => void }) {
+/** "⋯" on an upcoming call (C1 "Button / More" → C49): shows or hides "Cancel all upcoming calls" under the list. */
+function MoreButton({ isExpanded, onPress }: { isExpanded: boolean; onPress: () => void }) {
   return (
-    <PmDropdown>
-      <PmDropdown.Trigger
-        aria-label="More"
-        className="flex size-[34px] shrink-0 items-center justify-center rounded-lg text-base leading-none font-bold text-text-primary hover:bg-[#f5f6f9]"
-      >
-        ⋯
-      </PmDropdown.Trigger>
-      <PmDropdown.Popover
-        placement="bottom end"
-        className="w-[200px] min-w-0 rounded-xl border border-border-default bg-[#e5484d] p-1.5 shadow-[0_8px_24px_rgb(0_0_0/0.16)]"
-      >
-        <PmDropdown.Menu aria-label="Upcoming call actions" onAction={onCancelAll}>
-          <PmDropdown.Item
-            id="cancel-all"
-            textValue="Cancel all upcoming calls"
-            className="min-h-0 rounded-lg px-2.5 py-[9px] text-[13px] leading-[17px] font-medium whitespace-nowrap text-white data-[focused=true]:bg-white/15 data-[hovered=true]:bg-white/15"
-          >
-            Cancel all upcoming calls
-          </PmDropdown.Item>
-        </PmDropdown.Menu>
-      </PmDropdown.Popover>
-    </PmDropdown>
+    <PmButton
+      aria-label="More"
+      aria-expanded={isExpanded}
+      onPress={onPress}
+      className="size-[34px] min-w-0 shrink-0 rounded-lg p-0 text-base leading-none font-bold md:size-[34px] [--button-bg:transparent] [--button-bg-hover:#f5f6f9] [--button-fg:var(--color-text-primary)]"
+    >
+      ⋯
+    </PmButton>
   );
 }
 
@@ -404,7 +390,17 @@ function UpcomingActions({ call, phase, now }: { call: UpcomingCall; phase: Call
 }
 
 /** Upcoming list: day badge, who, "4:00 – 4:30 PM · Video · 30 min · ₹1,500", and the phase actions + "⋯". */
-function UpcomingList({ calls, now, onCancelAll }: { calls: UpcomingCall[]; now: Moment; onCancelAll: () => void }) {
+function UpcomingList({
+  calls,
+  now,
+  isMoreOpen,
+  onToggleMore,
+}: {
+  calls: UpcomingCall[];
+  now: Moment;
+  isMoreOpen: boolean;
+  onToggleMore: () => void;
+}) {
   return (
     <ul className="@container flex flex-col divide-y divide-border-default rounded-[14px] border border-border-default">
       {calls.map((call) => {
@@ -436,7 +432,7 @@ function UpcomingList({ calls, now, onCancelAll }: { calls: UpcomingCall[]; now:
             </div>
             <div className="flex basis-full items-center justify-end gap-4 @xl:basis-auto">
               <UpcomingActions call={call} phase={callPhase(call, now)} now={now} />
-              <MoreMenu onCancelAll={onCancelAll} />
+              <MoreButton isExpanded={isMoreOpen} onPress={onToggleMore} />
             </div>
           </li>
         );
@@ -575,6 +571,7 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
   // `openedAt` counts opens and remounts the modal each time, so the form starts fresh (even for an undone request).
   const [declining, setDeclining] = useState<{ request: CallRequest; isOpen: boolean; openedAt: number } | null>(null);
   const [declined, setDeclined] = useState<CallRequest | null>(null);
+  const [isCancelAllShown, setIsCancelAllShown] = useState(false);
 
   const upcoming = overview.upcoming.filter((call) => callPhase(call, now) !== "ended");
   const nextCall = upcoming[0];
@@ -604,7 +601,9 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
   /** C49 has no confirmation step in Figma: the menu item cancels straight away. */
   async function handleCancelAll() {
     const result = await cancelAll.execute();
-    if (result.ok) onOverviewChange(result.data);
+    if (!result.ok) return;
+    onOverviewChange(result.data);
+    setIsCancelAllShown(false);
   }
 
   return (
@@ -639,9 +638,26 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
           <section aria-label="Upcoming" aria-busy={cancelAll.loading} className="flex flex-col gap-3">
             <SectionHead title="UPCOMING" count={upcoming.length} />
             {upcoming.length > 0 && (
-              <UpcomingList calls={upcoming} now={now} onCancelAll={() => void handleCancelAll()} />
+              <UpcomingList
+                calls={upcoming}
+                now={now}
+                isMoreOpen={isCancelAllShown}
+                onToggleMore={() => setIsCancelAllShown((shown) => !shown)}
+              />
             )}
           </section>
+          {/* C49: universal "Cancel all upcoming calls" (UX note: one button for all calls), centred under the list. */}
+          {upcoming.length > 0 && (
+            <div className="flex justify-center">
+              <PmButton
+                isPending={cancelAll.loading}
+                onPress={() => void handleCancelAll()}
+                className="h-[49px] w-[200px] rounded-xl border border-border-default text-[13px] font-medium shadow-[0_8px_24px_rgb(0_0_0/0.16)] md:h-[49px] [--button-bg:#e5484d] [--button-bg-hover:#dc3e43] [--button-fg:white]"
+              >
+                Cancel all upcoming calls
+              </PmButton>
+            </div>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">

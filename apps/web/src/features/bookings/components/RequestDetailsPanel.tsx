@@ -73,7 +73,7 @@ export function RequestDetailsPanel({
               <p className="text-[13px] leading-[17px] text-text-secondary">
                 {request.person.handle} · {request.fanSince}
               </p>
-              <div className="mt-0.5 flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 <span className="inline-flex h-[22px] items-center rounded-full bg-[#f5f6f9] px-2.5 text-[11px] leading-[14px] font-medium text-text-primary">
                   {request.history}
                 </span>
@@ -92,7 +92,7 @@ export function RequestDetailsPanel({
 
           <hr className="border-border-default" />
 
-          <PmDrawer.Body className="flex flex-1 flex-col gap-5 overflow-visible p-0">
+          <PmDrawer.Body className="m-0 flex flex-1 flex-col gap-5 overflow-visible p-0">
             <div className="flex flex-col gap-3.5">
               <DetailRow
                 icon={request.mode === "video" ? VideoCamera : Phone}
@@ -122,7 +122,7 @@ export function RequestDetailsPanel({
             </div>
           </PmDrawer.Body>
 
-          <PmDrawer.Footer className="flex justify-end gap-2.5 border-t border-border-default p-0 py-4">
+          <PmDrawer.Footer className="mt-0 flex justify-end gap-2.5 border-t border-border-default p-0 pt-4">
             <PmButton
               isDisabled={isAccepting}
               onPress={onDecline}

@@ -100,12 +100,12 @@ export function buildDemoOverview(anchor: Moment): BookingsOverview {
       },
     ],
     stats: {
-      // Figma's numbers: 1,000 and "+12 from last week" on all four cards.
+      // Our demo numbers in Figma's cards (decided: "whatever is in Figma, with our data").
       totalAudioCalls: 1000,
-      totalBookings: 1000,
-      totalVideoCalls: 1000,
-      totalLiveStreams: 1000,
-      weeklyChange: { audio: 12, bookings: 12, video: 12, live: 12 },
+      totalBookings: 1240,
+      totalVideoCalls: 212,
+      totalLiveStreams: 28,
+      weeklyChange: { audio: 12, bookings: 18, video: 5, live: 2 },
       earnedThisMonth: 24300,
       earnedChangePct: 18,
     },

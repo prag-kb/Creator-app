@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { PmButton, PmModal } from "@/components/ui";
 import { CaretDoubleLeft } from "@/components/icons";
 import { ROUTES } from "@/lib/routes";
+import { getMe } from "@/api/onboardingApi";
 import { OtpStep } from "../steps/OtpStep";
 import { PasswordStep } from "../steps/PasswordStep";
 import { ResetPasswordStep } from "../steps/ResetPasswordStep";
@@ -22,9 +23,10 @@ type AuthModalProps = {
  * Closes with the "««" exit button, Esc, or a click outside the card.
  * The provider remounts this component on every open, so each open starts at 3a.
  *
- * On success it does NOT close itself: it navigates to 3f and stays open (button loading,
+ * On success it does NOT close itself: it navigates on (3f, or Bookings when the profile is already
+ * complete) and stays open (button loading,
  * not dismissable) until the new route replaces the landing page. Closing first left the
- * landing page exposed and clickable while /onboarding/profile was still loading.
+ * landing page exposed and clickable while the next page was still loading.
  */
 export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
   const [step, setStep] = useState<AuthStep>({ name: "email" });
@@ -35,14 +37,22 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
   const [isFinishing, startFinishing] = useTransition();
   const backToEmail = () => setStep({ name: "email" });
 
-  // Fetch 3f's code while the user is still signing in, so the switch is quick.
+  // Fetch both possible next pages while the user is still signing in, so the switch is quick.
   useEffect(() => {
     router.prefetch(ROUTES.onboardingProfile);
+    router.prefetch(ROUTES.dashboard);
   }, [router]);
 
-  /** Logged in / signed up / verified: move on to 3f. `isFinishing` stays true until 3f renders. */
+  /**
+   * Logged in / signed up / verified. 3f is only for accounts that haven't completed their profile:
+   * GET /api/me returns a profile once 3f was saved, so those go straight to the dashboard.
+   * `isFinishing` stays true (modal loading, not dismissable) until the next page renders.
+   */
   function finishAuth() {
-    startFinishing(() => router.push(ROUTES.onboardingProfile));
+    startFinishing(async () => {
+      const me = await getMe().catch(() => null);
+      router.push(me?.profile ? ROUTES.dashboard : ROUTES.onboardingProfile);
+    });
   }
 
   return (

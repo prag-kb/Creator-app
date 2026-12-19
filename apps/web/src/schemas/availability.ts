@@ -17,9 +17,15 @@ export function newTimeRangeSchema(dayRanges: TimeRange[]) {
   return z
     .object({ start: timeOfDay, end: timeOfDay })
     .refine((range) => range.end > range.start, { path: ["end"] })
-    .refine((range) => dayRanges.every((other) => range.end < other.start || range.start > other.end), {
-      path: ["start"],
-    });
+    .refine(
+      (range) =>
+        dayRanges.every(
+          (other) => range.end < other.start || range.start > other.end,
+        ),
+      {
+        path: ["start"],
+      },
+    );
 }
 
 /** C27 — "Add unavailable days": a picked range (inclusive) and an optional note. */

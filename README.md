@@ -9,9 +9,9 @@ Creators.app sign-up journey: landing page, sign-in / sign-up modal (email + pas
 | Method | Value |
 | --- | --- |
 | Email sign-in | `aanya@example.com` / `Creator@123` |
-| Phone sign-in | any Indian mobile number (10 digits starting 6-9), then code `482916` (30 s resend cooldown, 5 codes per hour per number) |
+| Phone sign-in | `9876543210`, then code `100100` (30 s resend cooldown, 5 codes per hour per number). Other numbers get a random code, printed in the API server log |
 
-These are created by the seed script (`npm run db:seed -w api`). The demo OTP code is enabled by `OTP_DEMO_CODE=482916`.
+The email account is created by the seed script (`npm run db:seed -w api`). The demo phone and code are set in `apps/api/.env` with `OTP_DEMO_PHONE=+919876543210` and `OTP_DEMO_CODE=100100`; signing in with the phone the first time creates its account.
 
 ## Run locally
 

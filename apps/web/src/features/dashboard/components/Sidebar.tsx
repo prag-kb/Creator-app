@@ -112,7 +112,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const siteUrl = profile?.username ? `creators.app/${profile.username}` : "creators.app";
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-5 overflow-y-auto bg-[#f5f6f9] pt-[25px] pr-5 pb-[25px] pl-[21px]">
+    <div className="flex h-full min-h-0 flex-col gap-5 hover:overflow-y-auto bg-[#f5f6f9] pt-[25px] pr-5 pb-[25px] pl-[21px]">
       <div className="flex items-center gap-2">
         <span aria-hidden="true" className="size-6 shrink-0 rounded-md bg-action-dark" />
         <span className="text-base leading-6 font-semibold text-text-primary">Creators.app</span>
