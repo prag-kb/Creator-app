@@ -4,8 +4,6 @@ import { AppError } from "../lib/AppError.js";
 
 type Schemas = { body?: ZodType; query?: ZodType; params?: ZodType };
 
-// Parsed body replaces req.body; parsed query and params go to res.locals.query / res.locals.params
-// (Express 5's req.query is read-only).
 export function validate(schemas: Schemas): RequestHandler {
   return (req, res, next) => {
     if (schemas.body) {

@@ -46,18 +46,14 @@ import { StatusToast } from "@/components/shared/StatusToast";
 import { DeclineRequestModal } from "./DeclineRequestModal";
 import { RequestDetailsPanel } from "./RequestDetailsPanel";
 
-/** Countdowns ("Starts in 8 min") and call phases move on their own. */
 const TICK_MS = 15_000;
-/** Figma's booking link username before the profile is known ("creator.link/aisha"). */
 const FIGMA_USERNAME = "aisha";
 
 const darkButtonVars =
   "[--button-bg:var(--color-action-dark)] [--button-bg-hover:var(--color-action-dark-hover)] [--button-fg:var(--color-text-inverse)]";
 const outlineButtonVars =
   "border border-border-default [--button-bg:var(--color-surface-raised)] [--button-bg-hover:var(--color-surface-muted)] [--button-fg:var(--color-action-dark)]";
-/** 13px buttons on cards and rows (Decline, Accept, Details, Join): 35 tall, radius 10. */
 const smallButtonClass = "h-[35px] gap-2 rounded-[10px] px-3.5 text-[13px] font-semibold md:h-[35px]";
-/** Text-only "View details ›", "Past calls ›", "View all ›". */
 const textLinkClass =
   "h-auto min-w-0 gap-1 rounded-md px-0 font-medium text-text-primary md:h-auto [--button-bg:transparent] [--button-bg-hover:transparent] hover:underline";
 
@@ -66,12 +62,10 @@ function ModeIcon({ mode, className }: { mode: CallMode; className: string }) {
   return <Icon className={className} />;
 }
 
-/** "Video · 30 min" */
 function modeAndDuration(call: Pick<UpcomingCall, "mode" | "durationMin">): string {
   return `${modeLabel(call.mode)} · ${call.durationMin} min`;
 }
 
-/** "Zomato and Lenskart" / "A, B and C" */
 function joinNames(names: string[]): string {
   return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
@@ -80,9 +74,7 @@ function twoDigits(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-/* ---------------------------------------------------------------- Header + stats */
 
-/** Header: "Bookings" + subtitle, "Manage availability & Pricing" and (C23 / C36) "Schedule a brand call". */
 function PageHeader() {
   return (
     <header className="flex flex-col gap-4 @3xl:flex-row @3xl:items-center @3xl:gap-3">
@@ -100,7 +92,6 @@ function PageHeader() {
           <Calendar className="size-4" />
           Manage availability &amp; Pricing
         </PmLinkButton>
-        {/* Brands side isn't designed: visible, does nothing. */}
         <PmButton className={`h-10 gap-2 rounded-[10px] px-[18px] text-sm font-semibold md:h-10 ${darkButtonVars}`}>
           <Handshake className="size-4" />
           Schedule a brand call
@@ -110,10 +101,6 @@ function PageHeader() {
   );
 }
 
-/**
- * C1 / C32 stats cards (Figma's "Colours/Neutrals" palette, not the app tokens), in Figma's order.
- * 255 wide, 24 apart (1092 of the 1100 row), 134 tall; a 1px #ededed line 24 below.
- */
 function StatsRow({ stats }: { stats: BookingsOverview["stats"] }) {
   const cards = [
     { label: "Total live streams", value: stats.totalLiveStreams, change: stats.weeklyChange.live },
@@ -130,7 +117,6 @@ function StatsRow({ stats }: { stats: BookingsOverview["stats"] }) {
             className="flex min-w-0 flex-col gap-5 rounded-[7px] border border-[#ededed] bg-white px-2.5 pt-2.5 pb-4"
           >
             <div className="flex h-16 items-start gap-[5px] rounded-[4px] bg-[#f5f5f5] p-1.5">
-              {/* Figma draws both icons white: Broadcast on the violet tile, TrendUp on white (kept green here so it shows). */}
               <span className="flex size-[19px] shrink-0 items-center justify-center rounded-[4px] bg-[#e5deeb] text-white">
                 <Broadcast className="size-[15px]" />
               </span>
@@ -154,7 +140,6 @@ function StatsRow({ stats }: { stats: BookingsOverview["stats"] }) {
   );
 }
 
-/** C23 / C32 summary cards: Needs your response, Upcoming this week, Earned from calls. */
 function SummaryCards({ overview, upcoming, now }: { overview: BookingsOverview; upcoming: UpcomingCall[]; now: Moment }) {
   const fromFans = overview.requests.filter((request) => request.booker === "fan").length;
   const fromBrands = overview.requests.length - fromFans;
@@ -206,9 +191,7 @@ function SummaryCards({ overview, upcoming, now }: { overview: BookingsOverview;
   );
 }
 
-/* ---------------------------------------------------------------- Left column */
 
-/** "NEEDS YOUR RESPONSE 2" / "UPCOMING 3" with an optional note on the right. */
 function SectionHead({ title, count, note }: { title: string; count: number; note?: string }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -221,7 +204,6 @@ function SectionHead({ title, count, note }: { title: string; count: number; not
   );
 }
 
-/** Brands | Fans toggle (Fans only: Brands is shown but does nothing) and "Past calls ›" (no design: inactive). */
 function ToggleRow() {
   return (
     <div className="flex items-center justify-between gap-3">
@@ -264,7 +246,6 @@ type RequestCardProps = {
   onAccept: () => void;
 };
 
-/** Request card (C1 / C23 / C36): who, price + "Respond in", slot, conflict line, quote, actions. */
 function RequestCard({ request, now, isSelected, isAccepting, onViewDetails, onDecline, onAccept }: RequestCardProps) {
   return (
     <article
@@ -332,7 +313,6 @@ function RequestCard({ request, now, isSelected, isAccepting, onViewDetails, onD
   );
 }
 
-/** "⋯" on an upcoming call (C1 "Button / More" → C49): shows or hides "Cancel all upcoming calls" under the list. */
 function MoreButton({ isExpanded, onPress }: { isExpanded: boolean; onPress: () => void }) {
   return (
     <PmButton
@@ -346,9 +326,7 @@ function MoreButton({ isExpanded, onPress }: { isExpanded: boolean; onPress: () 
   );
 }
 
-/** Right side of an upcoming row by phase: C1 "Starts in" / Details, C48 "Starts in 8 min" + Join, C50 "Live" + Join now. */
 function UpcomingActions({ call, phase, now }: { call: UpcomingCall; phase: CallPhase; now: Moment }) {
-  // No lobby screen in Figma: Join / Join now are shown but do nothing.
   if (phase === "live") {
     return (
       <>
@@ -385,11 +363,9 @@ function UpcomingActions({ call, phase, now }: { call: UpcomingCall; phase: Call
       </span>
     );
   }
-  // No call details screen in Figma: inactive.
   return <PmButton className={`${smallButtonClass} ${outlineButtonVars}`}>Details</PmButton>;
 }
 
-/** Upcoming list: day badge, who, "4:00 – 4:30 PM · Video · 30 min · ₹1,500", and the phase actions + "⋯". */
 function UpcomingList({
   calls,
   now,
@@ -441,9 +417,7 @@ function UpcomingList({
   );
 }
 
-/* ---------------------------------------------------------------- Right column */
 
-/** Dark Next call card: C1 (opens at), C48 (join window, "Join call"), C50 (live, "Join now"). */
 function NextCallCard({ call, now }: { call: UpcomingCall; now: Moment }) {
   const phase = callPhase(call, now);
   const firstName = firstNameOf(call.person);
@@ -468,7 +442,6 @@ function NextCallCard({ call, now }: { call: UpcomingCall; now: Moment }) {
           </span>
         </div>
       </div>
-      {/* Join call / Join now: no lobby screen in Figma, so they do nothing. */}
       {phase === "scheduled" && (
         <PmButton isDisabled className={`${buttonClass} disabled:opacity-100 [--button-bg:#2e2d34] [--button-fg:#c8c7d0]`}>
           Opens at {formatTime(moment(call.startsAt).subtract(JOIN_WINDOW_MIN, "minutes"))}
@@ -493,7 +466,6 @@ function NextCallCard({ call, now }: { call: UpcomingCall; now: Moment }) {
   );
 }
 
-/** "Your AI agent spoke with 2 brands — Zomato and Lenskart" + "View all ›" (Brands side: inactive). */
 function AiBanner({ brands }: { brands: string[] }) {
   return (
     <section className="flex items-center gap-3 rounded-xl border border-border-default px-4 py-3">
@@ -509,7 +481,6 @@ function AiBanner({ brands }: { brands: string[] }) {
   );
 }
 
-/** C36 "Your booking link" card with the signed-in creator's username. Copy works; Preview has no design. */
 function BookingLinkCard() {
   const me = useMe();
   const username = me ? (me.profile?.username ?? FIGMA_USERNAME) : null;
@@ -531,7 +502,6 @@ function BookingLinkCard() {
         )}
         <PmButton
           isDisabled={!link}
-          // No "Copied" state in Figma; a blocked clipboard (insecure context) is ignored.
           onPress={() => link && navigator.clipboard.writeText(`https://${link}`).catch(() => {})}
           className={`shrink-0 ${smallButtonClass} ${outlineButtonVars}`}
         >
@@ -546,20 +516,12 @@ function BookingLinkCard() {
   );
 }
 
-/* ---------------------------------------------------------------- Page */
 
 type CallsDashboardProps = {
   overview: BookingsOverview;
-  /** Every mutation returns the updated overview. */
   onOverviewChange: (overview: BookingsOverview) => void;
 };
 
-/**
- * C1 — Calls: Landing (Fans), with its states and overlays: C48 join window, C50 live call,
- * C49 "⋯" menu, C23 side panel, C36 decline modal, C32 after-decline toast. One page with
- * everything those frames show (header buttons, stats, Brands | Fans, summary cards, booking link).
- * Below a ~900px content width the right column stacks under the left.
- */
 export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardProps) {
   const now = useNow(TICK_MS);
   const accept = useFetch(acceptRequest);
@@ -567,9 +529,7 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
   const cancelAll = useFetch(cancelAllUpcoming);
   const reload = useFetch(getBookingsOverview);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
-  // Panel / modal keep their request while closing, so the exit animation has content.
   const [details, setDetails] = useState<{ request: CallRequest; isOpen: boolean } | null>(null);
-  // `openedAt` counts opens and remounts the modal each time, so the form starts fresh (even for an undone request).
   const [declining, setDeclining] = useState<{ request: CallRequest; isOpen: boolean; openedAt: number } | null>(null);
   const [declined, setDeclined] = useState<CallRequest | null>(null);
   const [isCancelAllShown, setIsCancelAllShown] = useState(false);
@@ -577,16 +537,11 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
   const upcoming = overview.upcoming.filter((call) => callPhase(call, now) !== "ended");
   const nextCall = upcoming[0];
 
-  /**
-   * After a refused action (the request expired, was already answered, or the demo was refreshed) the
-   * page reloads the list, so the stale card goes away. Figma has no error message for these.
-   */
   async function reloadOverview() {
     const result = await reload.execute();
     if (result.ok) onOverviewChange(result.data);
   }
 
-  /** Accept has no follow-up screen in Figma: the request simply moves to Upcoming. */
   async function handleAccept(request: CallRequest) {
     setAcceptingId(request.id);
     const result = await accept.execute(request.id);
@@ -614,7 +569,6 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
     onOverviewChange(result.data);
   }
 
-  /** C49 has no confirmation step in Figma: the menu item cancels straight away. */
   async function handleCancelAll() {
     const result = await cancelAll.execute();
     if (!result.ok) return;
@@ -662,7 +616,6 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
               />
             )}
           </section>
-          {/* C49: universal "Cancel all upcoming calls" (UX note: one button for all calls), centred under the list. */}
           {upcoming.length > 0 && (
             <div className="flex justify-center">
               <PmButton

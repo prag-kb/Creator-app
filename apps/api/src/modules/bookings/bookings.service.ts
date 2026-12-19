@@ -14,10 +14,6 @@ export type BookingsService = {
 
 const MINUTE_MS = 60 * 1000;
 
-/**
- * Figma's expiry rule for unanswered requests. A request brought back by Undo (it has a status change)
- * is exempt: Undo puts it back exactly as it was before Decline, even if its deadline passed meanwhile.
- */
 function isExpired(row: BookingRow, now: Date): boolean {
   if (row.statusChangedAt !== null) return false;
   return requestExpiresAt(row.requestedAt, row.startsAt).getTime() <= now.getTime();
@@ -61,11 +57,6 @@ function toUpcoming(row: BookingRow): UpcomingCall {
   };
 }
 
-/**
- * Bookings rules. Allowed status moves:
- *   pending → accepted (Accept), pending → declined (Decline), declined → pending (Undo),
- *   accepted → cancelled (Cancel all). Anything else is 409 BOOKING_STATUS_CONFLICT.
- */
 export function createBookingsService(deps: {
   bookings: BookingsRepository;
   availability: Pick<AvailabilityRepository, "exists">;
@@ -87,7 +78,6 @@ export function createBookingsService(deps: {
     };
   }
 
-  /** Checks the move is allowed from the booking's current status, then makes it. */
   async function move(
     userId: string,
     id: string,
@@ -99,7 +89,6 @@ export function createBookingsService(deps: {
     const row = await deps.bookings.find(userId, id);
     if (!row) throw new AppError(404, "NOT_FOUND");
     if (row.status !== from) throw new AppError(409, "BOOKING_STATUS_CONFLICT");
-    // An unanswered request can't be accepted or declined once it has expired.
     if (from === "pending" && isExpired(row, now)) throw new AppError(409, "BOOKING_STATUS_CONFLICT");
     const moved = await deps.bookings.move(userId, id, from, to, decline, now);
     if (!moved) throw new AppError(409, "BOOKING_STATUS_CONFLICT");
@@ -115,7 +104,6 @@ export function createBookingsService(deps: {
 
     async decline(userId, id, input) {
       await move(userId, id, "pending", "declined", input);
-      // Nothing is sent to the fan (no fan side in Figma); the note is stored and logged.
       log(`decline ${id}: ${input.reason} | sendBookingLink=${input.sendBookingLink} | ${input.message}`);
       return overview(userId);
     },

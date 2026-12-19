@@ -2,10 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-/**
- * Counts down once per second from `seconds` to 0.
- *   const { remaining, isDone, restart, label } = useCountdown(30); // label: "00:30"
- */
+
 export function useCountdown(seconds: number) {
   const [remaining, setRemaining] = useState(seconds);
 

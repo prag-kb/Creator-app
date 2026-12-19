@@ -42,7 +42,6 @@ import {
 import { UnavailableDaysModal } from "./UnavailableDaysModal";
 import { WeeklyHours } from "./WeeklyHours";
 
-/** Figma shows only the chosen values (15 min, 24 hours, 30 days ahead); the other options are ours. */
 const RULES: {
   key: keyof BookingRules;
   label: string;
@@ -78,17 +77,14 @@ const cardClass =
   "flex flex-col rounded-[14px] border border-border-default p-5";
 const cardTitleClass = "text-[15px] leading-5 font-semibold text-[#18171d]";
 const cardTextClass = "text-xs leading-4 text-text-secondary";
-/* Button fills (radius, size and text colour are set where used, so no two classes set the same property). */
 const darkFillClass =
   "font-semibold [--button-bg-hover:var(--color-action-dark-hover)] [--button-bg-pressed:var(--color-action-dark-hover)] [--button-bg:#18171d] [--button-fg:white] disabled:opacity-100 disabled:[--button-bg:#eceae7] disabled:[--button-fg:#a09fa8]";
-/** C40 "Saving…": Text/Primary fill. */
 const savingFillClass =
   "font-semibold [--button-bg:var(--color-text-primary)] [--button-fg:white] disabled:opacity-100";
 const outlineFillClass =
   "border border-border-default font-semibold [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)] [--button-bg:white]";
 const modalBackdropClass = "bg-[#18171d]/45";
 
-/** Unavailable days tile: { month: "OCT", days: "15–18" } (a range across months: "OCT–NOV", "30–2"). */
 function dateTile({ from, to }: UnavailableDays): {
   month: string;
   days: string;
@@ -111,12 +107,6 @@ function dateTile({ from, to }: UnavailableDays): {
 
 type Dialog = "leave" | "switch-tab" | "add-days" | null;
 
-/**
- * C5 — Availability & pricing · Availability tab, with its states: C25 / C26 / C26b (WeeklyHours),
- * C27 (UnavailableDaysModal), C40 "Saving…", C40b toast, C41 unsaved changes on leaving, C42 on Pricing.
- * Edits stay in a draft until "Save availability"; the draft differs from the saved copy = unsaved changes.
- * Header: C27 / C41 / C42's fuller one ("Availability & pricing" + tabs) on every state.
- */
 export function AvailabilitySettings() {
   const router = useRouter();
   const me = useMe();
@@ -124,12 +114,10 @@ export function AvailabilitySettings() {
   const save = useFetch(saveAvailability);
   const { data: overview, execute: loadOverview } =
     useFetch(getBookingsOverview);
-  // The last saved copy (after a save) wins over the loaded one; `edited` is the draft once something changes.
   const [savedLatest, setSavedLatest] = useState<Availability | null>(null);
   const [edited, setEdited] = useState<Availability | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [showSaved, setShowSaved] = useState(false);
-  /** Where C41's "Discard" / "Save and leave" go: the link that was clicked (Back by default). */
   const [leaveTo, setLeaveTo] = useState<string>(ROUTES.dashboard);
 
   useEffect(() => {
@@ -144,11 +132,9 @@ export function AvailabilitySettings() {
     saved !== null &&
     JSON.stringify(edited) !== JSON.stringify(saved);
   const isSaving = save.loading;
-  // First visit from C0: the hours start filled in, so saving them unchanged is what finishes setup.
   const needsFirstSave = overview?.isSetUp === false;
   const username = me?.profile?.username;
 
-  /** C40 → C40b. Resolves whether it saved, for "Save and leave". */
   async function handleSave(): Promise<boolean> {
     if (!draft) return false;
     const result = await save.execute(draft);
@@ -159,19 +145,12 @@ export function AvailabilitySettings() {
     return true;
   }
 
-  /**
-   * Next keeps this page mounted (React Activity, cacheComponents) after navigating away, so reset what
-   * shouldn't come back on the next visit: the open dialog, the draft and the saved toast.
-   */
   function leave() {
     setDialog(null);
     setEdited(null);
     setShowSaved(false);
     router.push(leaveTo);
   }
-
-  // UX note on C41: "when user is trying to leave entirely before saving the changes". Any in-app link
-  // (Back, the sidebar…) asks first with C41; a reload or closing the tab gets the browser's own prompt.
   useEffect(() => {
     if (!isDirty) return;
     function onLinkClick(event: MouseEvent) {
@@ -195,7 +174,6 @@ export function AvailabilitySettings() {
         url.pathname === window.location.pathname
       )
         return;
-      // Capture phase on document: runs before React's handlers, so the link doesn't navigate.
       event.preventDefault();
       event.stopPropagation();
       setLeaveTo(`${url.pathname}${url.search}${url.hash}`);
@@ -214,7 +192,6 @@ export function AvailabilitySettings() {
 
   return (
     <div className="@container flex w-full max-w-[1180px] flex-col gap-6 px-4 pt-6 pb-12 sm:px-6 lg:px-10 lg:pt-7 lg:pb-28">
-      {/* Back → /bookings; with unsaved changes it asks first (C41, see the effect above). */}
       <PmLinkButton
         href={ROUTES.dashboard}
         className="h-[17px] min-h-0 w-fit gap-1.5 rounded-none p-0 text-[13px] leading-[17px] md:h-[17px] font-medium text-text-secondary [--button-bg-hover:transparent] [--button-bg-pressed:transparent] [--button-bg:transparent] [--button-fg:var(--color-text-secondary)] hover:underline"
@@ -232,7 +209,6 @@ export function AvailabilitySettings() {
             Set when people can book you, and what your calls cost.
           </p>
         </div>
-        {/* No time-zone picker in Figma: visible, inactive. */}
         <PmButton className="h-[39px] gap-2 rounded-[10px] border border-border-default px-3.5 text-[13px] font-medium [&>svg]:mx-0 [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)] [--button-bg:white] [--button-fg:var(--color-text-primary)]">
           <Globe className="size-3.5" />
           Asia/Kolkata (IST)
@@ -247,7 +223,6 @@ export function AvailabilitySettings() {
         </PmButton>
       </header>
 
-      {/* Pricing has no design: with unsaved changes it asks first (C42), otherwise it does nothing. */}
       <PmTabs
         selectedKey="availability"
         onSelectionChange={(key) => {
@@ -279,7 +254,6 @@ export function AvailabilitySettings() {
         </PmTabs.ListContainer>
       </PmTabs>
 
-      {/* Figma at 1440: 716 + 24 + 360. Stacked until the content area is wide enough for both. */}
       <div className="grid grid-cols-1 items-start gap-6 @4xl:grid-cols-[minmax(0,716fr)_minmax(300px,360fr)]">
         {draft ? (
           <>
@@ -375,7 +349,6 @@ export function AvailabilitySettings() {
                 </PmButton>
               </section>
 
-              {/* C5 only: information, nothing to set. */}
               <section className={`${cardClass} gap-2.5`}>
                 <h2 className={cardTitleClass}>Barter collaborations</h2>
                 <p className={cardTextClass}>
@@ -405,7 +378,6 @@ export function AvailabilitySettings() {
         )}
       </div>
 
-      {/* Figma: a pill floating bottom-right (1440 frames); in the page flow on smaller screens. C40b swaps it for the toast. */}
       <div
         className={`flex w-fit max-w-full items-center gap-2.5 rounded-full border border-border-default bg-white py-2 pr-2 pl-4 shadow-[0_8px_24px_rgb(0_0_0/0.14)] lg:fixed lg:right-8 lg:bottom-6 lg:z-20 ${showSaved ? "lg:hidden" : ""}`}
       >
@@ -433,7 +405,6 @@ export function AvailabilitySettings() {
         >
           Copy
         </PmButton>
-        {/* No booking page design: visible, inactive. */}
         <PmButton
           className={`h-[33px] shrink-0 gap-2 rounded-full px-3.5 text-[13px] [&>svg]:mx-0 ${darkFillClass}`}
         >
@@ -458,7 +429,6 @@ export function AvailabilitySettings() {
         />
       )}
 
-      {/* C41 — leaving (Back, sidebar…) with unsaved changes. */}
       <UnsavedChangesModal
         isOpen={dialog === "leave"}
         onClose={() => setDialog(null)}
@@ -472,7 +442,6 @@ export function AvailabilitySettings() {
         }}
       />
 
-      {/* C42 — Pricing with unsaved changes. There is no Pricing page yet, so both actions stay on Availability. */}
       <UnsavedChangesModal
         isOpen={dialog === "switch-tab"}
         onClose={() => setDialog(null)}
@@ -489,7 +458,6 @@ export function AvailabilitySettings() {
         }}
       />
 
-      {/* C40b */}
       {showSaved && (
         <StatusToast
           message="Availability saved · Your booked calls stay as they are"
@@ -507,7 +475,6 @@ type RuleSelectProps = {
   onChange: (value: number) => void;
 };
 
-/** A booking rule row: label + Figma's grey select ("15 min ⌄"). */
 function RuleSelect({ label, options, value, onChange }: RuleSelectProps) {
   const selected = options.find((option) => option.value === value);
   return (
@@ -527,7 +494,6 @@ function RuleSelect({ label, options, value, onChange }: RuleSelectProps) {
           <ChevronDown className="size-[11px]" />
         </PmSelect.Indicator>
       </PmSelect.Trigger>
-      {/* No list in Figma for these: C25's time list look. */}
       <PmSelect.Popover
         placement="bottom end"
         className="min-w-[140px] rounded-[10px] border border-border-default bg-white p-1.5 shadow-[0_8px_24px_rgb(0_0_0/0.14)]"
@@ -565,7 +531,6 @@ type UnsavedChangesModalProps = {
   onConfirm: () => void;
 };
 
-/** C41 / C42 — "Save changes to availability?": Discard | Save…, and a text action to stay. */
 function UnsavedChangesModal({
   isOpen,
   onClose,

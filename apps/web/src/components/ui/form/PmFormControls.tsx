@@ -13,11 +13,6 @@ import {
 } from "@heroui/react";
 import type { ComponentProps } from "react";
 
-/**
- * HeroUI form controls, passed straight through with all their parts (see HeroUI docs for each).
- * Used by Bookings (decline reasons, message, Copy hours days) and Availability (tabs, rules,
- * time lists, unavailable-days calendar).
- */
 export const PmCheckbox = Checkbox;
 export const PmRadioGroup = RadioGroup;
 export const PmRadio = Radio;

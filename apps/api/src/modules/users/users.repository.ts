@@ -23,7 +23,6 @@ export type UsersRepository = {
   createWithPhone(phone: string): Promise<UserRecord>;
 };
 
-/** Every column of UserRecord, snake_case → camelCase. */
 const USER_COLUMNS = `
   id, email, phone,
   password_hash AS "passwordHash",

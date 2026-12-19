@@ -1,74 +1,56 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 
-/*
- * Design tokens: EXACT values from Assignment.fig (Internal Only Canvas → variables, Textfield / Button
- * components). The comment after each token names its Figma variable. Change values here only.
- * Only the lo-fi landing block and a few marked values are still estimated from screenshots.
- */
 @theme inline {
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif; /* Font/Family: Geist */
-  --font-lofi: var(--font-inter), ui-sans-serif, system-ui, sans-serif; /* lo-fi landing only */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-lofi: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-/*
- * `static`: always output every token as a CSS variable. Without it Tailwind only outputs the
- * ones it sees used, and it can miss tokens used only inside var(...) in arbitrary classes
- * (e.g. [--button-bg:var(--color-brand)]): the dev server dropped --color-brand that way.
- */
 @theme static {
-  /* --- Text --- */
-  --color-text-primary: #353241; /* Text/Primary (neutral/800) */
-  --color-text-secondary: #5f5f69; /* Text/Secondary (neutral/600) */
-  --color-text-tertiary: #6c6c77; /* Text/Tertiary (neutral/550) */
-  --color-text-placeholder: #6c6c77; /* Textfield placeholder = Text/Tertiary */
-  --color-text-disabled: #c9c6c1; /* Text/Disabled (neutral/400) */
-  --color-text-error: #9c2226; /* Text/Error (red/700) */
-  --color-text-inverse: #ffffff; /* Text/Inverse */
+  --color-text-primary: #353241;
+  --color-text-secondary: #5f5f69;
+  --color-text-tertiary: #6c6c77;
+  --color-text-placeholder: #6c6c77;
+  --color-text-disabled: #c9c6c1;
+  --color-text-error: #9c2226;
+  --color-text-inverse: #ffffff;
 
-  /* --- Surfaces --- */
-  --color-surface-raised: #ffffff; /* Surface/Raised (neutral/0) */
-  --color-surface-base: #f1f0ec; /* Surface/Base */
-  --color-surface-muted: #fafaf8; /* Surface/Muted (neutral/25) */
-  --color-surface-subtle: #fafaf8; /* Action/Secondary: social sign-in buttons */
-  --color-surface-chip: #f1f0ec; /* Surface/Base: email strip, site cards, font rows */
-  --color-surface-disabled: #e5e5e8; /* Disabled dark button (3a default frame) */
+  --color-surface-raised: #ffffff;
+  --color-surface-base: #f1f0ec;
+  --color-surface-muted: #fafaf8;
+  --color-surface-subtle: #fafaf8;
+  --color-surface-chip: #f1f0ec;
+  --color-surface-disabled: #e5e5e8;
 
-  /* --- Borders --- */
-  --color-border-default: #e2e0e6; /* Border/Default (neutral/200) */
-  --color-border-subtle: #f0eeeb; /* Border/Subtle (neutral/150): auth card divider */
-  --color-border-strong: #d8d5cf; /* Border/Strong (neutral/300): field hover */
-  --color-border-disabled: #f0eeeb; /* Border/Disabled (neutral/150) */
-  --color-border-error: #e5484d; /* Border/Error (red/500) */
-  --color-border-focus: #592eff; /* Border/Focus */
+  --color-border-default: #e2e0e6;
+  --color-border-subtle: #f0eeeb;
+  --color-border-strong: #d8d5cf;
+  --color-border-disabled: #f0eeeb;
+  --color-border-error: #e5484d;
+  --color-border-focus: #592eff;
 
-  /* --- Actions --- */
-  --color-action-primary: #592eff; /* Action/Primary (purple/600) */
-  --color-action-primary-hover: #3f1fd1; /* Action/PrimaryHover (purple/700) */
-  --color-action-primary-disabled: #e4def0; /* Action/PrimaryDisabled (purple/100) */
-  --color-action-dark: #18171d; /* Auth / onboarding primary buttons (neutral/900, raw fill in the frames) */
-  --color-action-dark-hover: #2d2c34; /* neutral/850 (no hover frame in Figma) */
-  --color-action-secondary: #fafaf8; /* Action/Secondary (neutral/25) */
-  --color-action-secondary-hover: #ffffff; /* Action/SecondaryHover (neutral/0) */
-  --color-action-secondary-pressed: #f3f2f0; /* Action/SecondaryPressed (neutral/100) */
-  --color-brand: #592eff; /* Accent/Primary: "Complete Building the Website", creator site default accent */
+  --color-action-primary: #592eff;
+  --color-action-primary-hover: #3f1fd1;
+  --color-action-primary-disabled: #e4def0;
+  --color-action-dark: #18171d;
+  --color-action-dark-hover: #2d2c34;
+  --color-action-secondary: #fafaf8;
+  --color-action-secondary-hover: #ffffff;
+  --color-action-secondary-pressed: #f3f2f0;
+  --color-brand: #592eff;
 
-  /* --- Icons --- */
-  --color-icon-primary: #353241; /* Icon/Primary */
-  --color-icon-secondary: #5f5f69; /* Icon/Secondary */
-  --color-icon-error: #e5484d; /* Icon/Error */
+  --color-icon-primary: #353241;
+  --color-icon-secondary: #5f5f69;
+  --color-icon-error: #e5484d;
 
-  /* --- Crop photo zoom slider (estimated) --- */
   --color-slider-track: #e2e0e6;
   --color-slider-thumb: #c9c6c1;
 
-  /* White wash over the landing page behind auth / onboarding cards: Figma "Frame 1" = #fff @80% + background blur 4. */
   --color-scrim: rgb(255 255 255 / 0.8);
 
-  --shadow-elevation-md: 0 4px 12px rgb(0 0 0 / 0.08); /* Elevation/MD */
+  --shadow-elevation-md: 0 4px 12px rgb(0 0 0 / 0.08);
 
-  /* --- Lo-fi landing page (estimated) --- */
-  --color-page: #fafafa; /* Hero frame fill */
+  --color-page: #fafafa;
   --color-bar: #f5f5f5;
   --color-block: #d9d9d9;
   --color-block-strong: #cccccc;
@@ -82,7 +64,6 @@
   --color-graphite: #4a4a4a;
 }
 
-/* Figma "Auth Card" surface: radius 24, 1px Border/Default, Surface/Raised, Elevation/MD. Used by the auth modal and onboarding cards. */
 @utility surface-card {
   border-radius: 24px;
   border: 1px solid var(--color-border-default);
@@ -90,13 +71,11 @@
   box-shadow: var(--shadow-elevation-md);
 }
 
-/* Figma's scrim: white 80% + background blur 4 (Figma blur radius ≈ 2× CSS blur). */
 @utility scrim {
   background-color: var(--color-scrim);
   backdrop-filter: blur(2px);
 }
 
-/* Point HeroUI's theme at the Figma tokens, so every HeroUI component matches by default. */
 :root {
   --foreground: var(--color-text-primary);
   --muted: var(--color-text-secondary);
@@ -108,7 +87,6 @@
   --accent: var(--color-action-primary);
   --accent-hover: var(--color-action-primary-hover);
 
-  /* Textfield component: Default / Hover / Focus / Error / Disabled */
   --field-background: var(--color-surface-raised);
   --field-foreground: var(--color-text-primary);
   --field-placeholder: var(--color-text-placeholder);

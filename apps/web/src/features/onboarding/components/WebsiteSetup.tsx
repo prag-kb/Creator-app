@@ -19,7 +19,6 @@ import { ROUTES } from "@/lib/routes";
 import { saveSiteTheme } from "@/api/onboardingApi";
 import { useMe } from "@/hooks/useMe";
 
-/** Username shown when 3f wasn't completed or the profile couldn't be loaded (Figma's example). */
 const FALLBACK_USERNAME = "aanya";
 
 const FEATURES = [
@@ -30,17 +29,11 @@ const FEATURES = [
 
 const panelClass = "rounded-2xl border border-border-default bg-white";
 
-/** Takes the first key of a single-selection ToggleButtonGroup. */
 function firstKey(keys: Set<string | number>) {
   const [key] = keys;
   return key === undefined ? null : String(key);
 }
 
-/**
- * 3g — Your Website (Preview + Customize). Full page after onboarding: a scaled, scrollable
- * preview of the creator's site (3f username + avatar), "Make it yours" colour / font pickers
- * that restyle the preview live, and the two exits to the dashboard.
- */
 export function WebsiteSetup() {
   const router = useRouter();
   const me = useMe();
@@ -72,22 +65,16 @@ export function WebsiteSetup() {
         </p>
       </header>
 
-      {/*
-        Figma at 1440: preview 800 × 763, panel column 512 wide, 23px apart. Columns keep that
-        800 : 512 ratio so they land on Figma's sizes at 1440 and shrink with the screen (stacked below lg).
-      */}
       <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,800fr)_minmax(0,512fr)]">
         <BrowserFrame
           url={`creators.app/${username}`}
           className="h-[480px] min-w-0 shadow-elevation-md sm:h-[620px] lg:h-[763px]"
         >
-          {/* A picture of the site: visible and scrollable, not clickable or focusable. */}
           <div inert>
             <CreatorSite theme={theme} avatarSrc={me?.profile?.avatarUrl} />
           </div>
         </BrowserFrame>
 
-        {/* Figma: panel 512 × 574 starting 4px below the preview's top, feature card 512 × 172 under it. */}
         <div className="grid min-w-0 content-start gap-3 lg:pt-1">
           <section className={`p-6 sm:p-7 lg:h-[574px] ${panelClass}`}>
             <h2 className="text-lg leading-7 font-semibold text-text-primary">Make it yours</h2>
@@ -164,7 +151,6 @@ export function WebsiteSetup() {
         </div>
       </div>
 
-      {/* Mobile-first: buttons are full width by default, natural width from sm (640px) up. */}
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <PmButton
           isDisabled={isBusy && leavingVia !== "complete"}

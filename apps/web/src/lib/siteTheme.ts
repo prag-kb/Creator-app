@@ -3,27 +3,18 @@ import type { SiteColorId, SiteFontId, SiteTheme } from "@purplemerit/shared";
 
 export type { SiteColorId, SiteFontId, SiteTheme };
 
-/*
- * The looks a creator can pick for their site (3g "Make it yours").
- * Fonts load only where this module is imported, not on every page.
- */
 
 const figtree = Figtree({ subsets: ["latin"], display: "swap" });
 const dmSans = DM_Sans({ subsets: ["latin"], display: "swap" });
 const urbanist = Urbanist({ subsets: ["latin"], display: "swap" });
 
-/**
- * Swatch colours: Figma's "Accent Color" variable modes (Accent/Primary + Accent/PrimaryHover).
- * The first one is the default.
- */
 export const SITE_COLORS = [
-  { id: "purple", label: "Purple", value: "#592eff", hover: "#3f1fd1" }, // purple/600, purple/700
-  { id: "charcoal", label: "Charcoal", value: "#2b2b2b", hover: "#4a4a4a" }, // accent/charcoal(-hover)
-  { id: "orange", label: "Orange", value: "#ff4d00", hover: "#c23a00" }, // accent/flare-orange(-hover)
-  { id: "red", label: "Red", value: "#e9281f", hover: "#b91a12" }, // accent/signal-red(-hover)
+  { id: "purple", label: "Purple", value: "#592eff", hover: "#3f1fd1" }, 
+  { id: "charcoal", label: "Charcoal", value: "#2b2b2b", hover: "#4a4a4a" }, 
+  { id: "orange", label: "Orange", value: "#ff4d00", hover: "#c23a00" },
+  { id: "red", label: "Red", value: "#e9281f", hover: "#b91a12" },
 ] as const satisfies readonly { id: SiteColorId; [key: string]: unknown }[];
 
-/** Font choices. Geist is the app font (already loaded in the root layout). */
 export const SITE_FONTS = [
   { id: "geist", label: "Geist", fontFamily: "var(--font-geist), ui-sans-serif, system-ui, sans-serif" },
   { id: "figtree", label: "Figtree", fontFamily: figtree.style.fontFamily },

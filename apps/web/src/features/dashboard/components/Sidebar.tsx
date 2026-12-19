@@ -22,12 +22,10 @@ import {
 import { useMe } from "@/hooks/useMe";
 import { ROUTES } from "@/lib/routes";
 
-/** Figma sets the website pill and account block texts in Manrope; the rest of the app is Geist. */
 const manrope = Manrope({ subsets: ["latin"], display: "swap" });
 
 type NavItem = { label: string; Icon: IconComponent; href?: string; badge?: number };
 
-/** Only Bookings has a designed page; every other item is shown but inactive. */
 const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "OVERVIEW",
@@ -55,15 +53,12 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   },
 ];
 
-/** Shared by every nav row: 42 tall (9 / 10 padding), r8, 16px icon, Geist Regular 16/24. */
 const navItemClass =
   "h-auto w-full justify-start gap-2.5 rounded-lg px-2.5 py-[9px] text-base leading-6 font-normal text-text-primary md:h-auto " +
   "[--button-fg:var(--color-text-primary)]";
 
-/** Undesigned targets: rendered as normal, but disabled (no hover, no focus, no action). */
 const inactiveClass = "disabled:opacity-100";
 
-/** Figma "Avatars": 32px dark circle; the creator's photo when they uploaded one. */
 function Avatar({ src, name }: { src: string | null | undefined; name: string }) {
   if (src) {
     return (
@@ -87,7 +82,6 @@ function Avatar({ src, name }: { src: string | null | undefined; name: string })
   );
 }
 
-/** "3" badge on Brands & Work: 18px red circle (Icon/Error). */
 function Badge({ count }: { count: number }) {
   return (
     <span className="ml-auto flex size-[18px] items-center justify-center rounded-full bg-icon-error text-xs leading-4 text-text-inverse">
@@ -96,12 +90,6 @@ function Badge({ count }: { count: number }) {
   );
 }
 
-/**
- * Figma "Sidebar" (C1 and every dashboard frame): logo, "YOUR WEBSITE" pill, the OVERVIEW / MAIN / MORE
- * nav groups and the account block pinned to the bottom. 266 wide, #f5f6f9, 24 / 20 padding inside Figma's 1px
- * stroke (so content starts at 21, 25), 20 between blocks.
- * The same component fills the desktop rail and the mobile drawer; `onNavigate` closes the drawer.
- */
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const me = useMe();
@@ -123,7 +111,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <h2 id="sidebar-website" className="pt-1 pb-1.5 text-xs leading-4 font-normal text-text-tertiary">
           YOUR WEBSITE
         </h2>
-        {/* Website Link Pill: its dropdown isn't designed, so it is inactive. */}
         <PmButton
           isDisabled
           className={`h-14 w-full justify-start gap-2.5 rounded-xl border border-border-default px-3 text-[13px] leading-none font-medium md:h-14 [--button-bg:var(--color-surface-raised)] [--button-fg:var(--color-text-primary)] ${inactiveClass} ${manrope.className}`}
@@ -132,7 +119,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             <>
               <Avatar src={profile?.avatarUrl} name={fullName || siteUrl} />
               <span className="min-w-0 flex-1 truncate text-left">{siteUrl}</span>
-              {/* Figma Icon/CaretDown, 16×16, 12px from the pill's right edge. */}
               <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
             </>
           ) : (
@@ -166,7 +152,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 return (
                   <li key={label}>
                     {href ? (
-                      // Active item: the white bordered card (44 tall: 1px border around the 42 row).
                       <PmLinkButton
                         href={href}
                         variant="ghost"
@@ -195,7 +180,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="flex-1" />
 
-      {/* Account Block: 63 tall, r12. Its menu isn't designed, so it is inactive. */}
       <PmButton
         isDisabled
         aria-label={me ? `Account: ${fullName || contact}` : "Account"}

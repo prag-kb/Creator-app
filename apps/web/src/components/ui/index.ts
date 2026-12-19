@@ -1,7 +1,3 @@
-/**
- * The only entry point for UI components. Features import from "@/components/ui",
- * never from "@heroui/*" (ESLint enforces this outside this folder).
- */
 export { PmButton, type PmButtonProps } from "./button/PmButton";
 export { PmLinkButton, type PmLinkButtonProps } from "./button/PmLinkButton";
 export {

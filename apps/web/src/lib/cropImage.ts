@@ -1,7 +1,5 @@
-/** Pixel rectangle of the source image to keep (what react-easy-crop reports). */
 export type CropArea = { x: number; y: number; width: number; height: number };
 
-/** Largest side of the saved avatar. Bigger crops are scaled down to keep uploads small. */
 const MAX_OUTPUT_SIZE = 600;
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -13,10 +11,6 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/**
- * Cuts `area` out of the image at `src` and returns it as a square File
- * (same type as the original: PNG stays PNG, JPG stays JPG).
- */
 export async function cropImageToFile(src: string, area: CropArea, original: File): Promise<File> {
   const image = await loadImage(src);
   const size = Math.round(Math.min(area.width, area.height, MAX_OUTPUT_SIZE));

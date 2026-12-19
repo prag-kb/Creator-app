@@ -50,7 +50,6 @@ test("demo login", async ({ page }) => {
   await continueWithEmail(page, "aanya@example.com");
   await page.getByPlaceholder("Enter your password").fill("Creator@123");
   await page.getByRole("button", { name: "Log In" }).click();
-  // The demo account has finished its profile, so sign-in skips onboarding (decided 2026-12-18).
   await expect(page).toHaveURL(/\/bookings$/);
 });
 
@@ -64,7 +63,6 @@ test("wrong password shows Figma's error", async ({ page }) => {
 test("phone sign-in with the demo code", async ({ page }) => {
   await openSignIn(page);
   await page.getByRole("button", { name: "Use Mobile Number" }).click();
-  // OTP_DEMO_CODE works only for OTP_DEMO_PHONE (decided 2026-12-18).
   await page.getByLabel("Mobile number").fill("9876543210");
   await page.getByRole("button", { name: "Send Code" }).click();
   await page.getByRole("textbox", { name: "Verification code" }).pressSequentially("100100");
@@ -88,7 +86,7 @@ test("stale cookie on 3f doesn't crash the page", async ({ context, page }) => {
   await expect(page.getByRole("heading", { name: "Complete your profile" })).toBeVisible();
   const checked = page.waitForResponse((r) => r.url().includes("/api/username/check"));
   await page.getByLabel("Username").fill(`stale${digits(5)}`);
-  await checked; // the debounced username check fails with a stale cookie
+  await checked;
   await expect(page.getByRole("heading", { name: "Complete your profile" })).toBeVisible();
   await expect(page.locator("nextjs-portal [data-nextjs-dialog]")).toHaveCount(0);
   expect(errors).toEqual([]);

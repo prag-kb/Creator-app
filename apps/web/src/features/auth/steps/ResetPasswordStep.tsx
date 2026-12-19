@@ -11,21 +11,16 @@ import { resetRequestFormSchema } from "@/schemas/auth";
 type CommonProps = {
   email: string;
   onBack: () => void;
-  /** "Edit" on the email strip: back to 3a. */
   onEdit: () => void;
 };
 
 export type ResetPasswordStepProps = CommonProps &
   (
-    | { stage: "request"; /** Link sent -> stage "sent". */ onSent: (email: string) => void }
-    | { stage: "sent"; /** "Back to Log In" -> 3b. */ onBackToLogIn: () => void }
+    | { stage: "request";  onSent: (email: string) => void }
+    | { stage: "sent"; onBackToLogIn: () => void }
   );
 
-/**
- * Forgot-password flow, ACC-006.
- * stage="request": 3b-recovery-1 — Reset Password (Request): "Send Reset Link".
- * stage="sent":    3b-recovery-2 — Check Your Inbox: "Back to Log In" + "Resend link" (resends in place).
- */
+
 export function ResetPasswordStep(props: ResetPasswordStepProps) {
   const { stage, email, onBack, onEdit } = props;
   const sendLink = useFetch(requestPasswordReset);

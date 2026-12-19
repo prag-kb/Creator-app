@@ -19,10 +19,8 @@ import type {
   WeeklyHours as WeeklySchedule,
 } from "@purplemerit/shared";
 
-/** Figma lists the week Monday → Sunday. */
 const WEEK_ORDER: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 
-/** C25's time lists: every 30 minutes, 12:00 AM → 11:30 PM. */
 const TIMES: TimeOfDay[] = Array.from({ length: 48 }, (_, index) =>
   moment
     .utc(0)
@@ -30,23 +28,19 @@ const TIMES: TimeOfDay[] = Array.from({ length: 48 }, (_, index) =>
     .format("HH:mm"),
 );
 
-/** Small text button (Copy) and the bordered "+" square. */
 const copyButtonClass =
   "h-auto min-w-0 rounded-none px-0 text-xs font-medium text-[#8a8a96] [--button-bg:transparent] [--button-bg-hover:transparent] [--button-bg-pressed:transparent] aria-expanded:font-semibold aria-expanded:text-[#18171d] disabled:opacity-100";
 const squareButtonClass =
   "min-w-0 rounded-lg border border-border-default p-0 font-medium text-text-primary [--button-bg:transparent] [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)]";
 const darkButtonClass =
   "[--button-bg:#18171d] [--button-bg-hover:var(--color-action-dark-hover)] [--button-bg-pressed:var(--color-action-dark-hover)] [--button-fg:white] disabled:opacity-100 disabled:[--button-bg:#eceae7] disabled:[--button-fg:#a09fa8]";
-/** C25 / C26 / C26b draw their new pieces (editor, time list, Copy popover) in warm greys, unlike C5's page. */
 const warmBorderClass = "border-[#e6e3de]";
-/** C25 time list row: 31px tall (7 + 17 + 7), 2px apart. */
 const TIME_ROW_STEP = 33;
 
 function addMinutes(time: TimeOfDay, minutes: number): TimeOfDay {
   return moment(time, "HH:mm").add(minutes, "minutes").format("HH:mm");
 }
 
-/** A time inside (or at the edge of) one of the day's ranges: C25 greys it out as "In use". */
 function isInUse(time: TimeOfDay, ranges: TimeRange[]): boolean {
   return ranges.some((range) => range.start <= time && time <= range.end);
 }
@@ -65,10 +59,7 @@ function sortRanges(ranges: TimeRange[]): TimeRange[] {
   return [...ranges].sort((a, b) => a.start.localeCompare(b.start));
 }
 
-/**
- * The range a new "+" row starts with. Figma (C25): an hour after the day's last range, two hours
- * long (6:00 PM end → 7:00 – 9:00 PM); otherwise the first free slot. Null when the day is full.
- */
+
 function suggestRange(ranges: TimeRange[]): TimeRange | null {
   const schema = newTimeRangeSchema(ranges);
   const preferred = ranges.length
@@ -84,7 +75,6 @@ function suggestRange(ranges: TimeRange[]): TimeRange | null {
   return null;
 }
 
-/** "Mon, Wed, Thu and Fri" (C26b). */
 function joinDays(names: string[]): string {
   return names.length < 2
     ? names.join("")
@@ -96,10 +86,6 @@ type WeeklyHoursProps = {
   onChange: (weekly: WeeklySchedule) => void;
 };
 
-/**
- * C5 "Weekly hours" card: a row per day (checkbox on / off, ranges, "+", Copy), with C25's inline
- * "+ Add hours" editor and C26 / C26b's Copy popover. Ticking an unavailable day opens the editor.
- */
 export function WeeklyHours({ weekly, onChange }: WeeklyHoursProps) {
   const [editing, setEditing] = useState<{
     day: Weekday;
@@ -174,7 +160,6 @@ export function WeeklyHours({ weekly, onChange }: WeeklyHoursProps) {
                 </PmCheckbox.Content>
               </PmCheckbox>
 
-              {/* Below @lg the ranges drop under the day name; from @lg they sit between the name and Copy, as in Figma. */}
               <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 @lg:col-span-1 @lg:col-start-2 @lg:row-start-1">
                 {!isOn && (
                   <span className="text-[13px] leading-[17px] text-[#8a8a96]">
@@ -247,7 +232,6 @@ type AddHoursEditorProps = {
   onCancel: () => void;
 };
 
-/** C25 — the new "start – end ✓ ✕" row. ✓ stays disabled while the range is invalid (no error copy in Figma). */
 function AddHoursEditor({
   dayRanges,
   value,
@@ -310,10 +294,7 @@ type TimeSelectProps = {
   onChange: (time: TimeOfDay) => void;
 };
 
-/**
- * C25 time dropdown: 30-minute list showing six rows, opened with the chosen time third from the top
- * (6:00 PM · 6:30 PM · ✓ 7:00 PM), times already in the day's hours greyed out as "In use".
- */
+
 function TimeSelect({
   label,
   value,
@@ -321,7 +302,6 @@ function TimeSelect({
   dayRanges,
   onChange,
 }: TimeSelectProps) {
-  // Runs after React Aria has scrolled the focused (chosen) row into view, so this position wins.
   function scrollToChosen(list: HTMLDivElement | null) {
     if (!list) return;
     const frame = requestAnimationFrame(() => {
@@ -348,7 +328,6 @@ function TimeSelect({
           <ChevronDown className="size-[11px]" />
         </PmSelect.Indicator>
       </PmSelect.Trigger>
-      {/* Figma C25: the list's left edge on the trigger's, its top 45px below it. */}
       <PmSelect.Popover
         placement="bottom start"
         offset={45}
@@ -402,7 +381,6 @@ type CopyHoursProps = {
   onCopy: (days: Weekday[]) => void;
 };
 
-/** "Copy" on a day row and its C26 popover (right edge on Copy's, top 47px below it, as in C26 and C26b). Inactive on an unavailable day (nothing to copy). */
 function CopyHours({
   day,
   weekly,
@@ -424,7 +402,6 @@ function CopyHours({
         className={`w-[280px] max-w-[calc(100vw-32px)] overflow-y-auto overscroll-contain rounded-xl border bg-white p-0 shadow-[0_8px_24px_rgb(0_0_0/0.16)] ${warmBorderClass}`}
       >
         <PmPopover.Dialog className="p-4 outline-none">
-          {/* Mounted on open, so the ticks reset each time. */}
           <CopyHoursForm
             day={day}
             weekly={weekly}
@@ -437,11 +414,6 @@ function CopyHours({
   );
 }
 
-/**
- * C26 / C26b — "Copy {Day}’s hours to". Days that already match are ticked but disabled ("Same hours",
- * plus C26b's note); unavailable days say "Turns it on". Other weekdays start ticked (C26: Tue–Fri);
- * with none left, the other days that have hours do (C26b: Saturday).
- */
 function CopyHoursForm({
   day,
   weekly,

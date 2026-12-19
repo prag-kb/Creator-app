@@ -5,19 +5,11 @@ import { PmButton, PmDrawer } from "@/components/ui";
 import { CallAlerts } from "@/features/bookings";
 import { Sidebar } from "./Sidebar";
 
-/** Tailwind's `lg`: from here the sidebar is a fixed rail, below it a drawer. */
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
-/**
- * Every dashboard page: the Figma sidebar fixed on the left from `lg` (Main starts at x 260, as in C1),
- * a top bar with a menu button below `lg` that opens the same sidebar in a drawer, the C51 / C51b call
- * alerts. Pages show their own confirmation nudges (shared StatusToast).
- * Pages set their own padding: it differs per frame (C0 40, C1 32, C5 28 at the top).
- */
 export function DashboardShell({ children }: { children: ReactNode }) {
   const [isMenuOpen, setMenuOpen] = useState(false);
 
-  // Growing past `lg` with the drawer open would leave its scroll lock behind: close it.
   useEffect(() => {
     const desktop = window.matchMedia(DESKTOP_QUERY);
     const close = () => desktop.matches && setMenuOpen(false);
@@ -31,13 +23,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <Sidebar />
       </aside>
 
-      {/* Mobile / tablet top bar (no Figma frame): the sidebar's logo row + a menu button. */}
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border-default bg-[#f5f6f9] px-4 sm:px-6 lg:hidden">
         <div className="flex items-center gap-2">
           <span aria-hidden="true" className="size-6 shrink-0 rounded-md bg-action-dark" />
           <span className="text-base leading-6 font-semibold text-text-primary">Creators.app</span>
         </div>
-        {/* No menu ("List") icon in Figma: three 2px bars drawn in CSS. */}
         <PmButton
           isIconOnly
           aria-label="Open menu"

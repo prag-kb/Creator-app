@@ -3,7 +3,6 @@ import { ImagePlaceholder, Pin } from "@/components/icons";
 import { DEMO_SITE, type DemoPost } from "@/constants/demoContent";
 import { outlineButtonClass } from "@/styles/site";
 
-/** Empty photo tile (Figma: grey card with an image icon), optionally a dark "+N" overflow tile. */
 function PhotoTile({ more, className = "" }: { more?: number; className?: string }) {
   return (
     <div className={`flex items-center justify-center ${more ? "bg-[#4a4a4a]" : "bg-[#d8d6d1]"} ${className}`}>
@@ -18,7 +17,6 @@ function PhotoTile({ more, className = "" }: { more?: number; className?: string
 
 function PostMedia({ layout }: { layout: "five" | "three" }) {
   return (
-    // Figma: one rounded block, tiles separated by thin white lines.
     <div className="mt-3 grid h-[300px] grid-cols-[280px_1fr] gap-0.5 overflow-hidden rounded-xl">
       <PhotoTile />
       {layout === "five" ? (
@@ -67,7 +65,6 @@ function Post({ post }: { post: DemoPost }) {
   );
 }
 
-/** Middle column: All / Members Only / Public chips, then the posts. */
 export function FeedColumn() {
   return (
     <div>

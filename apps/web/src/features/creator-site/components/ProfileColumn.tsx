@@ -4,12 +4,10 @@ import { ChevronDown, VerificationBadge } from "@/components/icons";
 import { DEMO_SITE } from "@/constants/demoContent";
 import { accentButtonClass, outlineButtonClass, siteCardClass } from "@/styles/site";
 
-/** Left column: cover + avatar profile card, then Highlights. */
 export function ProfileColumn({ avatarSrc }: { avatarSrc: string }) {
   return (
     <div className="flex flex-col gap-4">
       <section className={`overflow-hidden ${siteCardClass}`}>
-        {/* Fixed width/height (not `fill`): the images keep their size even if a parent's CSS is missing. */}
         <Image
           src={DEMO_SITE.coverSrc}
           alt=""
@@ -20,11 +18,6 @@ export function ProfileColumn({ avatarSrc }: { avatarSrc: string }) {
         />
 
         <div className="flex flex-col items-center px-6 pb-6 text-center">
-          {/*
-            Frame = the creator's chosen colour (--site-accent), so it changes with the swatch.
-            Demo JPG (~1.3 MB) is optimised by Next. The API's /api/ avatar is already cropped to its final size, so it
-            skips the optimizer (which would need extra config for the ?v= query string).
-          */}
           <Image
             src={avatarSrc}
             alt=""

@@ -24,29 +24,20 @@ const inputClass = "mt-2 h-[52px] w-full px-3 text-base sm:text-sm";
 const namesSchema = profileFormSchema.pick({ firstName: true, lastName: true });
 const usernameSchema = profileFormSchema.shape.username;
 
-/**
- * 3f — Profile Completion (Creator): PRO-001 default, Filled, and the error states
- * (photo required, file too large, username taken). "Continue" stays disabled until every
- * field is valid: photo saved, names filled, username valid AND confirmed free.
- */
 export function ProfileForm() {
   const router = useRouter();
   const [avatar, setAvatar] = useState<File | null>(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
-  // Figma's crop frame shows only the crop card over the landing page, so this card hides meanwhile.
   const [isCropping, setIsCropping] = useState(false);
   const save = useFetch(saveProfile);
   const usernameCheck = useFetch(checkUsername);
-  // Stays true until 3g has rendered, so this card (and its loading button) never leaves a gap.
   const [isLeaving, startLeaving] = useTransition();
 
   const namesValid = namesSchema.safeParse({ firstName, lastName }).success;
   const usernameValid = usernameSchema.safeParse(username).success;
 
-  // PLUG checkUsername: asked once typing pauses (500 ms), for the username only. Editing the
-  // names doesn't re-check; the check reads the latest names when it runs (suggestions use them).
   const debouncedUsername = useDebouncedValue(username, 500);
   const namesRef = useRef({ firstName, lastName });
   useEffect(() => {
@@ -55,13 +46,11 @@ export function ProfileForm() {
   const runUsernameCheck = usernameCheck.execute;
   useEffect(() => {
     if (!usernameSchema.safeParse(debouncedUsername).success) return;
-    // Cancels the in-flight request when a newer value arrives or the form unmounts.
     const controller = new AbortController();
     runUsernameCheck(debouncedUsername, namesRef.current, controller.signal);
     return () => controller.abort();
   }, [debouncedUsername, runUsernameCheck]);
 
-  // Only trust an answer about the username that is typed right now.
   const answer = usernameCheck.data?.username === username ? usernameCheck.data : null;
   const isUsernameTaken = usernameValid && answer?.available === false;
   const isUsernameFree = usernameValid && answer?.available === true && debouncedUsername === username;
@@ -90,7 +79,6 @@ export function ProfileForm() {
           <AvatarPicker
             onChange={setAvatar}
             onCroppingChange={setIsCropping}
-            // Figma's "photo required" warning, once everything else is ready.
             showRequired={namesValid && usernameValid}
           />
         </div>
@@ -147,7 +135,6 @@ export function ProfileForm() {
           </PmFieldError>
         </PmTextField>
 
-        {/* Figma: "Try:" chips under the error; pressing one fills the field. */}
         {isUsernameTaken && answer && answer.suggestions.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="text-xs text-text-secondary">Try:</span>
@@ -163,7 +150,6 @@ export function ProfileForm() {
           </div>
         )}
 
-        {/* Live preview of the creator's public link. */}
         <p aria-live="polite" className="mt-8 text-center text-xs leading-4 text-text-secondary">
           creators.app/{username || "username"}
         </p>

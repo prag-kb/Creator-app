@@ -1,4 +1,3 @@
-/** Demo account for reviewers: aanya@example.com / Creator@123, username "aanya", Figma's avatar. Safe to re-run. */
 import { readFile } from "node:fs/promises";
 import { pool, query, withTransaction } from "../src/db/pool.js";
 import { hashPassword } from "../src/lib/crypto.js";

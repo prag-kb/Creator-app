@@ -5,23 +5,15 @@ import { PmButton } from "@/components/ui";
 import { Check } from "@/components/icons";
 
 export type StatusToastProps = {
-  /** "Availability saved · Your booked calls stay as they are" */
   message: string;
-  /** Hides it: called after `durationMs` (Figma gives no timing). */
   onClose: () => void;
   durationMs?: number;
-  /** Optional action on the right ("Undo"). */
   actionLabel?: string;
   onAction?: () => void;
   isActionPending?: boolean;
-  /** Fill colour class: Figma uses #2e9260 (C40b) and #1a9e58 (C32). */
   colorClass?: string;
 };
 
-/**
- * Figma's green confirmation nudge (C32 after decline, C40b availability saved): ✓ + 13px white
- * text, radius 12, as wide as its text (C40b 382, C32 370), centred 32px above the bottom; it disappears on its own.
- */
 export function StatusToast({
   message,
   onClose,

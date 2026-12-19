@@ -15,11 +15,9 @@ type RequestDetailsPanelProps = {
   onOpenChange: (isOpen: boolean) => void;
   isAccepting: boolean;
   onAccept: () => void;
-  /** Opens C36 (the panel closes first, as in Figma). */
   onDecline: () => void;
 };
 
-/** One "Call" / "When" / "Payment" row: 32px grey icon tile + label, value and an optional note. */
 function DetailRow({
   icon: Icon,
   label,
@@ -45,10 +43,6 @@ function DetailRow({
   );
 }
 
-/**
- * C23 — Calls: View details · Fan request (Side panel). 500 wide from the right (full width on
- * phones), padding 28, over a 22% dark scrim. Decline opens C36; Accept accepts and closes.
- */
 export function RequestDetailsPanel({
   request,
   now,

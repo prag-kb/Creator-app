@@ -1,8 +1,3 @@
-/**
- * Demo content for the creator site preview, copied from Figma's 3g frame.
- * The username and avatar come from 3f; everything else is this demo until the creator
- * builds their real site.
- */
 export const DEMO_SITE = {
   name: "Maya Chen",
   coverSrc: "/site_cover.png",

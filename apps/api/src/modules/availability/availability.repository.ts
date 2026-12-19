@@ -1,7 +1,6 @@
 import type { Availability } from "@purplemerit/shared";
 import { query } from "../../db/pool.js";
 
-/** The whole C5 page: weekly hours and days off as JSON, the three rules as columns. */
 export type StoredAvailability = Availability;
 
 type AvailabilityRow = Omit<Availability, "rules"> & { breakMin: number; noticeHours: number; bookAheadDays: number };

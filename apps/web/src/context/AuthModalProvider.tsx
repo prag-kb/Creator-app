@@ -10,10 +10,8 @@ type AuthModalContextValue = {
 
 const AuthModalContext = createContext<AuthModalContextValue | null>(null);
 
-/** Holds the sign-in modal's open state so any trigger on the page can open it. */
 export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
-  // Bumped on every open so the modal remounts and always starts at the first step.
   const [session, setSession] = useState(0);
   const open = useCallback(() => {
     setSession((count) => count + 1);

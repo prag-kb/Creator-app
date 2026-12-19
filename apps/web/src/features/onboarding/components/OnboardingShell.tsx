@@ -1,10 +1,6 @@
 import type { ReactNode } from "react";
 import { LandingPage } from "@/features/landing";
 
-/**
- * Figma draws the onboarding cards (3f, 3g) over the same white-washed landing page as the
- * auth card. The landing page is `inert` here: visible, but not clickable or focusable.
- */
 export function OnboardingShell({ children }: { children: ReactNode }) {
   return (
     <>

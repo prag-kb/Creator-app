@@ -10,7 +10,6 @@ import { AuthCardHeader } from "../components/AuthCardHeader";
 import { authInputClass, authPrimaryButtonClass } from "@/styles/auth";
 import { PHONE_MAX_LENGTH, emailFormSchema, firstErrorMessage, phoneFormSchema } from "@/schemas/auth";
 
-/** Everything that differs between 3a (email) and 3a-phone. */
 const METHODS = {
   email: {
     label: "Email",
@@ -38,10 +37,8 @@ const METHODS = {
 
 const socialButtonClass =
   "h-10 w-full gap-2.5 rounded-[10px] border border-border-default text-sm font-semibold md:h-10 " +
-  // Figma Button "Secondary": Action/Secondary, hover Action/SecondaryHover, pressed Action/SecondaryPressed.
   "[--button-bg:var(--color-action-secondary)] [--button-bg-hover:var(--color-action-secondary-hover)] [--button-bg-pressed:var(--color-action-secondary-pressed)] [--button-fg:var(--color-text-primary)]";
 
-/** Phone field: keeps only digits and one leading "+", capped at 13 characters ("+919876543210"). */
 function cleanPhoneInput(value: string) {
   const digitsAndPlus = value.replace(/[^\d+]/g, "");
   const leadingPlus = digitsAndPlus.startsWith("+") ? "+" : "";
@@ -49,9 +46,7 @@ function cleanPhoneInput(value: string) {
 }
 
 type CommonProps = {
-  /** Prefills the field when the user comes back from a later step. */
   defaultValue?: string;
-  /** "Use Mobile Number" / "Use Email". */
   onSwitchMethod: () => void;
 };
 
@@ -59,24 +54,15 @@ export type SignInStepProps = CommonProps &
   (
     | {
         method: "email";
-        /** After the lookup: existing account -> 3b, new account -> 3c. */
         onAccountResolved: (account: AccountLookup) => void;
       }
     | {
         method: "phone";
-        /** Code sent -> 3e. `display` is Figma's format ("+91 98765 43210"), `raw` is what was typed. */
         onCodeSent: (phone: { raw: string; display: string }) => void;
       }
   );
 
-/**
- * 3a — Sign In or Sign Up (Creator), ACC-001 when method="email".
- * 3a — Sign In or Sign Up via Phone (Creator), ACC-001a when method="phone".
- *
- * email: "Continue with Email" enables once something is typed; an invalid email shows
- *        Figma's error on submit. Google / Apple sit below a divider.
- * phone: "Send Code" enables once the number is valid; no Google / Apple section (as in Figma).
- */
+
 export function SignInStep(props: SignInStepProps) {
   const { method, defaultValue = "", onSwitchMethod } = props;
   const config = METHODS[method];
@@ -164,7 +150,6 @@ export function SignInStep(props: SignInStepProps) {
       </div>
 
       {method === "email" && (
-        // Google / Apple: mocked until real OAuth is wired up.
         <div className="flex flex-col gap-3 border-t border-border-default px-6 pt-6 pb-8 sm:px-12 sm:pt-8 sm:pb-[52px]">
           <PmButton variant="outline" className={socialButtonClass}>
             <GoogleLogo />

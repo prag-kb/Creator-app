@@ -10,15 +10,9 @@ import { accentButtonClass } from "@/styles/site";
 
 export type CreatorSiteProps = {
   theme: SiteTheme;
-  /** The creator's photo (3f crop). Falls back to Figma's demo avatar. */
   avatarSrc?: string | null;
 };
 
-/**
- * A creator's public site, laid out at 1280px desktop width (3g previews it scaled down in a
- * BrowserFrame). The chosen colour is the --site-accent CSS variable; the chosen font is set
- * on the root and inherited by everything inside.
- */
 export function CreatorSite({ theme, avatarSrc }: CreatorSiteProps) {
   const style = {
     "--site-accent": siteColor(theme.colorId).value,

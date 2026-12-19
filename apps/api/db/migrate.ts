@@ -1,9 +1,3 @@
-/**
- * Runs the SQL files in db/migrations in name order (001_, 002_, …). Each file that hasn't run yet is
- * applied in its own transaction, together with its row in schema_migrations, so a failing file
- * leaves nothing half-applied. Uses the direct (unpooled) URL when there is one: Neon's pooler runs
- * in transaction mode, which DDL and long transactions don't suit.
- */
 import { readdir, readFile } from "node:fs/promises";
 import pg from "pg";
 

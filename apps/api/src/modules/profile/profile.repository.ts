@@ -22,7 +22,6 @@ export const profileRepository: ProfileRepository = {
   },
 
   async upsertAvatar(userId, { mime, bytes, size }) {
-    // On conflict the set_updated_at trigger refreshes updated_at, which versions the avatar URL.
     const [row] = await query<{ updatedAt: Date }>(
       `INSERT INTO avatars (user_id, mime, bytes, size) VALUES ($1, $2, $3, $4)
        ON CONFLICT (user_id) DO UPDATE SET mime = EXCLUDED.mime, bytes = EXCLUDED.bytes, size = EXCLUDED.size

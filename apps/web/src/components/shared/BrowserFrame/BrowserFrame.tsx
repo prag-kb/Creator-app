@@ -4,20 +4,12 @@ import type { ReactNode } from "react";
 import { useElementSize } from "@/hooks/useElementSize";
 
 export type BrowserFrameProps = {
-  /** Shown in the address bar, e.g. "creators.app/aanya". */
   url: string;
-  /** The page inside, laid out at this width and scaled down to fit the frame. */
   children: ReactNode;
-  /** Width the page is designed at. Default 1280 (desktop). */
   contentWidth?: number;
-  /** Classes for the outer frame (size, radius, shadow). Give it a height. */
   className?: string;
 };
 
-/**
- * Reusable "browser window" preview: a grey bar with three dots and an address pill, and below
- * it a full-width page scaled down to the frame's width. The page scrolls inside the frame.
- */
 export function BrowserFrame({ url, children, contentWidth = 1280, className = "" }: BrowserFrameProps) {
   const [viewportRef, viewport] = useElementSize<HTMLDivElement>();
   const [contentRef, content] = useElementSize<HTMLDivElement>();
@@ -37,7 +29,6 @@ export function BrowserFrame({ url, children, contentWidth = 1280, className = "
       </div>
 
       <div ref={viewportRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-        {/* Reserve the scaled height so the scrollbar matches what is visible. */}
         <div style={{ height: content.height * scale }}>
           <div
             ref={contentRef}

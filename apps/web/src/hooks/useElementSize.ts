@@ -4,11 +4,6 @@ import { useCallback, useState } from "react";
 
 export type ElementSize = { width: number; height: number };
 
-/**
- * Tracks an element's content size (re-measures on resize).
- *   const [ref, { width, height }] = useElementSize<HTMLDivElement>();
- *   <div ref={ref}>…</div>
- */
 export function useElementSize<T extends HTMLElement>() {
   const [size, setSize] = useState<ElementSize>({ width: 0, height: 0 });
 

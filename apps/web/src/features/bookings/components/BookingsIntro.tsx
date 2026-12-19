@@ -4,13 +4,8 @@ import { PmLinkButton } from "@/components/ui";
 import { ArrowUpRight, Calendar, Handshake } from "@/components/icons";
 import { ROUTES } from "@/lib/routes";
 
-/** Figma's light grey chips (step numbers, avatar, "Optional"). */
 const chipClass = "bg-[#f5f6f9] text-text-primary";
 
-/**
- * Hero "Visual" (360 × 300): three faint rings, the tilted Priya request card and the Nike tag.
- * A picture of the product, not real controls, so plain elements, hidden from assistive tech.
- */
 function HeroVisual() {
   return (
     <div aria-hidden="true" className="relative hidden h-[300px] w-[360px] shrink-0 min-[1360px]:block">
@@ -51,20 +46,14 @@ function HeroVisual() {
   );
 }
 
-/**
- * C0 — Bookings: First-time intro (Hero + Get started). Shown on /bookings until the creator saves
- * availability for the first time. Figma Main: 40 / 40 / 48 / 40 padding, 20 between header, hero and checklist.
- */
 export function BookingsIntro() {
   return (
-    // Figma's C0 Main starts at x 266 (other dashboard frames at 260, as the shell does): 46px left keeps C0 exact.
     <div className="flex flex-col gap-5 px-4 pt-6 pb-10 sm:px-6 sm:pt-8 lg:pt-10 lg:pr-10 lg:pb-12 lg:pl-[46px]">
       <header className="flex flex-col gap-1">
         <h1 className="text-[28px] leading-9 font-semibold text-action-dark">Bookings</h1>
         <p className="text-sm leading-[18px] text-text-secondary">Get booked for 1:1 calls by fans and brands.</p>
       </header>
 
-      {/* Intro Hero: #18171d, r24, 52 / 56 padding, copy + visual 40 apart. */}
       <section
         aria-labelledby="bookings-intro-title"
         className="flex items-center gap-10 overflow-hidden rounded-3xl bg-action-dark px-6 py-8 sm:px-10 sm:py-10 lg:px-14 lg:py-[52px]"
@@ -97,10 +86,8 @@ export function BookingsIntro() {
         <HeroVisual />
       </section>
 
-      {/* Get started: r20 bordered card, head row + two steps side by side (stacked on phones). */}
       <section aria-labelledby="bookings-get-started" className="rounded-[20px] border border-border-default">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-border-default px-5 py-[18px] sm:px-7">
-          {/* Figma reads "GET STARTED · 2 STEPS + 2 s OPTIONAL" (a typo); the stray "+ 2 s OPTIONAL" is dropped. */}
           <h2 id="bookings-get-started" className="text-xs leading-4 font-semibold tracking-[1.6px] text-text-secondary">
             GET STARTED · 2 STEPS
           </h2>
@@ -130,7 +117,6 @@ export function BookingsIntro() {
               Set hours &amp; prices
             </PmLinkButton>
           </li>
-          {/* Step 2 has no button or page in Figma: information only. */}
           <li className="flex flex-col items-start gap-2.5 px-5 pt-6 pb-7 sm:px-7">
             <span className={`flex size-[30px] items-center justify-center rounded-lg text-[13px] font-semibold ${chipClass}`}>
               2

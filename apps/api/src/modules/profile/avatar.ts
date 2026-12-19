@@ -9,7 +9,6 @@ function startsWith(bytes: Uint8Array, signature: number[]): boolean {
   return bytes.length >= signature.length && signature.every((byte, i) => bytes[i] === byte);
 }
 
-/** Detects the image type from the file's first bytes, never from its name or declared type. */
 export function detectImageType(bytes: Uint8Array): "image/png" | "image/jpeg" | null {
   if (startsWith(bytes, PNG_SIGNATURE)) return "image/png";
   if (startsWith(bytes, JPEG_SIGNATURE)) return "image/jpeg";

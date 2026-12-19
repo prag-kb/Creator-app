@@ -23,7 +23,6 @@ export function createOtpService(deps: {
   sessions: SessionService;
   secret: string;
   demoCode?: string;
-  /** Limits demoCode to this E.164 number; without it, demoCode is used for every number. */
   demoPhone?: string;
   now: () => Date;
   log: (msg: string) => void;
@@ -69,7 +68,6 @@ export function createOtpService(deps: {
         try {
           user = await deps.users.createWithPhone(phone);
         } catch (error) {
-          // Concurrent verify may have created the user first.
           user = await deps.users.findByPhone(phone);
           if (!user) throw error;
         }

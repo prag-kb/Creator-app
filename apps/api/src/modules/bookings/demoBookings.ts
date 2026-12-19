@@ -2,23 +2,16 @@ import type { BookingStats } from "@purplemerit/shared";
 import { istMonthLabel, istWallClock } from "../../lib/istTime.js";
 import type { DemoBookings, NewBooking } from "./bookings.repository.js";
 
-/**
- * Demo bookings: Figma's people, prices and messages, with real dates relative to `now` (there is no
- * fan-side booking page in Figma). Kabir's call starts about 15 minutes after the first visit, so the
- * join window (10 min before), the live call and the call alerts can be seen without waiting.
- */
 export const KABIR_STARTS_AFTER_MIN = 15;
 
 const HOUR_MS = 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 
-/** The next 5-minute mark at least `minutes` after `now`, seconds zeroed ("4:00 PM", not "3:57:12 PM"). */
 function nextFiveMinuteMark(now: Date, minutes: number): Date {
   const step = 5 * MINUTE_MS;
   return new Date(Math.ceil((now.getTime() + minutes * MINUTE_MS) / step) * step);
 }
 
-/** Fields an upcoming call doesn't show (history, quotes) stay empty. */
 function upcoming(now: Date, call: Pick<NewBooking, "personName" | "personHandle" | "mode" | "durationMin" | "price" | "startsAt">): NewBooking {
   return {
     booker: "fan",
@@ -99,7 +92,6 @@ export function buildDemoBookings(now: Date): DemoBookings {
   };
 }
 
-/** Figma's stats cards with our demo numbers (decided in the UI phase: "whatever is in Figma, with our data"). */
 export const DEMO_STATS: BookingStats = {
   totalAudioCalls: 1000,
   totalBookings: 1240,
@@ -110,5 +102,4 @@ export const DEMO_STATS: BookingStats = {
   earnedChangePct: 18,
 };
 
-/** "Your AI agent spoke with 2 brands — Zomato and Lenskart". */
 export const DEMO_AI_BRANDS = ["Zomato", "Lenskart"];

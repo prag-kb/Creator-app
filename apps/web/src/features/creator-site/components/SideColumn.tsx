@@ -3,10 +3,8 @@ import { ChevronDown, EventDot } from "@/components/icons";
 import { DEMO_SITE } from "@/constants/demoContent";
 import { accentButtonClass, siteCardClass } from "@/styles/site";
 
-/** Figma: the creator's colour in the top-left corner fading to near-black at the bottom-right. */
 const eventBackground = "linear-gradient(140deg, var(--site-accent) 0%, #241f3d 58%, #18161f 100%)";
 
-/** Right column: Upcoming Event card (with carousel dots), then Subscriptions. */
 export function SideColumn() {
   const { event, subscriptions } = DEMO_SITE;
 
@@ -16,7 +14,6 @@ export function SideColumn() {
         className="relative flex flex-col overflow-hidden rounded-[20px] p-[18px] text-white"
         style={{ background: eventBackground }}
       >
-        {/* Figma's single soft circle (not exportable), drawn in CSS. */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute top-[-63px] right-[-58px] size-[180px] rounded-full bg-white/10"
@@ -27,7 +24,6 @@ export function SideColumn() {
           {event.label}
         </span>
 
-        {/* max-width makes the title break after "Building a", as in Figma. */}
         <h3 className="relative mt-[88px] max-w-[190px] text-[17px] leading-[1.35] font-semibold">
           {event.title}
         </h3>

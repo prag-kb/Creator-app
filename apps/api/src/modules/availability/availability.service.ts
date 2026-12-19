@@ -3,9 +3,7 @@ import type { AvailabilityRepository } from "./availability.repository.js";
 import { buildDefaultAvailability } from "./defaultAvailability.js";
 
 export type AvailabilityService = {
-  /** The saved page, or Figma's defaults (not saved) before the first save. */
   get(userId: string): Promise<Availability>;
-  /** Saves the whole page. The first save finishes bookings setup (C0 → C1). */
   save(userId: string, value: Availability): Promise<Availability>;
 };
 

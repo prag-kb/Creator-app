@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type FetchStatus = "idle" | "loading" | "success" | "error";
 
-/** What `execute` resolves with, so callers can branch without try/catch. */
 export type FetchResult<TData> = { ok: true; data: TData } | { ok: false; error: Error };
 
 export type UseFetchResult<TData, TArgs extends unknown[]> = {
@@ -12,9 +11,7 @@ export type UseFetchResult<TData, TArgs extends unknown[]> = {
   error: Error | null;
   loading: boolean;
   status: FetchStatus;
-  /** Calls fetcherFn with these arguments and tracks loading / data / error. */
   execute: (...args: TArgs) => Promise<FetchResult<TData>>;
-  /** Back to idle; any call still in flight is ignored when it finishes. */
   reset: () => void;
 };
 
@@ -30,19 +27,6 @@ function toError(cause: unknown): Error {
   return cause instanceof Error ? cause : new Error(String(cause));
 }
 
-/**
- * Runs any API call on demand and tracks its state.
- *
- *   const lookup = useFetch(lookupAccount);
- *   const result = await lookup.execute(email);
- *   if (result.ok) goToNextStep(result.data);
- *   // lookup.loading, lookup.error, lookup.data are ready for the UI
- *
- * Pass a stable function (an import from an api/ file, not an inline arrow), because
- * `execute` changes whenever fetcherFn does. If a newer call starts before an older one
- * finishes, the older result is dropped so the UI never shows stale data. A call cancelled through an
- * AbortSignal resolves `{ ok: false }` but leaves no error state.
- */
 export function useFetch<TData, TArgs extends unknown[]>(
   fetcherFn: (...args: TArgs) => Promise<TData>,
 ): UseFetchResult<TData, TArgs> {
@@ -70,7 +54,6 @@ export function useFetch<TData, TArgs extends unknown[]>(
         return { ok: true, data };
       } catch (cause) {
         const error = toError(cause);
-        // A call the caller cancelled (AbortSignal) is not a failure: no error state.
         if (error.name === "AbortError") {
           if (isCurrent()) setState(IDLE);
           return { ok: false, error };

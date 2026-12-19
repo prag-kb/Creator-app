@@ -3,16 +3,10 @@ import { Warning } from "@/components/icons";
 
 export type ErrorTextProps = {
   children: ReactNode;
-  /** Classes for the line (margin, alignment). */
   className?: string;
-  /**
-   * Set when the message is standalone (not inside a PmFieldError), so screen readers
-   * announce it as it appears. PmFieldError already wires its message to the field.
-   */
   announce?: boolean;
 };
 
-/** Figma's error line: "⚠" icon + 12px Text/Error. Use inside PmFieldError or on its own. */
 export function ErrorText({ children, className = "", announce = false }: ErrorTextProps) {
   return (
     <span

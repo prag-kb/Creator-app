@@ -10,7 +10,6 @@ const envSchema = z.object({
     .string()
     .regex(/^\d{6}$/)
     .optional(),
-  /** When set, OTP_DEMO_CODE works only for this number ("+919876543210"); other numbers get random codes. */
   OTP_DEMO_PHONE: z
     .string()
     .regex(/^\+91[6-9]\d{9}$/)

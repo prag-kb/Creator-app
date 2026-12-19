@@ -48,8 +48,8 @@ describe("bookings service", () => {
     const { clock, bookings, service } = setup();
     const rohan = (await service.overview("u1")).requests[1]!;
     await service.decline("u1", rohan.id, DECLINE);
-    clock.advance(40 * HOUR + 1); // past Rohan's 48h response deadline
-    bookings.seededAt.set("u1", clock.now()); // keep the demo from its 2-hour refresh
+    clock.advance(40 * HOUR + 1);
+    bookings.seededAt.set("u1", clock.now());
     const restored = (await service.undoDecline("u1", rohan.id)).requests.find((r) => r.id === rohan.id);
     expect(restored).toEqual(rohan);
     expect((await service.accept("u1", rohan.id)).upcoming.map((c) => c.id)).toContain(rohan.id);
@@ -73,7 +73,6 @@ describe("bookings service", () => {
   it("accepting an expired request is a conflict", async () => {
     const { clock, service } = setup();
     const rohan = (await service.overview("u1")).requests[1]!;
-    // Rohan was requested 8h ago: 48h after that comes before 2h before his call.
     clock.advance(40 * HOUR + 1);
     await expect(service.accept("u1", rohan.id)).rejects.toMatchObject({ code: "BOOKING_STATUS_CONFLICT" });
   });
@@ -81,7 +80,7 @@ describe("bookings service", () => {
   it("expired requests and ended calls drop out of the overview", async () => {
     const { clock, service } = setup();
     await service.overview("u1");
-    clock.advance(60 * 60 * 1000); // Kabir's 30-minute call (starts in ~18 min) has ended; seed is 1h old
+    clock.advance(60 * 60 * 1000);
     const overview = await service.overview("u1");
     expect(overview.upcoming.map((c) => c.person.name)).not.toContain("Kabir Singh");
   });

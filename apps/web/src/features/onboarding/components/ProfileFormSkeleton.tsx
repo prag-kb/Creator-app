@@ -1,9 +1,5 @@
 import { PmSkeleton } from "@/components/ui";
 
-/**
- * Loading placeholder for 3f: the same 440-wide card and block positions as ProfileForm,
- * so nothing jumps when the real form replaces it.
- */
 export function ProfileFormSkeleton() {
   return (
     <main

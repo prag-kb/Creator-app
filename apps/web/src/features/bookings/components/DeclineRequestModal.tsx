@@ -21,7 +21,6 @@ import { DECLINE_MESSAGE_MAX, declineFormSchema } from "@purplemerit/shared";
 import type { BookingsOverview, CallRequest, DeclineReason } from "@purplemerit/shared";
 import { firstNameOf } from "./CallParts";
 
-/** C36's reason chips, in Figma's order. */
 const REASONS: { value: DeclineReason; label: string }[] = [
   { value: "not-available", label: "I’m not available then" },
   { value: "not-offered", label: "Not something I offer" },
@@ -37,17 +36,10 @@ type DeclineRequestModalProps = {
   request: CallRequest;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  /** Called with the updated overview once the decline went through (C32 toast). */
   onDeclined: (overview: BookingsOverview) => void;
-  /** Called when the API refuses the decline (e.g. the request expired meanwhile). */
   onFailed: () => void;
 };
 
-/**
- * C36 — Calls: Decline · Fan (Modal). 560 wide, radius 18, padding 28, over a 45% dark scrim.
- * Opens with Figma's state: "I’m not available then" picked and "Send my booking link" ticked.
- * The parent remounts it on every open (key), so each one starts fresh.
- */
 export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined, onFailed }: DeclineRequestModalProps) {
   const [reason, setReason] = useState<DeclineReason>("not-available");
   const [message, setMessage] = useState("");
@@ -126,7 +118,6 @@ export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined,
                 {firstName} will see this. A short note on why helps.
               </PmDescription>
               <div className="flex flex-col gap-2.5 rounded-[10px] border-[1.5px] border-border-default bg-white px-3.5 pt-3 pb-2.5 focus-within:border-action-dark">
-                {/* Figma opens with the cursor in the message box. */}
                 <PmTextArea
                   autoFocus
                   rows={2}
@@ -162,7 +153,6 @@ export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined,
               </PmCheckbox.Content>
             </PmCheckbox>
 
-            {/* Figma's wording for Priya ("her"); the demo data has no pronouns. */}
             <p className="flex items-start gap-2 rounded-[10px] bg-[#f5f6f9] px-3 py-2.5 text-xs leading-[17px] text-text-primary">
               <Wallet className="mt-px size-3.5 shrink-0" />
               {firstName} gets her {formatRupees(request.price)} back automatically. The slot opens up for others.

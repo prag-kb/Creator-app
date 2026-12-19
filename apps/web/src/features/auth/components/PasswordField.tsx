@@ -12,14 +12,11 @@ type PasswordFieldProps = {
   onChange: (value: string) => void;
   placeholder: string;
   autoComplete: "current-password" | "new-password";
-  /** Fires when focus leaves the field (3c starts showing its error after this). */
   onBlur?: () => void;
-  /** Shown under the field (e.g. the PmDescription hint on 3c). */
   children?: ReactNode;
   error?: string | null;
 };
 
-/** 56-tall password input with the Figma eye toggle (show / hide). */
 export function PasswordField({
   value,
   onChange,

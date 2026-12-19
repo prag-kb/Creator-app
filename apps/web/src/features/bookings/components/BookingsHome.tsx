@@ -8,7 +8,6 @@ import type { BookingsOverview } from "@purplemerit/shared";
 import { BookingsIntro } from "./BookingsIntro";
 import { CallsDashboard } from "./CallsDashboard";
 
-/** Loading placeholder: the C1 layout's blocks (header, stats row, two columns). */
 function BookingsSkeleton() {
   return (
     <div aria-busy="true" className="@container flex flex-col gap-8 px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
@@ -37,10 +36,8 @@ function BookingsSkeleton() {
   );
 }
 
-/** /bookings — C0 intro (BookingsIntro) until bookings are set up, then the C1 calls dashboard. */
 export function BookingsHome() {
   const load = useFetch(getBookingsOverview);
-  // Each mutation returns the whole overview; the newest one replaces what was loaded.
   const [latest, setLatest] = useState<BookingsOverview | null>(null);
   const overview = latest ?? load.data;
 

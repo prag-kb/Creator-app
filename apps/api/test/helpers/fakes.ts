@@ -122,7 +122,7 @@ export function createFakeProfile(): ProfileRepository & {
   usernames: Map<string, string>;
   avatars: Map<string, StoredAvatar>;
 } {
-  const usernames = new Map<string, string>(); // username -> userId
+  const usernames = new Map<string, string>();
   const avatars = new Map<string, StoredAvatar>();
   return {
     usernames,

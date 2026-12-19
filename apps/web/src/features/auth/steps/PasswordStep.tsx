@@ -17,7 +17,6 @@ import {
 
 type Credentials = { email: string; password: string };
 
-/** Everything that differs between 3b (log in) and 3c (create account). */
 const MODES = {
   login: {
     title: "Enter your password",
@@ -25,7 +24,6 @@ const MODES = {
     placeholder: "Enter your password",
     autoComplete: "current-password",
     submitLabel: "Log In",
-    /** Only "not empty": no password rules on login. */
     schema: loginFormSchema as z.ZodType<Credentials>,
     submit: logIn,
   },
@@ -35,7 +33,6 @@ const MODES = {
     placeholder: "Create a password",
     autoComplete: "new-password",
     submitLabel: "Create Account",
-    /** 8–16 characters with a letter, a number and a symbol. */
     schema: createAccountFormSchema as z.ZodType<Credentials>,
     submit: registerAccount,
   },
@@ -45,27 +42,16 @@ type CommonProps = {
   email: string;
   onBack: () => void;
   onEdit: () => void;
-  /** Logged in / account created: the app moves on to 3f. */
   onSuccess: () => void;
-  /** True while 3f is loading: keeps the submit button in its loading state. */
   isFinishing?: boolean;
 };
 
 export type PasswordStepProps = CommonProps &
   (
-    | { mode: "login"; /** "Forgot password?" -> 3b-r1. */ onForgotPassword: () => void }
+    | { mode: "login"; onForgotPassword: () => void }
     | { mode: "create"; onForgotPassword?: never }
   );
 
-/**
- * 3b — Continue with Email (Existing Account) when mode="login".
- * 3c — Continue with Email (New Account) when mode="create".
- *
- * login: submit enables once the field isn't empty; a wrong password shows
- *        "Incorrect password. Try again or reset it."; "Forgot password?" sits under the field.
- * create: submit enables once every password rule passes; after the user leaves the field
- *         with an invalid password, the hint turns into a red error.
- */
 export function PasswordStep(props: PasswordStepProps) {
   const { mode, email, onBack, onEdit, onSuccess, isFinishing = false } = props;
   const config = MODES[mode];
@@ -114,7 +100,6 @@ export function PasswordStep(props: PasswordStepProps) {
           autoComplete={config.autoComplete}
           error={error}
         >
-          {/* 3c: the hint and its error are the same Figma sentence; show one, never both. */}
           {mode === "create" && error === null && (
             <PmDescription className="mt-2 text-xs leading-4 text-text-secondary">
               {AUTH_MESSAGES.passwordHint}

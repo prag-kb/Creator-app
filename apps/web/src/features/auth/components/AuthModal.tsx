@@ -17,37 +17,19 @@ type AuthModalProps = {
   onOpenChange: (isOpen: boolean) => void;
 };
 
-/**
- * Figma "Auth Card": 560 fixed width, hug height, radius 24, 1px Border/Default,
- * Surface/Raised fill, Elevation/MD shadow, centred over a white-washed landing page.
- * Closes with the "««" exit button, Esc, or a click outside the card.
- * The provider remounts this component on every open, so each open starts at 3a.
- *
- * On success it does NOT close itself: it navigates on (3f, or Bookings when the profile is already
- * complete) and stays open (button loading,
- * not dismissable) until the new route replaces the landing page. Closing first left the
- * landing page exposed and clickable while the next page was still loading.
- */
 export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
   const [step, setStep] = useState<AuthStep>({ name: "email" });
-  // Remembered so going back to 3a / 3a-phone keeps what was typed.
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const router = useRouter();
   const [isFinishing, startFinishing] = useTransition();
   const backToEmail = () => setStep({ name: "email" });
 
-  // Fetch both possible next pages while the user is still signing in, so the switch is quick.
   useEffect(() => {
     router.prefetch(ROUTES.onboardingProfile);
     router.prefetch(ROUTES.dashboard);
   }, [router]);
 
-  /**
-   * Logged in / signed up / verified. 3f is only for accounts that haven't completed their profile:
-   * GET /api/me returns a profile once 3f was saved, so those go straight to the dashboard.
-   * `isFinishing` stays true (modal loading, not dismissable) until the next page renders.
-   */
   function finishAuth() {
     startFinishing(async () => {
       const me = await getMe().catch(() => null);
@@ -64,7 +46,6 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
       variant="transparent"
       className="scrim"
     >
-      {/* Figma: "««" box to the right of the card (x≈1276, just below centre at 1440×960). Top-right on smaller screens. */}
       <PmButton
         isIconOnly
         variant="outline"
@@ -76,20 +57,14 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
         <CaretDoubleLeft />
       </PmButton>
 
-      {/*
-        HeroUI scales the full-screen container to 105% on open. With scroll="outside" that briefly
-        overflows the backdrop, a 10px scrollbar appears, and the card jumps 5px right when it goes.
-        So the container only fades, and the card itself does the scale-in (it never overflows).
-      */}
+
       <PmModal.Container
         placement="center"
         scroll="outside"
         className="group/modal sm:p-6 data-[entering=true]:[animation-name:heroui-overlay-fade-in]"
       >
         <PmModal.Dialog className="surface-card w-full overflow-hidden p-0 group-data-[entering=true]/modal:[animation:heroui-overlay-enter-105_250ms_var(--ease-out-quad)] motion-reduce:animate-none sm:w-[560px] sm:max-w-none">
-          {/* While moving on to 3f the card is locked (no Back / Edit / typing); its button keeps loading. */}
           <div inert={isFinishing} aria-busy={isFinishing}>
-            {/* 3a / 3a-phone. `key` resets the field when switching method. */}
             {step.name === "email" && (
               <SignInStep
                 key="email"
@@ -119,7 +94,6 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
               />
             )}
 
-            {/* 3b / 3c */}
             {step.name === "password" && (
               <PasswordStep
                 key="login"
@@ -144,7 +118,6 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
               />
             )}
 
-            {/* 3e */}
             {step.name === "otp" && (
               <OtpStep
                 target={step.phone}
@@ -154,7 +127,6 @@ export function AuthModal({ isOpen, onOpenChange }: AuthModalProps) {
               />
             )}
 
-            {/* 3b-r1 / 3b-r2 */}
             {step.name === "reset-request" && (
               <ResetPasswordStep
                 key="request"

@@ -14,16 +14,12 @@ const RESEND_AFTER_SECONDS = 30;
 const SLOT_INDEXES = Array.from({ length: OTP_LENGTH }, (_, index) => index);
 
 type OtpStepProps = {
-  /** Where the code went, in Figma's format: "+91 98765 43210". */
   target: string;
   onBack: () => void;
-  /** Code accepted: the app moves on to 3f. */
   onVerified: () => void;
-  /** True while 3f is loading: keeps "Verify" in its loading state. */
   isFinishing?: boolean;
 };
 
-/** 3e — OTP Verification, ACC-004 default and Filled (Active). "Verify" enables at 6 digits. */
 export function OtpStep({ target, onBack, onVerified, isFinishing = false }: OtpStepProps) {
   const [code, setCode] = useState("");
   const verify = useFetch(verifyOtp);
@@ -75,7 +71,6 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
         >
           <PmInputOTP.Group className="w-full gap-2 sm:gap-6">
             {SLOT_INDEXES.map((index) => (
-              // Figma's error state: red border (HeroUI's invalid style) and red digits.
               <PmInputOTP.Slot
                 key={index}
                 index={index}
@@ -93,7 +88,6 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
 
         <p className="mt-5 text-center text-xs leading-5 text-text-secondary">
           Didn&apos;t get a code?{" "}
-          {/* Disabled for 30s (useCountdown), then enabled to resend the code in place. */}
           <PmButton
             variant="ghost"
             isDisabled={!countdown.isDone || resend.loading}

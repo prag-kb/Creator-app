@@ -13,7 +13,5 @@ function limiter() {
   });
 }
 
-// 10 requests per minute per IP: lookup, register, login, forgot.
 export const authLimiter = limiter();
-// 10 requests per minute per IP: OTP verify.
 export const otpVerifyLimiter = limiter();

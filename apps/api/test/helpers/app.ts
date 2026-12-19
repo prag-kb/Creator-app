@@ -8,7 +8,6 @@ export function newAgent() {
   return request.agent(app);
 }
 
-// supertest connects over loopback; depending on the OS the key is IPv4, IPv4-mapped or IPv6.
 const LOOPBACK_KEYS = ["127.0.0.1", "::ffff:127.0.0.1", "::1", "::/56"];
 
 export function resetLimiters(): void {
@@ -18,7 +17,6 @@ export function resetLimiters(): void {
   }
 }
 
-/** Minimal valid PNG: signature + IHDR + IEND, with optional padding to reach a size. */
 export function pngBytes(totalSize = 0): Buffer {
   const header = Buffer.from(
     "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000049454e44ae426082",

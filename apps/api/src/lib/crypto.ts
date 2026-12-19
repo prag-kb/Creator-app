@@ -25,5 +25,4 @@ export function verifyPassword(hash: string, pw: string): Promise<boolean> {
   return argon2.verify(hash, pw).catch(() => false);
 }
 
-// Computed once at startup: lets login run a real verify when the email is unknown.
 export const DUMMY_PASSWORD_HASH: string = await hashPassword(generateToken());

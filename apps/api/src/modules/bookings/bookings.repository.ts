@@ -20,21 +20,16 @@ export type BookingRow = {
   fullMessage: string;
   otherRequestsForSlot: number;
   status: BookingStatus;
-  /** Last accept / decline / undo / cancel; null while a request has never been answered. */
   statusChangedAt: Date | null;
 };
 
 export type NewBooking = Omit<BookingRow, "id" | "status" | "statusChangedAt">;
 
-/** Demo requests (stored as pending) and booked calls (stored as accepted). */
 export type DemoBookings = { pending: NewBooking[]; accepted: NewBooking[] };
 
 export type BookingsRepository = {
-  /** Pending and accepted bookings, soonest first. */
   listOpen(creatorId: string): Promise<BookingRow[]>;
-  /** One booking, only if it belongs to this creator. */
   find(creatorId: string, id: string): Promise<BookingRow | null>;
-  /** Moves `from` → `to`; false when the booking isn't in `from` any more. Decline fields are cleared when `decline` is null. */
   move(
     creatorId: string,
     id: string,
@@ -43,9 +38,7 @@ export type BookingsRepository = {
     decline: DeclineInput | null,
     at: Date,
   ): Promise<boolean>;
-  /** Every accepted call that hasn't ended becomes cancelled (C49). */
   cancelUpcoming(creatorId: string, now: Date): Promise<void>;
-  /** Replaces the creator's bookings with `demo` when they were never seeded or were seeded over 2 hours ago. */
   seedIfStale(creatorId: string, now: Date, demo: DemoBookings): Promise<void>;
 };
 
@@ -107,8 +100,6 @@ export const bookingsRepository: BookingsRepository = {
 
   async seedIfStale(creatorId, now, demo) {
     await withTransaction(async (client) => {
-      // Claims the refresh. A second request arriving at the same time waits on this row's lock, then
-      // finds it fresh and does nothing, so the demo is never inserted twice.
       const claimed = await query(
         `UPDATE users SET bookings_seeded_at = $2
           WHERE id = $1 AND (bookings_seeded_at IS NULL OR bookings_seeded_at < $2::timestamptz - interval '2 hours')

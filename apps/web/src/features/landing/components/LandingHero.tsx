@@ -1,9 +1,5 @@
 import { PmButton } from "@/components/ui";
 
-/**
- * Lo-fi hero. Figma "Hero" frame: vertical auto layout, 1440 × 1331 fixed,
- * padding 96 / 24 / 96 / 24, gap 20, fill #FAFAFA, children centred.
- */
 export function LandingHero() {
   return (
     <section className="flex flex-col items-center gap-5 px-6 py-16 text-center md:py-24 lg:min-h-[1331px]">

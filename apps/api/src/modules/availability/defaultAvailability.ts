@@ -1,10 +1,6 @@
 import { RECOMMENDED_RULES, TIME_ZONE, type Availability } from "@purplemerit/shared";
 import { istDateString } from "../../lib/istTime.js";
 
-/**
- * What C5 shows before the creator saves anything: Figma's weekly hours, Figma's "Travelling" block
- * (10–13 days from today, as Oct 15–18 is from Figma's Oct 5) and the recommended booking rules.
- */
 export function buildDefaultAvailability(now: Date): Availability {
   return {
     timeZone: TIME_ZONE,

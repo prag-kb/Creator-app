@@ -46,40 +46,24 @@ import SparkleSvg from "@public/icons/Sparkle.svg";
 import TrendUpSvg from "@public/icons/TrendUp.svg";
 import VideoCameraSvg from "@public/icons/VideoCamera.svg";
 
-/**
- * The only entry point for icons. Each one is a Figma SVG export in /public (user exports in the
- * root; icons exported straight from Assignment.fig in /public/icons, added here when a screen
- * needs them), turned into a
- * React component by SVGR (see next.config.ts). Size defaults to the Figma export; pass
- * width / height to change it. Single-colour icons follow the text colour (currentColor).
- */
 export type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
 export const AppleLogo = AppleLogoSvg as IconComponent;
-/** "←" back arrow: Figma Icon/ArrowLeft, exported from Assignment.fig. */
 export const ArrowLeft = ArrowLeftSvg as IconComponent;
-/** 90×90 empty avatar with the "+" badge (3f). The badge follows the text colour. */
 export const AvatarUpload = AvatarUploadSvg as IconComponent;
-/** Crop photo zoom slider: small image (zoom out end, 16×16) and big image (zoom in end, 20×20). */
 export const SmallZoom = SmallZoomSvg as IconComponent;
 export const BigZoom = BigZoomSvg as IconComponent;
-/* 3g creator-site preview + "Make it yours" feature list. */
 export const ChevronDown = ChevronDownSvg as IconComponent;
 export const CreditCard = CreditCardSvg as IconComponent;
-/** Red "live" dot in the Upcoming Event pill (keeps its red). */
 export const EventDot = EventDotSvg as IconComponent;
 export const ImagePlaceholder = ImagePlaceholderSvg as IconComponent;
 export const LinkSimple = LinkSimpleSvg as IconComponent;
-/** Square icon to the right of "Join" in the creator site's top bar. */
 export const NavIcon = NavIconSvg as IconComponent;
 export const Pin = PinSvg as IconComponent;
 export const VerificationBadge = VerificationBadgeSvg as IconComponent;
-/** "⚠" in error messages and the Upload failed state. */
 export const Warning = WarningSvg as IconComponent;
-/** "««" — exits the auth modal. */
 export const CaretDoubleLeft = BackIconSvg as IconComponent;
 export const DeviceMobile = DeviceMobileSvg as IconComponent;
-/** "Use Email" on 3a-phone. */
 export const Envelope = EnvelopeSvg as IconComponent;
 export const Eye = PasswordVisibilityToggleSvg as IconComponent;
 export const GoogleLogo = GoogleLogoSvg as IconComponent;
@@ -93,7 +77,6 @@ export const House = HouseSvg as IconComponent;
 export const Images = ImagesSvg as IconComponent;
 export const Lightning = LightningSvg as IconComponent;
 export const Wallet = WalletSvg as IconComponent;
-/** Stacked up / down carets (16×33) on the sidebar's account block. */
 export const UpDown = UpDownSvg as IconComponent;
 export const ArrowUpRight = ArrowUpRightSvg as IconComponent;
 export const Bell = BellSvg as IconComponent;
@@ -110,6 +93,5 @@ export const Play = PlaySvg as IconComponent;
 export const Shield = ShieldSvg as IconComponent;
 export const Sparkle = SparkleSvg as IconComponent;
 export const VideoCamera = VideoCameraSvg as IconComponent;
-/** C1 stats cards: "Icon/ Broadcast" (violet tile) and "Icon/ TrendUp" ("+12 from last week"). */
 export const Broadcast = BroadcastSvg as IconComponent;
 export const TrendUp = TrendUpSvg as IconComponent;

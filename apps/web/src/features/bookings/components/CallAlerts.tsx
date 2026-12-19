@@ -16,7 +16,6 @@ import type { UpcomingCall } from "@purplemerit/shared";
 const STORAGE_KEY = "pm.callAlerts.v1";
 const SNOOZE_MIN = 5;
 
-/** Dismissed alerts ("callId:phase") and snoozes (callId → ISO time), kept for the tab like the demo data. */
 type AlertMemory = { dismissed: string[]; snoozedUntil: Record<string, string> };
 
 function readMemory(): AlertMemory {
@@ -28,15 +27,9 @@ function readMemory(): AlertMemory {
 const secondaryButtonClass =
   "h-[35px] flex-1 rounded-[10px] border border-border-default px-3.5 text-[13px] font-semibold md:h-[35px] " +
   "[--button-bg-hover:var(--color-surface-muted)] [--button-bg:var(--color-surface-raised)] [--button-fg:var(--color-action-dark)]";
-/** "Open lobby" / "Join now": no lobby or call screen in Figma, so shown but inactive. */
 const primaryButtonClass =
   "h-[33px] flex-1 gap-2 rounded-[10px] px-3.5 text-[13px] font-semibold text-white md:h-[33px] disabled:opacity-100";
 
-/**
- * C51 — upcoming call (10 min before) and C51b — call started: a 360-wide card top-right of any
- * dashboard page (no scrim). It follows the first upcoming call in its join window or live, from the
- * Bookings overview (refetched on every page change) and a 15s clock.
- */
 export function CallAlerts() {
   const pathname = usePathname();
   const { data, execute } = useFetch(getBookingsOverview);
@@ -45,13 +38,10 @@ export function CallAlerts() {
     void execute();
   }, [execute, pathname]);
 
-  // No calls before bookings are set up (C0), so no alerts either. The alert itself mounts only once
-  // the data has loaded in the browser, so the clock is never read during the server render.
   if (!data?.isSetUp) return null;
   return <CallAlert upcoming={data.upcoming} />;
 }
 
-/** The alert for the first call in its join window or live, if any. */
 function CallAlert({ upcoming }: { upcoming: UpcomingCall[] }) {
   const now = useNow(15_000);
   const [memory, setMemory] = useState(readMemory);
@@ -75,7 +65,6 @@ function CallAlert({ upcoming }: { upcoming: UpcomingCall[] }) {
   if (memory.dismissed.includes(`${call.id}:${phase}`) || isSnoozed) return null;
 
   const dismiss = () => remember({ ...memory, dismissed: [...memory.dismissed, `${call.id}:${phase}`] });
-  // Back in 5 minutes, or when the call starts if that's sooner (C51b then shows).
   const snooze = () =>
     remember({
       ...memory,
@@ -121,7 +110,6 @@ function firstName(call: UpcomingCall): string {
   return call.person.name.trim().split(/\s+/)[0];
 }
 
-/** C51b eyebrow: 8px red dot + "LIVE NOW". */
 function LiveNow() {
   return (
     <span className="flex items-center gap-1.5">
@@ -131,7 +119,6 @@ function LiveNow() {
   );
 }
 
-/** "Call notification (top-right)": 360 wide, r16, 16 padding, 12 gaps, shadow 0 12 32 @18%. */
 function AlertCard({
   call,
   eyebrow,

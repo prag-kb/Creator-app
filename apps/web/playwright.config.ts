@@ -1,6 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/** Servers run from the repo root; an already-running dev server is reused. */
 export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,

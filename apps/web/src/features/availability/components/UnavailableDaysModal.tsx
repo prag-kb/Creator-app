@@ -25,12 +25,10 @@ import type { UnavailableDays } from "@purplemerit/shared";
 type UnavailableDaysModalProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  /** Blocks already in the draft: shown greyed in the calendar and not selectable. */
   existing: UnavailableDays[];
   onAdd: (days: UnavailableDays) => void;
 };
 
-/** C27 — "Add unavailable days" modal. Adding a block only changes the draft; "Save availability" saves it. */
 export function UnavailableDaysModal({
   isOpen,
   onOpenChange,
@@ -44,14 +42,12 @@ export function UnavailableDaysModal({
       variant="transparent"
       className="bg-[#18171d]/45"
     >
-      {/* Figma C27: 60px from the top of the screen. */}
       <PmModal.Container
         placement="top"
         scroll="outside"
         className="p-4 sm:p-6 sm:pt-[60px]"
       >
         <PmModal.Dialog className="w-full max-w-none rounded-[18px] bg-white p-5 shadow-[0_8px_24px_rgb(0_0_0/0.2)] sm:w-[560px] sm:p-7">
-          {/* The dialog mounts on open, so each open starts with an empty selection. */}
           <AddUnavailableDaysForm
             existing={existing}
             onClose={() => onOpenChange(false)}
@@ -63,7 +59,6 @@ export function UnavailableDaysModal({
   );
 }
 
-/** "Oct 15–18", "Oct 30–Nov 2", "Oct 15". */
 function formatDayRange(from: string, to: string): string {
   const start = moment(from);
   const end = moment(to);
@@ -98,7 +93,6 @@ function AddUnavailableDaysForm({
     return existing.some((block) => block.from <= iso && iso <= block.to);
   };
 
-  // Existing blocks in the month on screen, so the greyed days are explained (Figma's line under the calendar).
   const monthStart = moment(focused.toString())
     .startOf("month")
     .format("YYYY-MM-DD");
@@ -178,7 +172,6 @@ function AddUnavailableDaysForm({
           }
           className="w-full max-w-none"
         >
-          {/* Figma: 14px carets on the edges of an 18px row, both drawn alike (no greyed-out "previous"), 6px above the weekdays. */}
           <PmRangeCalendar.Header className="mb-1.5 h-[18px] px-0 pb-0">
             <PmRangeCalendar.NavButton
               slot="previous"
@@ -198,7 +191,6 @@ function AddUnavailableDaysForm({
             <PmRangeCalendar.GridHeader>
               {(weekday) => (
                 <PmRangeCalendar.HeaderCell className="h-6 pb-0 text-[11px] leading-6 font-medium text-[#8a8a96]">
-                  {/* Figma's two-letter weekdays: Mo Tu We… */}
                   {weekday.slice(0, 2)}
                 </PmRangeCalendar.HeaderCell>
               )}

@@ -22,18 +22,11 @@ const cancelButtonClass =
 export type PendingPhoto = { file: File; url: string };
 
 type CropPhotoModalProps = {
-  /** The photo just picked; null keeps the modal closed. */
   photo: PendingPhoto | null;
   onCancel: () => void;
-  /** Cropped AND uploaded. */
   onSave: (cropped: File) => void;
 };
 
-/**
- * 3f — Crop Photo (After Upload) and Crop Photo (Upload Failed). 440-wide card.
- * "Save Photo" crops, then uploads (PLUG: uploadAvatar). If the upload fails the card switches to
- * Figma's "Upload failed" view; "Try Again" re-sends the same crop.
- */
 export function CropPhotoModal({ photo, onCancel, onSave }: CropPhotoModalProps) {
   return (
     <PmModal.Backdrop
@@ -45,14 +38,12 @@ export function CropPhotoModal({ photo, onCancel, onSave }: CropPhotoModalProps)
       variant="transparent"
       className="bg-transparent"
     >
-      {/* Same open animation fix as the auth modal: only the card scales, never the full-screen container. */}
       <PmModal.Container
         placement="center"
         scroll="outside"
         className="group/modal sm:p-6 data-[entering=true]:[animation-name:heroui-overlay-fade-in]"
       >
         <PmModal.Dialog className="surface-card w-full overflow-hidden p-0 group-data-[entering=true]/modal:[animation:heroui-overlay-enter-105_250ms_var(--ease-out-quad)] motion-reduce:animate-none sm:w-[440px] sm:max-w-none">
-          {/* Remounts per photo, so zoom / position start fresh each time. */}
           {photo && <CropPhotoContent key={photo.url} photo={photo} onCancel={onCancel} onSave={onSave} />}
         </PmModal.Dialog>
       </PmModal.Container>
