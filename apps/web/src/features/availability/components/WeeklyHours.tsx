@@ -81,16 +81,35 @@ function joinDays(names: string[]): string {
     : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
+export type PendingHours = { day: Weekday; range: TimeRange };
+
+export function withPendingHours(
+  weekly: WeeklySchedule,
+  pending: PendingHours | null,
+): WeeklySchedule {
+  if (!pending) return weekly;
+  const dayRanges = weekly[pending.day];
+  if (!newTimeRangeSchema(dayRanges).safeParse(pending.range).success)
+    return weekly;
+  return {
+    ...weekly,
+    [pending.day]: sortRanges([...dayRanges, pending.range]),
+  };
+}
+
 type WeeklyHoursProps = {
   weekly: WeeklySchedule;
   onChange: (weekly: WeeklySchedule) => void;
+  pending: PendingHours | null;
+  onPendingChange: (pending: PendingHours | null) => void;
 };
 
-export function WeeklyHours({ weekly, onChange }: WeeklyHoursProps) {
-  const [editing, setEditing] = useState<{
-    day: Weekday;
-    range: TimeRange;
-  } | null>(null);
+export function WeeklyHours({
+  weekly,
+  onChange,
+  pending: editing,
+  onPendingChange: setEditing,
+}: WeeklyHoursProps) {
   const [copyFrom, setCopyFrom] = useState<Weekday | null>(null);
 
   function setDays(days: Weekday[], ranges: TimeRange[]) {
@@ -112,7 +131,7 @@ export function WeeklyHours({ weekly, onChange }: WeeklyHoursProps) {
 
   function confirmEditing() {
     if (!editing) return;
-    setDays([editing.day], [...weekly[editing.day], editing.range]);
+    onChange(withPendingHours(weekly, editing));
     setEditing(null);
   }
 

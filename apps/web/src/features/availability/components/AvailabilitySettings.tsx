@@ -40,7 +40,11 @@ import {
   type UnavailableDays,
 } from "@purplemerit/shared";
 import { UnavailableDaysModal } from "./UnavailableDaysModal";
-import { WeeklyHours } from "./WeeklyHours";
+import {
+  WeeklyHours,
+  withPendingHours,
+  type PendingHours,
+} from "./WeeklyHours";
 
 const RULES: {
   key: keyof BookingRules;
@@ -116,6 +120,7 @@ export function AvailabilitySettings() {
     useFetch(getBookingsOverview);
   const [savedLatest, setSavedLatest] = useState<Availability | null>(null);
   const [edited, setEdited] = useState<Availability | null>(null);
+  const [pending, setPending] = useState<PendingHours | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [showSaved, setShowSaved] = useState(false);
   const [leaveTo, setLeaveTo] = useState<string>(ROUTES.dashboard);
@@ -128,18 +133,24 @@ export function AvailabilitySettings() {
   const saved = savedLatest ?? loaded;
   const draft = edited ?? saved;
   const isDirty =
-    edited !== null &&
-    saved !== null &&
-    JSON.stringify(edited) !== JSON.stringify(saved);
+    pending !== null ||
+    (edited !== null &&
+      saved !== null &&
+      JSON.stringify(edited) !== JSON.stringify(saved));
   const isSaving = save.loading;
   const needsFirstSave = overview?.isSetUp === false;
   const username = me?.profile?.username;
 
   async function handleSave(): Promise<boolean> {
     if (!draft) return false;
-    const result = await save.execute(draft);
+    const result = await save.execute({
+      ...draft,
+      weekly: withPendingHours(draft.weekly, pending),
+    });
     if (!result.ok) return false;
     setSavedLatest(result.data);
+    setEdited(null);
+    setPending(null);
     void loadOverview();
     setShowSaved(true);
     return true;
@@ -148,6 +159,7 @@ export function AvailabilitySettings() {
   function leave() {
     setDialog(null);
     setEdited(null);
+    setPending(null);
     setShowSaved(false);
     router.push(leaveTo);
   }
@@ -260,6 +272,8 @@ export function AvailabilitySettings() {
             <WeeklyHours
               weekly={draft.weekly}
               onChange={(weekly) => setEdited({ ...draft, weekly })}
+              pending={pending}
+              onPendingChange={setPending}
             />
 
             <div className="flex flex-col gap-4">
@@ -451,6 +465,7 @@ export function AvailabilitySettings() {
         dismissLabel="Stay on Availability"
         onDiscard={() => {
           setEdited(null);
+          setPending(null);
           setDialog(null);
         }}
         onConfirm={async () => {

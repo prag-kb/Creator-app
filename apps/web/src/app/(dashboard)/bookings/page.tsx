@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FreshOnNavigate } from "@/components/shared/FreshOnNavigate";
 import { BookingsHome } from "@/features/bookings";
 
 export const metadata: Metadata = {
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 };
 
 export default function BookingsPage() {
-  return <BookingsHome />;
+  return (
+    <FreshOnNavigate>
+      <BookingsHome />
+    </FreshOnNavigate>
+  );
 }
