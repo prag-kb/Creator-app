@@ -1,14 +1,15 @@
-import { describe, expect, it } from "vitest";
-import { availabilitySchema, RECOMMENDED_RULES } from "@purplemerit/shared";
-import { createAvailabilityService } from "../../src/modules/availability/availability.service.js";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { availabilitySchema, RECOMMENDED_RULES } from "@creatorapp/shared";
+import { findAvailability, saveAvailability } from "../../src/modules/availability/availability.repository.js";
 import { buildDefaultAvailability } from "../../src/modules/availability/defaultAvailability.js";
-import { createClock, createFakeAvailability } from "../helpers/fakes.js";
+import { closeDb, createUser, resetDb } from "../helpers/db.js";
 
-describe("availability service", () => {
-  it("before setup returns Figma's hours, Travelling at +10..+13 days and the rules, without saving", async () => {
-    const repo = createFakeAvailability();
-    const service = createAvailabilityService({ availability: repo, now: createClock().now });
-    const value = await service.get("u1");
+beforeEach(resetDb);
+afterAll(closeDb);
+
+describe("availability", () => {
+  it("the default is Figma's hours, Travelling at +10..+13 days and the recommended rules", () => {
+    const value = buildDefaultAvailability(new Date("2026-12-18T10:00:00.000Z"));
     expect(value.weekly[1]).toEqual([
       { start: "10:00", end: "13:00" },
       { start: "15:00", end: "18:00" },
@@ -16,18 +17,17 @@ describe("availability service", () => {
     expect(value.weekly[0]).toEqual([]);
     expect(value.unavailable).toEqual([{ id: "off-travelling", from: "2026-12-28", to: "2026-12-31", note: "Travelling" }]);
     expect(value.rules).toEqual(RECOMMENDED_RULES);
-    expect(repo.saved.size).toBe(0);
   });
 
-  it("save then get returns the saved hours", async () => {
-    const service = createAvailabilityService({ availability: createFakeAvailability(), now: createClock().now });
+  it("nothing is saved before the first save, and saving returns the same hours", async () => {
+    const userId = await createUser();
+    expect(await findAvailability(userId)).toBeNull();
+
     const value = buildDefaultAvailability(new Date());
     value.weekly[0] = [{ start: "09:00", end: "10:00" }];
     value.rules = { breakMin: 30, noticeHours: 2, bookAheadDays: 90 };
-    await service.save("u1", value);
-    const saved = await service.get("u1");
-    expect(saved.weekly[0]).toEqual([{ start: "09:00", end: "10:00" }]);
-    expect(saved.rules).toEqual({ breakMin: 30, noticeHours: 2, bookAheadDays: 90 });
+    await saveAvailability(userId, value);
+    expect(await findAvailability(userId)).toEqual(value);
   });
 });
 

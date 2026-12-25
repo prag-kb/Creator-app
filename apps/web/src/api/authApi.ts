@@ -17,6 +17,10 @@ export async function registerAccount(values: { email: string; password: string 
   return { email: values.email };
 }
 
+export function logOut() {
+  return apiRequest<void>("/api/auth/logout", { method: "POST" });
+}
+
 export function sendOtp(target: string): Promise<{ target: string }> {
   return apiRequest<{ target: string }>("/api/auth/otp/send", { method: "POST", json: { phone: target } });
 }

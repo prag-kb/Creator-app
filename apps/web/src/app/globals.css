@@ -3,7 +3,7 @@
 
 @theme inline {
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-lofi: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-landing: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme static {
@@ -49,6 +49,13 @@
   --color-scrim: rgb(255 255 255 / 0.8);
 
   --shadow-elevation-md: 0 4px 12px rgb(0 0 0 / 0.08);
+
+  --color-coral: #f0502d;
+  --color-coral-dark: #c93a1a;
+  --color-coral-soft: #ffd0bf;
+  --color-coral-light: #fff1ec;
+  --color-cocoa: #22120d;
+  --color-cocoa-muted: #6b5850;
 
   --color-page: #fafafa;
   --color-bar: #f5f5f5;

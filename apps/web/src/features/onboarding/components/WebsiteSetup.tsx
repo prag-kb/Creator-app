@@ -14,7 +14,6 @@ import {
   type SiteFontId,
   type SiteTheme,
 } from "@/lib/siteTheme";
-import { useFetch } from "@/hooks/useFetch";
 import { ROUTES } from "@/lib/routes";
 import { saveSiteTheme } from "@/api/onboardingApi";
 import { useMe } from "@/hooks/useMe";
@@ -38,7 +37,7 @@ export function WebsiteSetup() {
   const router = useRouter();
   const me = useMe();
   const [theme, setTheme] = useState<SiteTheme>(DEFAULT_SITE_THEME);
-  const save = useFetch(saveSiteTheme);
+  const [isSaving, setIsSaving] = useState(false);
   const [isLeaving, startLeaving] = useTransition();
   const [leavingVia, setLeavingVia] = useState<"complete" | "skip" | null>(null);
 
@@ -50,11 +49,17 @@ export function WebsiteSetup() {
   }
 
   async function handleComplete() {
-    const result = await save.execute(theme);
-    if (result.ok) goToDashboard("complete");
+    setIsSaving(true);
+    try {
+      await saveSiteTheme(theme);
+      goToDashboard("complete");
+    } catch {
+      // Not saved. The choices stay, so the creator can try again.
+    }
+    setIsSaving(false);
   }
 
-  const isBusy = save.loading || isLeaving;
+  const isBusy = isSaving || isLeaving;
 
   return (
     <main className="min-h-dvh bg-white px-4 pt-6 pb-12 sm:px-12">
@@ -154,7 +159,7 @@ export function WebsiteSetup() {
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <PmButton
           isDisabled={isBusy && leavingVia !== "complete"}
-          isPending={save.loading || leavingVia === "complete"}
+          isPending={isSaving || leavingVia === "complete"}
           onPress={handleComplete}
           className="h-16 w-full rounded-lg px-9 text-sm sm:w-auto font-medium [--button-bg-hover:var(--color-action-primary-hover)] [--button-bg:var(--color-action-primary)] [--button-fg:var(--color-text-inverse)] md:h-16"
         >

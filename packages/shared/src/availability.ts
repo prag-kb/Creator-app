@@ -41,17 +41,17 @@ export type Availability = {
 export const TIME_ZONE = "Asia/Kolkata";
 
 /** "Reset to recommended" (C5): Figma's values, 15 min break, 24 hours' notice, 30 days ahead. */
-export const RECOMMENDED_RULES = { breakMin: 15, noticeHours: 24, bookAheadDays: 30 } as const;
+export const RECOMMENDED_RULES = { breakMin: 15, noticeHours: 24, bookAheadDays: 30 };
 
 /** The dropdown choices for each rule. Figma shows only the recommended value; the other options are ours. */
 export const RULE_OPTIONS = {
   breakMin: [5, 10, 15, 30],
   noticeHours: [2, 12, 24, 48],
   bookAheadDays: [7, 14, 30, 60, 90],
-} as const satisfies Record<keyof BookingRules, readonly number[]>;
+};
 
 /** One rule's value: one of its dropdown choices. */
-function ruleValue(options: readonly number[]) {
+function ruleValue(options: number[]) {
   return z.number().refine((value) => options.includes(value));
 }
 
@@ -78,7 +78,6 @@ export function newTimeRangeSchema(dayRanges: TimeRange[]) {
 export const unavailableDaysSchema = z
   .object({ from: isoDate, to: isoDate, note: z.string().trim() })
   .refine((days) => days.to >= days.from, { path: ["to"] });
-export type UnavailableDaysValues = z.infer<typeof unavailableDaysSchema>;
 
 /** One day's ranges: each ends after it starts, and none overlap or touch (the C25 rule). */
 const dayRangesSchema = z

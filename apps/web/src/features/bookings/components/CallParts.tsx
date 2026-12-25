@@ -2,7 +2,7 @@ import type { Moment } from "moment";
 import { Clock } from "@/components/icons";
 import { initialOf } from "@/constants/bookings";
 import { respondIn } from "@/lib/callTime";
-import type { CallPerson, CallRequest } from "@purplemerit/shared";
+import type { CallPerson, CallRequest } from "@creatorapp/shared";
 
 
 export function firstNameOf(person: CallPerson): string {

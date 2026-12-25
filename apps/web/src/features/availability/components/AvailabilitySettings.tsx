@@ -29,7 +29,7 @@ import {
 } from "@/api/bookingsApi";
 import { BOOKING_LINK_DOMAIN } from "@/constants/bookings";
 import { StatusToast } from "@/components/shared/StatusToast";
-import { useFetch } from "@/hooks/useFetch";
+import { useLoad } from "@/hooks/useLoad";
 import { useMe } from "@/hooks/useMe";
 import { ROUTES } from "@/lib/routes";
 import {
@@ -38,7 +38,7 @@ import {
   type Availability,
   type BookingRules,
   type UnavailableDays,
-} from "@purplemerit/shared";
+} from "@creatorapp/shared";
 import { UnavailableDaysModal } from "./UnavailableDaysModal";
 import {
   WeeklyHours,
@@ -114,46 +114,40 @@ type Dialog = "leave" | "switch-tab" | "add-days" | null;
 export function AvailabilitySettings() {
   const router = useRouter();
   const me = useMe();
-  const { data: loaded, execute: loadAvailability } = useFetch(getAvailability);
-  const save = useFetch(saveAvailability);
-  const { data: overview, execute: loadOverview } =
-    useFetch(getBookingsOverview);
-  const [savedLatest, setSavedLatest] = useState<Availability | null>(null);
+  const { data: saved, setData: setSaved } = useLoad(getAvailability);
+  const { data: overview, reload: reloadOverview } = useLoad(getBookingsOverview);
   const [edited, setEdited] = useState<Availability | null>(null);
   const [pending, setPending] = useState<PendingHours | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
   const [leaveTo, setLeaveTo] = useState<string>(ROUTES.dashboard);
 
-  useEffect(() => {
-    void loadAvailability();
-    void loadOverview();
-  }, [loadAvailability, loadOverview]);
-
-  const saved = savedLatest ?? loaded;
   const draft = edited ?? saved;
   const isDirty =
     pending !== null ||
     (edited !== null &&
       saved !== null &&
       JSON.stringify(edited) !== JSON.stringify(saved));
-  const isSaving = save.loading;
   const needsFirstSave = overview?.isSetUp === false;
   const username = me?.profile?.username;
 
-  async function handleSave(): Promise<boolean> {
+  // Returns true when the save worked, so the pop-ups know if they can close.
+  async function handleSave() {
     if (!draft) return false;
-    const result = await save.execute({
-      ...draft,
-      weekly: withPendingHours(draft.weekly, pending),
-    });
-    if (!result.ok) return false;
-    setSavedLatest(result.data);
-    setEdited(null);
-    setPending(null);
-    void loadOverview();
-    setShowSaved(true);
-    return true;
+    setIsSaving(true);
+    try {
+      setSaved(await saveAvailability({ ...draft, weekly: withPendingHours(draft.weekly, pending) }));
+      setEdited(null);
+      setPending(null);
+      setShowSaved(true);
+      void reloadOverview();
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   function leave() {

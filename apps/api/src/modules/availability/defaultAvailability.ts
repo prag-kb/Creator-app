@@ -1,4 +1,4 @@
-import { RECOMMENDED_RULES, TIME_ZONE, type Availability } from "@purplemerit/shared";
+import { RECOMMENDED_RULES, TIME_ZONE, type Availability } from "@creatorapp/shared";
 import { istDateString } from "../../lib/istTime.js";
 
 export function buildDefaultAvailability(now: Date): Availability {

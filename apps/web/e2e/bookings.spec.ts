@@ -7,9 +7,8 @@ const suffix = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 100
 async function signUpToBookings(page: Page) {
   const id = suffix();
   await page.goto("/");
-  await page.getByRole("button", { name: "Sign In" }).click();
   await page.getByLabel("Email").fill(`e2e.bk.${id}@example.com`);
-  await page.getByRole("button", { name: "Continue with Email" }).click();
+  await page.getByRole("button", { name: "Continue with email" }).click();
   await page.getByPlaceholder("Create a password").fill("Test@1234");
   await page.getByRole("button", { name: "Create Account" }).click();
 

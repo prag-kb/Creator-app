@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { PmSkeleton } from "@/components/ui";
-import { useFetch } from "@/hooks/useFetch";
+import { useLoad } from "@/hooks/useLoad";
 import { getBookingsOverview } from "@/api/bookingsApi";
-import type { BookingsOverview } from "@purplemerit/shared";
 import { BookingsIntro } from "./BookingsIntro";
 import { CallsDashboard } from "./CallsDashboard";
 
@@ -37,16 +35,9 @@ function BookingsSkeleton() {
 }
 
 export function BookingsHome() {
-  const load = useFetch(getBookingsOverview);
-  const [latest, setLatest] = useState<BookingsOverview | null>(null);
-  const overview = latest ?? load.data;
-
-  const runLoad = load.execute;
-  useEffect(() => {
-    void runLoad();
-  }, [runLoad]);
+  const { data: overview, setData: setOverview, reload } = useLoad(getBookingsOverview);
 
   if (!overview) return <BookingsSkeleton />;
   if (!overview.isSetUp) return <BookingsIntro />;
-  return <CallsDashboard overview={overview} onOverviewChange={setLatest} />;
+  return <CallsDashboard overview={overview} onOverviewChange={setOverview} onReload={reload} />;
 }

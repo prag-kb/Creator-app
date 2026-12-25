@@ -14,11 +14,10 @@ import {
   PmTextField,
 } from "@/components/ui";
 import { Check, Wallet } from "@/components/icons";
-import { useFetch } from "@/hooks/useFetch";
 import { formatRupees, formatTime, modeLabel } from "@/lib/callTime";
 import { declineRequest } from "@/api/bookingsApi";
-import { DECLINE_MESSAGE_MAX, declineFormSchema } from "@purplemerit/shared";
-import type { BookingsOverview, CallRequest, DeclineReason } from "@purplemerit/shared";
+import { DECLINE_MESSAGE_MAX, declineFormSchema } from "@creatorapp/shared";
+import type { BookingsOverview, CallRequest, DeclineReason } from "@creatorapp/shared";
 import { firstNameOf } from "./CallParts";
 
 const REASONS: { value: DeclineReason; label: string }[] = [
@@ -44,7 +43,7 @@ export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined,
   const [reason, setReason] = useState<DeclineReason>("not-available");
   const [message, setMessage] = useState("");
   const [sendBookingLink, setSendBookingLink] = useState(true);
-  const decline = useFetch(declineRequest);
+  const [isLoading, setIsLoading] = useState(false);
 
   const firstName = firstNameOf(request.person);
   const start = moment(request.startsAt);
@@ -52,18 +51,23 @@ export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined,
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (decline.loading || !parsed.success) return;
-    const result = await decline.execute(request.id, parsed.data);
-    if (result.ok) onDeclined(result.data);
-    else onFailed();
+    if (isLoading || !parsed.success) return;
+
+    setIsLoading(true);
+    try {
+      onDeclined(await declineRequest(request.id, parsed.data));
+    } catch {
+      onFailed();
+    }
+    setIsLoading(false);
   }
 
   return (
     <PmModal.Backdrop
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      isDismissable={!decline.loading}
-      isKeyboardDismissDisabled={decline.loading}
+      isDismissable={!isLoading}
+      isKeyboardDismissDisabled={isLoading}
       className="bg-[#18171d]/45"
     >
       <PmModal.Container placement="center" scroll="outside" className="sm:p-6">
@@ -83,7 +87,7 @@ export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined,
               <PmButton
                 isIconOnly
                 aria-label="Close"
-                isDisabled={decline.loading}
+                isDisabled={isLoading}
                 onPress={() => onOpenChange(false)}
                 className="-mr-2 size-8 min-w-0 rounded-lg text-[15px] font-normal text-text-secondary md:size-8 [--button-bg:transparent] [--button-bg-hover:#f5f6f9]"
               >
@@ -160,7 +164,7 @@ export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined,
 
             <div className="flex gap-2.5 sm:justify-end">
               <PmButton
-                isDisabled={decline.loading}
+                isDisabled={isLoading}
                 onPress={() => onOpenChange(false)}
                 className={`flex-1 sm:flex-none ${outlineButtonClass}`}
               >
@@ -169,7 +173,7 @@ export function DeclineRequestModal({ request, isOpen, onOpenChange, onDeclined,
               <PmButton
                 type="submit"
                 isDisabled={!parsed.success}
-                isPending={decline.loading}
+                isPending={isLoading}
                 className="h-10 flex-1 rounded-[10px] px-[18px] text-sm font-semibold sm:flex-none md:h-10 [--button-bg:#d94848] [--button-bg-hover:#c23d3d] [--button-fg:var(--color-text-inverse)]"
               >
                 Decline request
