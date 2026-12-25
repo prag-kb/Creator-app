@@ -28,6 +28,7 @@ import {
   saveAvailability,
 } from "@/api/bookingsApi";
 import { BOOKING_LINK_DOMAIN } from "@/constants/bookings";
+import { LoadError } from "@/components/shared/LoadError";
 import { StatusToast } from "@/components/shared/StatusToast";
 import { useLoad } from "@/hooks/useLoad";
 import { useMe } from "@/hooks/useMe";
@@ -114,7 +115,7 @@ type Dialog = "leave" | "switch-tab" | "add-days" | null;
 export function AvailabilitySettings() {
   const router = useRouter();
   const me = useMe();
-  const { data: saved, setData: setSaved } = useLoad(getAvailability);
+  const { data: saved, setData: setSaved, error, reload } = useLoad(getAvailability);
   const { data: overview, reload: reloadOverview } = useLoad(getBookingsOverview);
   const [edited, setEdited] = useState<Availability | null>(null);
   const [pending, setPending] = useState<PendingHours | null>(null);
@@ -374,6 +375,8 @@ export function AvailabilitySettings() {
               </section>
             </div>
           </>
+        ) : error ? (
+          <LoadError message={error} onRetry={reload} />
         ) : (
           <>
             <PmSkeleton className="h-[599px] rounded-[14px]" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadError } from "@/components/shared/LoadError";
 import { PmSkeleton } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { getBookingsOverview } from "@/api/bookingsApi";
@@ -35,8 +36,9 @@ function BookingsSkeleton() {
 }
 
 export function BookingsHome() {
-  const { data: overview, setData: setOverview, reload } = useLoad(getBookingsOverview);
+  const { data: overview, setData: setOverview, error, reload } = useLoad(getBookingsOverview);
 
+  if (!overview && error) return <LoadError message={error} onRetry={reload} />;
   if (!overview) return <BookingsSkeleton />;
   if (!overview.isSetUp) return <BookingsIntro />;
   return <CallsDashboard overview={overview} onOverviewChange={setOverview} onReload={reload} />;

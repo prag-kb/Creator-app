@@ -91,7 +91,15 @@ test("guard redirects without a session", async ({ browser, baseURL }) => {
   await context.close();
 });
 
-test("stale cookie on 3f doesn't crash the page", async ({ context, page }) => {
+test("an expired session goes back to sign-in", async ({ context, page }) => {
+  await context.addCookies([{ name: "creatorapp_session", value: "bogus", url: "http://localhost:3000" }]);
+  await page.goto("/bookings");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("button", { name: "Continue with email" })).toBeVisible();
+  expect(await context.cookies()).toEqual([]);
+});
+
+test("a stale cookie on the profile page goes back to sign-in without a crash", async ({ context, page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await context.addCookies([{ name: "creatorapp_session", value: "bogus", url: "http://localhost:3000" }]);
@@ -100,7 +108,7 @@ test("stale cookie on 3f doesn't crash the page", async ({ context, page }) => {
   const checked = page.waitForResponse((r) => r.url().includes("/api/username/check"));
   await page.getByLabel("Username").fill(`stale${digits(5)}`);
   await checked;
-  await expect(page.getByRole("heading", { name: "Complete your profile" })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("nextjs-portal [data-nextjs-dialog]")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

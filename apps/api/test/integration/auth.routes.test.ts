@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { query } from "../../src/db/pool.js";
 import { closeDb, resetDb } from "../helpers/db.js";
 import { newAgent, register, resetLimiters } from "../helpers/app.js";
 
@@ -66,6 +67,25 @@ describe("auth routes", () => {
     const me = await agent.get("/api/me");
     expect(me.status).toBe(401);
     expect(me.body.error.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("an expired session returns 401 and clears the cookie", async () => {
+    const agent = newAgent();
+    await register(agent);
+    await query("UPDATE sessions SET expires_at = now() - interval '1 minute'");
+    const me = await agent.get("/api/me");
+    expect(me.status).toBe(401);
+    expect(me.body.error.code).toBe("UNAUTHENTICATED");
+    expect(me.headers["set-cookie"]![0]).toMatch(/^creatorapp_session=;.*Expires=Thu, 01 Jan 1970/);
+  });
+
+  it("logout clears the cookie of an expired session", async () => {
+    const agent = newAgent();
+    await register(agent);
+    await query("UPDATE sessions SET expires_at = now() - interval '1 minute'");
+    const out = await agent.post("/api/auth/logout");
+    expect(out.status).toBe(204);
+    expect(out.headers["set-cookie"]![0]).toMatch(/^creatorapp_session=;.*Expires=Thu, 01 Jan 1970/);
   });
 
   // Off for now, like passwordResetRouter in modules/auth/index.ts.

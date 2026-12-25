@@ -87,4 +87,17 @@ test("a refused accept reloads the list instead of leaving a stale card", async 
 
   await requests.getByRole("button", { name: "Accept" }).nth(1).click();
   await expect(requests.getByText("Rohan Mehta")).toHaveCount(0);
+
+  // When loading fails, both pages show a message, and "Try again" loads them.
+  for (const [url, api, text] of [
+    ["/bookings", "**/api/bookings", "Priya Sharma"],
+    ["/bookings/availability", "**/api/availability", "Break between calls"],
+  ]) {
+    await page.route(api, (route) => route.fulfill({ status: 500, body: "" }));
+    await page.goto(url);
+    await expect(page.getByText("Something went wrong. Please try again.")).toBeVisible();
+    await page.unroute(api);
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByText(text).first()).toBeVisible();
+  }
 });
