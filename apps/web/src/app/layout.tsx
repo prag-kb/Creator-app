@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Inter } from "next/font/google";
+import { Figtree, Geist } from "next/font/google";
 import "./globals.css";
 
 const geist = Geist({
@@ -8,23 +8,23 @@ const geist = Geist({
   display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Creators.app",
-    template: "%s · Creators.app",
+    default: "CreatorApp",
+    template: "%s · CreatorApp",
   },
-  description: "Get paid for your time, and let brands come to you.",
+  description: "An AI-powered platform for creators. Keep every call and shoot in one place.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${inter.variable} antialiased`}>
+    <html lang="en" className={`${geist.variable} ${figtree.variable} antialiased`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );
