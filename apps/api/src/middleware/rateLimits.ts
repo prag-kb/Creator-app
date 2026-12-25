@@ -1,7 +1,8 @@
 import { rateLimit } from "express-rate-limit";
 import { AppError } from "../lib/AppError.js";
 
-function limiter() {
+// At most 10 requests a minute from one visitor.
+function createLimiter() {
   return rateLimit({
     windowMs: 60_000,
     limit: 10,
@@ -13,5 +14,5 @@ function limiter() {
   });
 }
 
-export const authLimiter = limiter();
-export const otpVerifyLimiter = limiter();
+export const authLimiter = createLimiter();
+export const otpVerifyLimiter = createLimiter();

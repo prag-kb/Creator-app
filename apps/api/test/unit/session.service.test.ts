@@ -1,22 +1,28 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_TTL_MS } from "../../src/lib/sessionCookie.js";
-import { createSessionService } from "../../src/modules/auth/session/session.service.js";
-import { createClock, createFakeSessions } from "../helpers/fakes.js";
+import { endSession, findSessionUserId, startSession } from "../../src/modules/auth/session/session.service.js";
+import { freezeClock, moveClock } from "../helpers/clock.js";
+import { closeDb, createUser, resetDb } from "../helpers/db.js";
+
+beforeEach(resetDb);
+afterEach(() => {
+  vi.useRealTimers();
+});
+afterAll(closeDb);
 
 describe("session service", () => {
-  it("resolve returns null after expiry", async () => {
-    const clock = createClock();
-    const service = createSessionService({ sessions: createFakeSessions(), now: clock.now });
-    const { token } = await service.start("user-1");
-    expect(await service.resolve(token)).toBe("user-1");
-    clock.advance(SESSION_TTL_MS + 1);
-    expect(await service.resolve(token)).toBeNull();
+  it("a session stops working after it expires", async () => {
+    freezeClock();
+    const userId = await createUser();
+    const { token } = await startSession(userId);
+    expect(await findSessionUserId(token)).toBe(userId);
+    moveClock(SESSION_TTL_MS + 1);
+    expect(await findSessionUserId(token)).toBeNull();
   });
 
-  it("end makes resolve return null", async () => {
-    const service = createSessionService({ sessions: createFakeSessions(), now: createClock().now });
-    const { token } = await service.start("user-1");
-    await service.end(token);
-    expect(await service.resolve(token)).toBeNull();
+  it("a session stops working after it is ended", async () => {
+    const { token } = await startSession(await createUser());
+    await endSession(token);
+    expect(await findSessionUserId(token)).toBeNull();
   });
 });

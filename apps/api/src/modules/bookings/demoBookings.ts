@@ -1,20 +1,20 @@
 import type { BookingStats } from "@creatorapp/shared";
 import { istMonthLabel, istWallClock } from "../../lib/istTime.js";
-import type { DemoBookings, NewBooking } from "./bookings.repository.js";
+import type { NewBooking } from "./bookings.repository.js";
 
-export const KABIR_STARTS_AFTER_MIN = 15;
-
-const HOUR_MS = 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
 
-function nextFiveMinuteMark(now: Date, minutes: number): Date {
-  const step = 5 * MINUTE_MS;
-  return new Date(Math.ceil((now.getTime() + minutes * MINUTE_MS) / step) * step);
+// Kabir's call starts about 15 minutes from now, so you can see a call that is about to start.
+function kabirStartsAt(now: Date) {
+  const fiveMinutes = 5 * MINUTE_MS;
+  const inFifteenMinutes = now.getTime() + 15 * MINUTE_MS;
+  return new Date(Math.ceil(inFifteenMinutes / fiveMinutes) * fiveMinutes);
 }
 
-function upcoming(now: Date, call: Pick<NewBooking, "personName" | "personHandle" | "mode" | "durationMin" | "price" | "startsAt">): NewBooking {
-  return {
-    booker: "fan",
+export function buildDemoBookings(now: Date): NewBooking[] {
+  // Accepted calls don't show these details.
+  const noDetails = {
     personAvatarUrl: null,
     history: "",
     fanSince: "",
@@ -22,74 +22,78 @@ function upcoming(now: Date, call: Pick<NewBooking, "personName" | "personHandle
     message: "",
     fullMessage: "",
     otherRequestsForSlot: 0,
-    ...call,
   };
-}
 
-export function buildDemoBookings(now: Date): DemoBookings {
-  return {
-    pending: [
-      {
-        booker: "fan",
-        personName: "Priya Sharma",
-        personHandle: "@priya.wellness",
-        personAvatarUrl: null,
-        history: "First-time booking",
-        fanSince: `Fan since ${istMonthLabel(now, 2)}`,
-        mode: "video",
-        durationMin: 30,
-        price: 1500,
-        startsAt: istWallClock(now, 3, "16:00"),
-        requestedAt: new Date(now.getTime() - 26 * HOUR_MS),
-        message: "Excited to chat about my wellness routine — first time booking!",
-        fullMessage:
-          "Excited to chat about my wellness routine — first time booking! I’d love tips on building a morning habit.",
-        otherRequestsForSlot: 1,
-      },
-      {
-        booker: "fan",
-        personName: "Rohan Mehta",
-        personHandle: "@rohan.lifts",
-        personAvatarUrl: null,
-        history: "Booked 2 calls before",
-        fanSince: `Fan since ${istMonthLabel(now, 7)}`,
-        mode: "voice",
-        durationMin: 15,
-        price: 800,
-        startsAt: istWallClock(now, 4, "11:00"),
-        requestedAt: new Date(now.getTime() - 8 * HOUR_MS),
-        message: "Quick fitness Q&A, following up on your last reel.",
-        fullMessage: "Quick fitness Q&A, following up on your last reel.",
-        otherRequestsForSlot: 0,
-      },
-    ],
-    accepted: [
-      upcoming(now, {
-        personName: "Kabir Singh",
-        personHandle: "@kabir.singh",
-        mode: "video",
-        durationMin: 30,
-        price: 1500,
-        startsAt: nextFiveMinuteMark(now, KABIR_STARTS_AFTER_MIN),
-      }),
-      upcoming(now, {
-        personName: "Ananya Rao",
-        personHandle: "@ananya.rao",
-        mode: "voice",
-        durationMin: 15,
-        price: 800,
-        startsAt: istWallClock(now, 2, "18:00"),
-      }),
-      upcoming(now, {
-        personName: "Meera Iyer",
-        personHandle: "@meera.iyer",
-        mode: "video",
-        durationMin: 30,
-        price: 1500,
-        startsAt: istWallClock(now, 5, "12:00"),
-      }),
-    ],
-  };
+  return [
+    {
+      status: "pending",
+      booker: "fan",
+      personName: "Priya Sharma",
+      personHandle: "@priya.wellness",
+      personAvatarUrl: null,
+      history: "First-time booking",
+      fanSince: `Fan since ${istMonthLabel(now, 2)}`,
+      mode: "video",
+      durationMin: 30,
+      price: 1500,
+      startsAt: istWallClock(now, 3, "16:00"),
+      requestedAt: new Date(now.getTime() - 26 * HOUR_MS),
+      message: "Excited to chat about my wellness routine — first time booking!",
+      fullMessage:
+        "Excited to chat about my wellness routine — first time booking! I’d love tips on building a morning habit.",
+      otherRequestsForSlot: 1,
+    },
+    {
+      status: "pending",
+      booker: "fan",
+      personName: "Rohan Mehta",
+      personHandle: "@rohan.lifts",
+      personAvatarUrl: null,
+      history: "Booked 2 calls before",
+      fanSince: `Fan since ${istMonthLabel(now, 7)}`,
+      mode: "voice",
+      durationMin: 15,
+      price: 800,
+      startsAt: istWallClock(now, 4, "11:00"),
+      requestedAt: new Date(now.getTime() - 8 * HOUR_MS),
+      message: "Quick fitness Q&A, following up on your last reel.",
+      fullMessage: "Quick fitness Q&A, following up on your last reel.",
+      otherRequestsForSlot: 0,
+    },
+    {
+      ...noDetails,
+      status: "accepted",
+      booker: "fan",
+      personName: "Kabir Singh",
+      personHandle: "@kabir.singh",
+      mode: "video",
+      durationMin: 30,
+      price: 1500,
+      startsAt: kabirStartsAt(now),
+    },
+    {
+      ...noDetails,
+      status: "accepted",
+      booker: "fan",
+      personName: "Ananya Rao",
+      personHandle: "@ananya.rao",
+      mode: "voice",
+      durationMin: 15,
+      price: 800,
+      startsAt: istWallClock(now, 2, "18:00"),
+    },
+    {
+      ...noDetails,
+      status: "accepted",
+      booker: "fan",
+      personName: "Meera Iyer",
+      personHandle: "@meera.iyer",
+      mode: "video",
+      durationMin: 30,
+      price: 1500,
+      startsAt: istWallClock(now, 5, "12:00"),
+    },
+  ];
 }
 
 export const DEMO_STATS: BookingStats = {

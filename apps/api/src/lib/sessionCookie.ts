@@ -4,19 +4,17 @@ import { env } from "../config/env.js";
 export const SESSION_COOKIE = "creatorapp_session";
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
-function baseOptions(): CookieOptions {
-  return {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: env.NODE_ENV === "production",
-    path: "/",
-  };
+const cookieOptions: CookieOptions = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: env.NODE_ENV === "production",
+  path: "/",
+};
+
+export function setSessionCookie(res: Response, session: { token: string; expiresAt: Date }) {
+  res.cookie(SESSION_COOKIE, session.token, { ...cookieOptions, expires: session.expiresAt });
 }
 
-export function setSessionCookie(res: Response, token: string, expiresAt: Date): void {
-  res.cookie(SESSION_COOKIE, token, { ...baseOptions(), expires: expiresAt });
-}
-
-export function clearSessionCookie(res: Response): void {
-  res.clearCookie(SESSION_COOKIE, baseOptions());
+export function clearSessionCookie(res: Response) {
+  res.clearCookie(SESSION_COOKIE, cookieOptions);
 }

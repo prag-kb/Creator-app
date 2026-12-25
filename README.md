@@ -55,7 +55,7 @@ Both apps are deployed on Vercel from this repo, as two projects, with a Neon Po
 
 ## Architecture
 
-- `apps/api` is a layered modular monolith: one folder per feature (`auth`, `profile`, `site`, `me`, `bookings`, `availability`), each going route, then controller, then service, then repository. Services are built by factory functions that take repositories, so tests can pass fakes.
+- `apps/api` is a layered modular monolith: one folder per feature (`auth`, `profile`, `site`, `me`, `bookings`, `availability`), each going route (URL, reads the request, sends the answer), then service (the rules), then repository (the SQL). Small features skip the service. Everything is plain functions; tests run against a real test database.
 - `packages/shared` holds the zod schemas, error codes, phone formatting and site theme ids, used by both the web app and the API.
 - The web app rewrites `/api/*` to the API (Next.js rewrite), so the session cookie is first-party. `src/proxy.ts` sends visitors without a session from `/onboarding/*` and `/bookings/*` back to the landing page.
 - Sessions are random tokens stored hashed in PostgreSQL and sent in an httpOnly `creatorapp_session` cookie (30 days).

@@ -91,14 +91,13 @@ export const declineFormSchema = z.object({
   message: z.string().trim().max(DECLINE_MESSAGE_MAX),
   sendBookingLink: z.boolean(),
 });
-export type DeclineFormValues = z.infer<typeof declineFormSchema>;
 
 /** `:id` in /api/bookings/:id/… */
 export const bookingIdParamsSchema = z.object({ id: z.uuid() });
 
 /** Figma (C5 note): "unanswered requests expire after 48h or 2h before the call". */
-export const REQUEST_TTL_HOURS = 48;
-export const REQUEST_CUTOFF_HOURS = 2;
+const REQUEST_TTL_HOURS = 48;
+const REQUEST_CUTOFF_HOURS = 2;
 
 const HOUR_MS = 60 * 60 * 1000;
 
