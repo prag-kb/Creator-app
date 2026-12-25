@@ -15,11 +15,10 @@
 | Method | Value |
 | --- | --- |
 | Email sign-in | `ananya@example.com` / `Creator@123` |
-| Phone sign-in | `9876543210`, then code `123123` (30 s resend cooldown, 5 codes per hour per number) |
 
-Both sign-in methods open the same account (Ananya Kapoor, `ananya`), created by the seed script (`npm run db:seed -w api`).
+This opens the demo account (Ananya Kapoor, `ananya`), created by the seed script (`npm run db:seed -w api`).
 
-No SMS is sent. On the live site, use the demo phone number above: codes for any other number only appear in the API's server log. Locally, every code is printed in the terminal running the API.
+Phone codes and forgot password are switched off for now, in `apps/api/src/modules/auth/index.ts`.
 
 **Bookings demo:** Figma has no fan-side booking page, so each account gets demo bookings (Figma's people and prices) the first time it opens /bookings, with real dates relative to that moment: Kabir's call starts about 15 minutes later, so the join window, the live call and the call alerts can be seen. The demo is refreshed when it is more than 2 hours old. Bookings start on the "Get started" screen until availability is saved once.
 
@@ -28,8 +27,6 @@ No SMS is sent. On the live site, use the demo phone number above: codes for any
 Requirements: Node `^20.19`, `^22.12` or `>=24`, PostgreSQL 18 (ids use its built-in `uuidv7()`).
 
 The web app is on http://localhost:3000 and the API on http://localhost:4000.
-
-OTP codes and password-reset links are not sent anywhere: they are printed in the API server log (the terminal running `npm run dev`).
 
 ## Tests
 

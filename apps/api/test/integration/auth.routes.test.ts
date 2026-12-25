@@ -68,7 +68,8 @@ describe("auth routes", () => {
     expect(me.body.error.code).toBe("UNAUTHENTICATED");
   });
 
-  it("forgot password returns 200 for known and unknown emails", async () => {
+  // Off for now, like passwordResetRouter in modules/auth/index.ts.
+  it.skip("forgot password returns 200 for known and unknown emails", async () => {
     await register(newAgent());
     expect((await newAgent().post("/api/auth/password/forgot").send({ email: "aanya@example.com" })).status).toBe(200);
     expect((await newAgent().post("/api/auth/password/forgot").send({ email: "ghost@example.com" })).status).toBe(200);

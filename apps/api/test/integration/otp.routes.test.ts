@@ -8,7 +8,8 @@ beforeEach(async () => {
 });
 afterAll(closeDb);
 
-describe("otp routes", () => {
+// Off for now, like otpRouter in modules/auth/index.ts.
+describe.skip("otp routes", () => {
   it("send returns the display target and the demo devCode", async () => {
     const res = await newAgent().post("/api/auth/otp/send").send({ phone: "9876543210" });
     expect(res.status).toBe(200);

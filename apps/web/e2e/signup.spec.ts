@@ -56,6 +56,13 @@ test("demo login", async ({ page }) => {
   await page.getByPlaceholder("Enter your password").fill("Creator@123");
   await page.getByRole("button", { name: "Log In" }).click();
   await expect(page).toHaveURL(/\/bookings$/);
+
+  // Sign out, then check that /bookings is closed.
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/bookings");
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("wrong password shows an error", async ({ page }) => {
