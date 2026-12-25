@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { availabilitySchema } from "@creatorapp/shared";
 import { availabilitySchema } from "@purplemerit/shared";
 import { now } from "../../lib/clock.js";
 import { requireAuth } from "../../middleware/requireAuth.js";

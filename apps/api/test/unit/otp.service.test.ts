@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { phoneFormSchema, toE164 } from "@purplemerit/shared";
+import { phoneFormSchema, toE164 } from "@creatorapp/shared";
 import { createOtpService, type OtpService } from "../../src/modules/auth/otp/otp.service.js";
 import { createSessionService } from "../../src/modules/auth/session/session.service.js";
 import { createClock, createFakeOtp, createFakeSessions, createFakeUsers, type Clock } from "../helpers/fakes.js";

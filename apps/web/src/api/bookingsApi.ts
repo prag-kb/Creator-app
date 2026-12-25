@@ -1,5 +1,5 @@
 
-import type { Availability, BookingsOverview, DeclineInput } from "@purplemerit/shared";
+import type { Availability, BookingsOverview, DeclineInput } from "@creatorapp/shared";
 import { apiRequest } from "@/lib/apiRequest";
 
 export function getBookingsOverview(): Promise<BookingsOverview> {

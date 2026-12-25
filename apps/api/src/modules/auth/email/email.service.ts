@@ -1,4 +1,4 @@
-import { AUTH_MESSAGES, type PublicUser } from "@purplemerit/shared";
+import { AUTH_MESSAGES } from "@creatorapp/shared";
 import { AppError } from "../../../lib/AppError.js";
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "../../../lib/crypto.js";
 import type { SessionService, StartedSession } from "../session/session.service.js";

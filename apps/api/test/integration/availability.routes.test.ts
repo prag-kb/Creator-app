@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { RECOMMENDED_RULES } from "@purplemerit/shared";
+import { RECOMMENDED_RULES } from "@creatorapp/shared";
 import { closeDb, resetDb } from "../helpers/db.js";
 import { newAgent, register, resetLimiters } from "../helpers/app.js";
 

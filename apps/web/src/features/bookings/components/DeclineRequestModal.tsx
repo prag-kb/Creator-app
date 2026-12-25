@@ -17,8 +17,8 @@ import { Check, Wallet } from "@/components/icons";
 import { useFetch } from "@/hooks/useFetch";
 import { formatRupees, formatTime, modeLabel } from "@/lib/callTime";
 import { declineRequest } from "@/api/bookingsApi";
-import { DECLINE_MESSAGE_MAX, declineFormSchema } from "@purplemerit/shared";
-import type { BookingsOverview, CallRequest, DeclineReason } from "@purplemerit/shared";
+import { DECLINE_MESSAGE_MAX, declineFormSchema } from "@creatorapp/shared";
+import type { BookingsOverview, CallRequest, DeclineReason } from "@creatorapp/shared";
 import { firstNameOf } from "./CallParts";
 
 const REASONS: { value: DeclineReason; label: string }[] = [

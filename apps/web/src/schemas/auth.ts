@@ -1,1 +1,1 @@
-export * from "@purplemerit/shared";
+export * from "@creatorapp/shared";

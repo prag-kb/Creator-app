@@ -1,12 +1,12 @@
 import { Router } from "express";
-import { bookingIdParamsSchema, declineFormSchema } from "@purplemerit/shared";
-import { now } from "../../lib/clock.js";
+import { bookingIdParamsSchema, declineFormSchema } from "@creatorapp/shared";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import { validate } from "../../middleware/validate.js";
 import { availabilityRepository } from "../availability/availability.repository.js";
 import { bookingsRepository } from "./bookings.repository.js";
 import { createBookingsController } from "./bookings.controller.js";
 import { createBookingsService } from "./bookings.service.js";
+import { now } from "../../lib/clock.js";
 
 const controller = createBookingsController(
   createBookingsService({ bookings: bookingsRepository, availability: availabilityRepository, now }),

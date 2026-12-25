@@ -1,8 +1,7 @@
-import type { ErrorRequestHandler } from "express";
-import multer from "multer";
-import type { ApiErrorBody, ErrorCode } from "@purplemerit/shared";
-import { PROFILE_MESSAGES } from "@purplemerit/shared";
+import type { ErrorRequestHandler, NextFunction, Request, Response } from "express";
+import { ApiErrorBody, ErrorCode, PROFILE_MESSAGES } from "@creatorapp/shared";
 import { AppError } from "../lib/AppError.js";
+import multer from "multer";
 
 function send(res: Parameters<ErrorRequestHandler>[2], status: number, code: ErrorCode, message: string) {
   const body: ApiErrorBody = { error: { code, message } };

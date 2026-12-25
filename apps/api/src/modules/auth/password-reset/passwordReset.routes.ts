@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { forgotBodySchema } from "@purplemerit/shared";
+import { forgotBodySchema } from "@creatorapp/shared";
 import { env } from "../../../config/env.js";
 import { now } from "../../../lib/clock.js";
 import { validate } from "../../../middleware/validate.js";

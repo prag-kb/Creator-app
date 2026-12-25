@@ -1,8 +1,8 @@
 import type { CookieOptions, Response } from "express";
 import { env } from "../config/env.js";
 
-export const SESSION_COOKIE = "pm_session";
-export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+export const SESSION_COOKIE = "creatorapp_session";
+export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 function baseOptions(): CookieOptions {
   return {

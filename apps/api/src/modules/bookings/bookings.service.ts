@@ -1,4 +1,10 @@
-import { requestExpiresAt, type BookingsOverview, type CallRequest, type DeclineInput, type UpcomingCall } from "@purplemerit/shared";
+import {
+  requestExpiresAt,
+  type BookingsOverview,
+  type CallRequest,
+  type DeclineInput,
+  type UpcomingCall,
+} from "@creatorapp/shared";
 import { AppError } from "../../lib/AppError.js";
 import type { AvailabilityRepository } from "../availability/availability.repository.js";
 import type { BookingRow, BookingStatus, BookingsRepository } from "./bookings.repository.js";

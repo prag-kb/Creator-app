@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { profileBodySchema, userIdParamsSchema, usernameCheckQuerySchema } from "@purplemerit/shared";
+import { profileBodySchema, userIdParamsSchema, usernameCheckQuerySchema } from "@creatorapp/shared";
 import { now } from "../../lib/clock.js";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import { avatarUpload } from "../../middleware/upload.js";

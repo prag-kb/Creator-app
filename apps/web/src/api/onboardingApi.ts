@@ -1,5 +1,5 @@
 
-import type { MeResponse, UsernameCheck } from "@purplemerit/shared";
+import type { MeResponse, UsernameCheck } from "@creatorapp/shared";
 import type { SiteTheme } from "@/lib/siteTheme";
 import { apiRequest } from "@/lib/apiRequest";
 import type { ProfileFormValues } from "@/schemas/onboarding";

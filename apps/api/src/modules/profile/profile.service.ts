@@ -1,4 +1,4 @@
-import { PROFILE_MESSAGES, type ProfileFields, type UsernameCheck } from "@purplemerit/shared";
+import { PROFILE_MESSAGES, type ProfileFields } from "@creatorapp/shared";
 import { AppError } from "../../lib/AppError.js";
 import { avatarUrlFor, detectImageType } from "./avatar.js";
 import type { ProfileRepository, StoredAvatar } from "./profile.repository.js";

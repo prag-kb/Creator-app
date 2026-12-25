@@ -1,4 +1,4 @@
-import { PROFILE_MESSAGES, type ProfileFields } from "@purplemerit/shared";
+import { PROFILE_MESSAGES, type ProfileFields } from "@creatorapp/shared";
 import { isUniqueViolation, query } from "../../db/pool.js";
 import { AppError } from "../../lib/AppError.js";
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AVATAR_MAX_BYTES, AVATAR_TYPES, PROFILE_MESSAGES, profileFieldsSchema } from "@purplemerit/shared";
+import { AVATAR_MAX_BYTES, AVATAR_TYPES, PROFILE_MESSAGES, profileFieldsSchema } from "@creatorapp/shared";
 
 export {
   AVATAR_MAX_BYTES,
@@ -9,7 +9,7 @@ export {
   USERNAME_ALLOWED,
   USERNAME_MAX_LENGTH,
   profileFieldsSchema,
-} from "@purplemerit/shared";
+} from "@creatorapp/shared";
 
 export const avatarField = z
   .instanceof(File, { error: PROFILE_MESSAGES.photoRequired })

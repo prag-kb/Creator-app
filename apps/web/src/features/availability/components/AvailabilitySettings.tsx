@@ -38,7 +38,7 @@ import {
   type Availability,
   type BookingRules,
   type UnavailableDays,
-} from "@purplemerit/shared";
+} from "@creatorapp/shared";
 import { UnavailableDaysModal } from "./UnavailableDaysModal";
 import {
   WeeklyHours,

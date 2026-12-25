@@ -46,7 +46,7 @@ Both apps are deployed on Vercel from this repo, as two projects, with a Neon Po
 | --- | --- | --- |
 | Root Directory | `apps/api` | `apps/web` |
 | Framework Preset | Express | Next.js |
-| Build Command | `cd ../.. && npm run build -w @purplemerit/shared && npm run db:deploy -w api` | `cd ../.. && npm run build -w @purplemerit/shared && npm run build -w web` |
+| Build Command | `cd ../.. && npm run build -w @creatorapp/shared && npm run db:deploy -w api` | `cd ../.. && npm run build -w @creatorapp/shared && npm run build -w web` |
 | Environment variables | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (added by the Neon integration), `OTP_SECRET`, `WEB_ORIGIN` (the web URL), `OTP_DEMO_PHONE`, `OTP_DEMO_CODE` | `API_URL` (the API project's URL) |
 
 - The API build applies any new migrations (`db:deploy`) before the function is built. The demo account is seeded once, by running `db/seed.ts` locally against Neon's `DATABASE_URL_UNPOOLED`.
@@ -58,7 +58,7 @@ Both apps are deployed on Vercel from this repo, as two projects, with a Neon Po
 - `apps/api` is a layered modular monolith: one folder per feature (`auth`, `profile`, `site`, `me`, `bookings`, `availability`), each going route, then controller, then service, then repository. Services are built by factory functions that take repositories, so tests can pass fakes.
 - `packages/shared` holds the zod schemas, error codes, phone formatting and site theme ids, used by both the web app and the API.
 - The web app rewrites `/api/*` to the API (Next.js rewrite), so the session cookie is first-party. `src/proxy.ts` sends visitors without a session from `/onboarding/*` and `/bookings/*` back to the landing page.
-- Sessions are random tokens stored hashed in PostgreSQL and sent in an httpOnly `pm_session` cookie (30 days).
+- Sessions are random tokens stored hashed in PostgreSQL and sent in an httpOnly `creatorapp_session` cookie (30 days).
 - Plain SQL on PostgreSQL through `pg`: the schema is numbered `.sql` files in `apps/api/db/migrations`, applied by `apps/api/db/migrate.ts` (tracked in `schema_migrations`); repositories are the only code that runs SQL, always with `$1` parameters.
 - Bookings live in one `bookings` table whose `status` moves pending → accepted / declined → cancelled; availability is one row per creator with the weekly hours and days off as JSON.
 - Turborepo runs lint, typecheck and build across the workspaces locally.

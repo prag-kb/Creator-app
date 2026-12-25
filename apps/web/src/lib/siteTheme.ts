@@ -1,5 +1,5 @@
 import { DM_Sans, Figtree, Urbanist } from "next/font/google";
-import type { SiteColorId, SiteFontId, SiteTheme } from "@purplemerit/shared";
+import type { SiteColorId, SiteFontId, SiteTheme } from "@creatorapp/shared";
 
 export type { SiteColorId, SiteFontId, SiteTheme };
 

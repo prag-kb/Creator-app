@@ -1,4 +1,5 @@
-import { AUTH_MESSAGES, type PublicUser } from "@purplemerit/shared";
+import { AUTH_MESSAGES } from "@creatorapp/shared";
+import { env } from "../../../config/env.js";
 import { AppError } from "../../../lib/AppError.js";
 import { generateOtpCode, hmacSha256 } from "../../../lib/crypto.js";
 import type { OtpRepository } from "./otp.repository.js";

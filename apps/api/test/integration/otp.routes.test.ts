@@ -22,7 +22,7 @@ describe("otp routes", () => {
     const res = await agent.post("/api/auth/otp/verify").send({ phone: "9876543210", code: "482916" });
     expect(res.status).toBe(200);
     expect(res.body.user.phone).toBe("+919876543210");
-    const cookie = (res.headers["set-cookie"] as unknown as string[]).find((c) => c.startsWith("pm_session="));
+    const cookie = (res.headers["set-cookie"] as unknown as string[]).find((c) => c.startsWith("creatorapp_session="));
     expect(cookie).toMatch(/HttpOnly/i);
     expect((await agent.get("/api/me")).status).toBe(200);
   });
