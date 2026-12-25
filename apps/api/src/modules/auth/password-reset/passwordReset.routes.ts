@@ -1,8 +1,5 @@
 import { Router } from "express";
 import { forgotBodySchema } from "@creatorapp/shared";
-import { env } from "../../../config/env.js";
-import { now } from "../../../lib/clock.js";
-import { validate } from "../../../middleware/validate.js";
 import { authLimiter } from "../../../middleware/rateLimits.js";
 import { validate } from "../../../middleware/validate.js";
 import { requestReset } from "./passwordReset.service.js";

@@ -1,9 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { PROFILE_MESSAGES } from "@creatorapp/shared";
-import type { ErrorRequestHandler, NextFunction, Request, Response } from "express";
-import { ApiErrorBody, ErrorCode, PROFILE_MESSAGES } from "@creatorapp/shared";
 import { AppError } from "../lib/AppError.js";
-import multer from "multer";
 
 // Every error ends up here and becomes { error: { code, message } }.
 // Express knows this is the error handler because it has four parameters.
