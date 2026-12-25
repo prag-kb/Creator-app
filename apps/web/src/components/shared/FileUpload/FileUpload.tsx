@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { PmButton, PmFileTrigger, type PmButtonProps } from "@/components/ui";
+import { Button, FileTrigger, type ButtonProps } from "@/components/ui";
 
 export type FileRejectionReason = "type" | "size";
 export type FileRejection = { file: File; reason: FileRejectionReason };
@@ -17,7 +17,7 @@ export type FileUploadProps = {
   maxSizeBytes?: number;
   isDisabled?: boolean;
   "aria-label"?: string;
-  variant?: PmButtonProps["variant"];
+  variant?: ButtonProps["variant"];
   isIconOnly?: boolean;
 };
 
@@ -58,8 +58,8 @@ export function FileUpload({
   }
 
   return (
-    <PmFileTrigger acceptedFileTypes={accept} allowsMultiple={multiple} onSelect={handleSelect}>
-      <PmButton
+    <FileTrigger acceptedFileTypes={accept} allowsMultiple={multiple} onSelect={handleSelect}>
+      <Button
         name={name}
         variant={variant}
         isIconOnly={isIconOnly}
@@ -68,7 +68,7 @@ export function FileUpload({
         className={className}
       >
         {children}
-      </PmButton>
-    </PmFileTrigger>
+      </Button>
+    </FileTrigger>
   );
 }

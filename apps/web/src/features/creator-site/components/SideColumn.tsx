@@ -1,4 +1,4 @@
-import { PmButton } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { ChevronDown, EventDot } from "@/components/icons";
 import { DEMO_SITE } from "@/constants/demoContent";
 import { accentButtonClass, siteCardClass } from "@/styles/site";
@@ -29,9 +29,9 @@ export function SideColumn() {
         </h3>
         <p className="relative mt-2 text-xs text-white/60">{event.when}</p>
 
-        <PmButton className="relative mt-3 h-[30px] w-fit rounded-[9px] px-3.5 text-[13px] font-semibold [--button-bg-hover:white] [--button-bg:white] [--button-fg:var(--color-text-primary)] md:h-[30px]">
+        <Button className="relative mt-3 h-[30px] w-fit rounded-[9px] px-3.5 text-[13px] font-semibold [--button-bg-hover:white] [--button-bg:white] [--button-fg:var(--color-text-primary)] md:h-[30px]">
           {event.action}
-        </PmButton>
+        </Button>
       </section>
 
       <div className="mt-3 flex justify-center gap-1.5" aria-hidden="true">
@@ -60,12 +60,12 @@ export function SideColumn() {
               <span className="text-xs text-text-secondary"> {plan.period}</span>
             </p>
             <p className="mt-1 text-xs text-text-secondary">{plan.perks}</p>
-            <PmButton
+            <Button
               fullWidth
               className={`mt-3 h-9 rounded-lg text-[13px] font-semibold ${accentButtonClass}`}
             >
               Subscribe
-            </PmButton>
+            </Button>
           </li>
         ))}
       </ul>

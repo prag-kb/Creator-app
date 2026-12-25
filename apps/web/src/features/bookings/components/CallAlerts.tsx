@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import moment from "moment";
 import { usePathname } from "next/navigation";
-import { PmButton } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { VideoCamera } from "@/components/icons";
 import { getBookingsOverview } from "@/api/bookingsApi";
 import { initialOf } from "@/constants/bookings";
@@ -86,13 +86,13 @@ function CallAlert({ upcoming }: { upcoming: UpcomingCall[] }) {
 
   return phase === "live" ? (
     <AlertCard call={call} eyebrow={<LiveNow />} title={`${firstName(call)} is waiting — your call has started`} onClose={dismiss}>
-      <PmButton onPress={dismiss} className={secondaryButtonClass}>
+      <Button onPress={dismiss} className={secondaryButtonClass}>
         Dismiss
-      </PmButton>
-      <PmButton isDisabled className={`${primaryButtonClass} [--button-bg:#d94848]`}>
+      </Button>
+      <Button isDisabled className={`${primaryButtonClass} [--button-bg:#d94848]`}>
         <VideoCamera className="m-0 size-3.5" />
         Join now
-      </PmButton>
+      </Button>
     </AlertCard>
   ) : (
     <AlertCard
@@ -105,13 +105,13 @@ function CallAlert({ upcoming }: { upcoming: UpcomingCall[] }) {
       title={`Your call with ${firstName(call)} is coming up`}
       onClose={dismiss}
     >
-      <PmButton onPress={snooze} className={secondaryButtonClass}>
+      <Button onPress={snooze} className={secondaryButtonClass}>
         Remind me in {SNOOZE_MIN} min
-      </PmButton>
-      <PmButton isDisabled className={`${primaryButtonClass} [--button-bg:var(--color-action-dark)]`}>
+      </Button>
+      <Button isDisabled className={`${primaryButtonClass} [--button-bg:var(--color-action-dark)]`}>
         <VideoCamera className="m-0 size-3.5" />
         Open lobby
-      </PmButton>
+      </Button>
     </AlertCard>
   );
 }
@@ -155,7 +155,7 @@ function AlertCard({
         ) : (
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f5f6f9] text-[15px] font-semibold text-text-primary"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-coral-light text-[15px] font-semibold text-text-primary"
           >
             {initialOf(person.name)}
           </span>
@@ -167,14 +167,14 @@ function AlertCard({
             {person.name} · {modeLabel(call.mode)} · {call.durationMin} min
           </p>
         </div>
-        <PmButton
+        <Button
           isIconOnly
           aria-label="Close"
           onPress={onClose}
-          className="-mt-1 -mr-1.5 size-6 min-w-0 rounded-md text-[13px] leading-none font-medium md:size-6 [--button-bg:transparent] [--button-bg-hover:var(--color-surface-muted)] [--button-fg:#8a8a96]"
+          className="-mt-1 -mr-1.5 size-6 min-w-0 rounded-md text-[13px] leading-none font-medium md:size-6 [--button-bg:transparent] [--button-bg-hover:var(--color-surface-muted)] [--button-fg:var(--color-text-tertiary)]"
         >
           ✕
-        </PmButton>
+        </Button>
       </div>
       <div className="flex items-start gap-2">{children}</div>
     </section>

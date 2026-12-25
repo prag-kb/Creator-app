@@ -1,8 +1,8 @@
-# PM-creator-app
+# CreatorApp
 
-## Creators.app
+A platform for creators to keep every call and shoot in one place. An AI assistant is planned.
+
 **Live URL:** https://pm-creator-app.vercel.app
-
 
 - **Front-end:** Next.js 16, React 19, TypeScript, Tailwind CSS, HeroUI (React Aria)
 - **Back-end:** Node.js, Express 5, TypeScript

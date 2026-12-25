@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { PmButton, PmToggleButton, PmToggleButtonGroup } from "@/components/ui";
+import { Button, ToggleButton, ToggleButtonGroup } from "@/components/ui";
 import { CreditCard, ImagePlaceholder, LinkSimple } from "@/components/icons";
 import { BrowserFrame } from "@/components/shared/BrowserFrame";
 import { CreatorSite } from "@/features/creator-site";
@@ -14,6 +14,7 @@ import {
   type SiteFontId,
   type SiteTheme,
 } from "@/lib/siteTheme";
+import { SITE_DOMAIN } from "@/lib/brand";
 import { ROUTES } from "@/lib/routes";
 import { saveSiteTheme } from "@/api/onboardingApi";
 import { useMe } from "@/hooks/useMe";
@@ -72,7 +73,7 @@ export function WebsiteSetup() {
 
       <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,800fr)_minmax(0,512fr)]">
         <BrowserFrame
-          url={`creators.app/${username}`}
+          url={`${SITE_DOMAIN}/${username}`}
           className="h-[480px] min-w-0 shadow-elevation-md sm:h-[620px] lg:h-[763px]"
         >
           <div inert>
@@ -88,7 +89,7 @@ export function WebsiteSetup() {
             </p>
 
             <h3 className="mt-6 text-[13px] font-medium text-text-primary">Color</h3>
-            <PmToggleButtonGroup
+            <ToggleButtonGroup
               aria-label="Site colour"
               selectionMode="single"
               disallowEmptySelection
@@ -101,7 +102,7 @@ export function WebsiteSetup() {
               className="mt-3 flex flex-wrap justify-start gap-3"
             >
               {SITE_COLORS.map((color) => (
-                <PmToggleButton
+                <ToggleButton
                   key={color.id}
                   id={color.id}
                   className="group h-auto w-[52px] flex-col gap-2 rounded-none p-0 font-normal [--toggle-button-bg-hover:transparent] [--toggle-button-bg-selected-hover:transparent] [--toggle-button-bg-selected:transparent] [--toggle-button-bg:transparent] md:h-auto"
@@ -111,12 +112,12 @@ export function WebsiteSetup() {
                     style={{ backgroundColor: color.value }}
                   />
                   <span className="text-[11px] text-text-secondary">{color.label}</span>
-                </PmToggleButton>
+                </ToggleButton>
               ))}
-            </PmToggleButtonGroup>
+            </ToggleButtonGroup>
 
             <h3 className="mt-6 text-[13px] font-medium text-text-primary">Font</h3>
-            <PmToggleButtonGroup
+            <ToggleButtonGroup
               aria-label="Site font"
               selectionMode="single"
               disallowEmptySelection
@@ -130,7 +131,7 @@ export function WebsiteSetup() {
               className="mt-3 flex w-full flex-col gap-3"
             >
               {SITE_FONTS.map((font) => (
-                <PmToggleButton
+                <ToggleButton
                   key={font.id}
                   id={font.id}
                   style={{ fontFamily: font.fontFamily }}
@@ -138,9 +139,9 @@ export function WebsiteSetup() {
                 >
                   <span className="text-base">Aa</span>
                   {font.label}
-                </PmToggleButton>
+                </ToggleButton>
               ))}
-            </PmToggleButtonGroup>
+            </ToggleButtonGroup>
           </section>
 
           <section className={`flex items-center p-6 sm:px-8 lg:h-[172px] ${panelClass}`}>
@@ -157,22 +158,22 @@ export function WebsiteSetup() {
       </div>
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-        <PmButton
+        <Button
           isDisabled={isBusy && leavingVia !== "complete"}
           isPending={isSaving || leavingVia === "complete"}
           onPress={handleComplete}
           className="h-16 w-full rounded-lg px-9 text-sm sm:w-auto font-medium [--button-bg-hover:var(--color-action-primary-hover)] [--button-bg:var(--color-action-primary)] [--button-fg:var(--color-text-inverse)] md:h-16"
         >
           Complete Building the Website
-        </PmButton>
-        <PmButton
+        </Button>
+        <Button
           isDisabled={isBusy && leavingVia !== "skip"}
           isPending={leavingVia === "skip"}
           onPress={() => goToDashboard("skip")}
           className="h-16 w-full rounded-lg border sm:w-auto border-border-default px-12 text-sm font-medium [--button-bg-hover:var(--color-surface-chip)] [--button-bg:white] [--button-fg:var(--color-text-primary)] md:h-16"
         >
           Skip to Dashboard
-        </PmButton>
+        </Button>
       </div>
     </main>
   );

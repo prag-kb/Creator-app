@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { PmButton } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { NavIcon } from "@/components/icons";
 import { DEMO_SITE } from "@/constants/demoContent";
 import { siteColor, siteFont, type SiteTheme } from "@/lib/siteTheme";
@@ -29,7 +29,7 @@ export function CreatorSite({ theme, avatarSrc }: CreatorSiteProps) {
         </nav>
         <div className="flex items-center gap-4">
           <span className="text-sm font-medium">Log In</span>
-          <PmButton className={`h-10 rounded-lg px-5 text-sm font-semibold ${accentButtonClass}`}>Join</PmButton>
+          <Button className={`h-10 rounded-lg px-5 text-sm font-semibold ${accentButtonClass}`}>Join</Button>
           <NavIcon className="size-10" />
         </div>
       </header>

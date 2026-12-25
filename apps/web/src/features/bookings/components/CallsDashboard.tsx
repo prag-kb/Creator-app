@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import moment, { type Moment } from "moment";
-import { PmButton, PmLinkButton, PmSkeleton, PmToggleButton, PmToggleButtonGroup } from "@/components/ui";
+import { Button, LinkButton, Skeleton, ToggleButton, ToggleButtonGroup } from "@/components/ui";
 import {
   ArrowUpRight,
   Bell,
@@ -21,7 +21,7 @@ import {
 } from "@/components/icons";
 import { useMe } from "@/hooks/useMe";
 import { useNow } from "@/hooks/useNow";
-import { BOOKING_LINK_DOMAIN } from "@/constants/bookings";
+import { SITE_DOMAIN } from "@/lib/brand";
 import {
   JOIN_WINDOW_MIN,
   callEnd,
@@ -46,7 +46,7 @@ import { DeclineRequestModal } from "./DeclineRequestModal";
 import { RequestDetailsPanel } from "./RequestDetailsPanel";
 
 const TICK_MS = 15_000;
-const FIGMA_USERNAME = "aisha";
+const FALLBACK_USERNAME = "aisha";
 
 const darkButtonVars =
   "[--button-bg:var(--color-action-dark)] [--button-bg-hover:var(--color-action-dark-hover)] [--button-fg:var(--color-text-inverse)]";
@@ -84,17 +84,17 @@ function PageHeader() {
         </p>
       </div>
       <div className="flex flex-wrap gap-3">
-        <PmLinkButton
+        <LinkButton
           href={ROUTES.availability}
           className={`h-[42px] gap-2 rounded-[10px] px-[18px] text-sm font-semibold md:h-[42px] ${outlineButtonVars}`}
         >
           <Calendar className="size-4" />
           Manage availability &amp; Pricing
-        </PmLinkButton>
-        <PmButton className={`h-10 gap-2 rounded-[10px] px-[18px] text-sm font-semibold md:h-10 ${darkButtonVars}`}>
+        </LinkButton>
+        <Button className={`h-10 gap-2 rounded-[10px] px-[18px] text-sm font-semibold md:h-10 ${darkButtonVars}`}>
           <Handshake className="size-4" />
           Schedule a brand call
-        </PmButton>
+        </Button>
       </div>
     </header>
   );
@@ -116,7 +116,7 @@ function StatsRow({ stats }: { stats: BookingsOverview["stats"] }) {
             className="flex min-w-0 flex-col gap-5 rounded-[7px] border border-[#ededed] bg-white px-2.5 pt-2.5 pb-4"
           >
             <div className="flex h-16 items-start gap-[5px] rounded-[4px] bg-[#f5f5f5] p-1.5">
-              <span className="flex size-[19px] shrink-0 items-center justify-center rounded-[4px] bg-[#e5deeb] text-white">
+              <span className="flex size-[19px] shrink-0 items-center justify-center rounded-[4px] bg-coral-soft text-action-dark">
                 <Broadcast className="size-[15px]" />
               </span>
               <div className="flex min-w-0 flex-col gap-[3px]">
@@ -148,7 +148,7 @@ function SummaryCards({ overview, upcoming, now }: { overview: BookingsOverview;
   const cardClass = "flex min-w-0 flex-col gap-2 rounded-[14px] border border-border-default";
   const labelClass = "flex items-start gap-2 text-[13px] leading-[17px] font-medium text-text-secondary";
   const valueClass = "text-2xl leading-[31px] font-semibold text-action-dark";
-  const noteClass = "text-xs leading-4 text-[#8a8a96]";
+  const noteClass = "text-xs leading-4 text-text-tertiary";
 
   return (
     <section aria-label="Summary" className="flex flex-col gap-4">
@@ -195,10 +195,10 @@ function SectionHead({ title, count, note }: { title: string; count: number; not
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <h2 className="text-[11px] leading-[14px] font-semibold tracking-[0.6px] text-text-secondary">{title}</h2>
-      <span className="rounded-full bg-[#f5f6f9] px-[7px] py-0.5 text-[11px] leading-[14px] font-semibold text-action-dark">
+      <span className="rounded-full bg-coral-light px-[7px] py-0.5 text-[11px] leading-[14px] font-semibold text-action-dark">
         {count}
       </span>
-      {note && <p className="w-full text-xs leading-4 text-[#8a8a96] @2xl:ml-auto @2xl:w-auto">{note}</p>}
+      {note && <p className="w-full text-xs leading-4 text-text-tertiary @2xl:ml-auto @2xl:w-auto">{note}</p>}
     </div>
   );
 }
@@ -206,7 +206,7 @@ function SectionHead({ title, count, note }: { title: string; count: number; not
 function ToggleRow() {
   return (
     <div className="flex items-center justify-between gap-3">
-      <PmToggleButtonGroup
+      <ToggleButtonGroup
         aria-label="Bookings from"
         selectionMode="single"
         disallowEmptySelection
@@ -218,19 +218,19 @@ function ToggleRow() {
           { id: "brands", label: "Brands" },
           { id: "fans", label: "Fans" },
         ].map((tab) => (
-          <PmToggleButton
+          <ToggleButton
             key={tab.id}
             id={tab.id}
-            className="h-[34px] rounded-[9px] px-[18px] text-sm font-medium md:h-[34px] data-[selected=true]:font-semibold [--toggle-button-bg-hover:#f5f6f9] [--toggle-button-bg-selected-hover:var(--color-action-dark)] [--toggle-button-bg-selected:var(--color-action-dark)] [--toggle-button-bg:transparent] [--toggle-button-fg-selected:var(--color-text-inverse)] [--toggle-button-fg:var(--color-text-secondary)]"
+            className="h-[34px] rounded-[9px] px-[18px] text-sm font-medium md:h-[34px] data-[selected=true]:font-semibold [--toggle-button-bg-hover:var(--color-coral-light)] [--toggle-button-bg-selected-hover:var(--color-action-dark)] [--toggle-button-bg-selected:var(--color-action-dark)] [--toggle-button-bg:transparent] [--toggle-button-fg-selected:var(--color-text-inverse)] [--toggle-button-fg:var(--color-text-secondary)]"
           >
             {tab.label}
-          </PmToggleButton>
+          </ToggleButton>
         ))}
-      </PmToggleButtonGroup>
-      <PmButton className={`text-[13px] leading-[17px] ${textLinkClass}`}>
+      </ToggleButtonGroup>
+      <Button className={`text-[13px] leading-[17px] ${textLinkClass}`}>
         Past calls
         <CaretRight className="size-3" />
-      </PmButton>
+      </Button>
     </div>
   );
 }
@@ -254,7 +254,7 @@ function RequestCard({ request, now, isSelected, isAccepting, onViewDetails, onD
       }`}
     >
       <div className="flex items-start gap-2">
-        <PersonAvatar person={request.person} className="size-6 bg-[#f5f6f9] text-[13px] text-text-primary" />
+        <PersonAvatar person={request.person} className="size-6 bg-coral-soft text-[13px] text-text-primary" />
         <div className="flex min-w-0 flex-1 flex-col gap-3 @md:flex-row @md:items-start @md:gap-3.5">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -290,22 +290,22 @@ function RequestCard({ request, now, isSelected, isAccepting, onViewDetails, onD
       </div>
 
       <div className="flex flex-col gap-3 @md:flex-row @md:items-center @md:gap-2.5">
-        <PmButton onPress={onViewDetails} className={`self-start text-[13px] leading-[17px] @md:self-auto ${textLinkClass}`}>
+        <Button onPress={onViewDetails} className={`self-start text-[13px] leading-[17px] @md:self-auto ${textLinkClass}`}>
           View details
           <CaretRight className="size-3" />
-        </PmButton>
+        </Button>
         <div className="flex gap-2.5 @md:ml-auto">
-          <PmButton isDisabled={isAccepting} onPress={onDecline} className={`flex-1 @md:flex-none ${smallButtonClass} ${outlineButtonVars}`}>
+          <Button isDisabled={isAccepting} onPress={onDecline} className={`flex-1 @md:flex-none ${smallButtonClass} ${outlineButtonVars}`}>
             Decline
-          </PmButton>
-          <PmButton
+          </Button>
+          <Button
             isPending={isAccepting}
             onPress={onAccept}
             className={`flex-1 @md:flex-none ${smallButtonClass} h-[33px] md:h-[33px] ${darkButtonVars}`}
           >
             <Check className="size-3.5" />
             Accept
-          </PmButton>
+          </Button>
         </div>
       </div>
     </article>
@@ -314,14 +314,14 @@ function RequestCard({ request, now, isSelected, isAccepting, onViewDetails, onD
 
 function MoreButton({ isExpanded, onPress }: { isExpanded: boolean; onPress: () => void }) {
   return (
-    <PmButton
+    <Button
       aria-label="More"
       aria-expanded={isExpanded}
       onPress={onPress}
-      className="size-[34px] min-w-0 shrink-0 rounded-lg p-0 text-base leading-none font-bold md:size-[34px] [--button-bg:transparent] [--button-bg-hover:#f5f6f9] [--button-fg:var(--color-text-primary)]"
+      className="size-[34px] min-w-0 shrink-0 rounded-lg p-0 text-base leading-none font-bold md:size-[34px] [--button-bg:transparent] [--button-bg-hover:var(--color-coral-light)] [--button-fg:var(--color-text-primary)]"
     >
       ⋯
-    </PmButton>
+    </Button>
   );
 }
 
@@ -333,10 +333,10 @@ function UpcomingActions({ call, phase, now }: { call: UpcomingCall; phase: Call
           <span aria-hidden="true" className="size-1.5 rounded-full bg-[#d94848]" />
           Live
         </span>
-        <PmButton className={`${smallButtonClass} h-[33px] md:h-[33px] [--button-bg:#d94848] [--button-bg-hover:#c23d3d] [--button-fg:var(--color-text-inverse)]`}>
+        <Button className={`${smallButtonClass} h-[33px] md:h-[33px] [--button-bg:#d94848] [--button-bg-hover:#c23d3d] [--button-fg:var(--color-text-inverse)]`}>
           <ModeIcon mode={call.mode} className="size-3.5" />
           Join now
-        </PmButton>
+        </Button>
       </>
     );
   }
@@ -347,10 +347,10 @@ function UpcomingActions({ call, phase, now }: { call: UpcomingCall; phase: Call
           <Clock className="size-3 shrink-0" />
           Starts in {timeUntil(call.startsAt, now)}
         </span>
-        <PmButton className={`${smallButtonClass} h-[33px] md:h-[33px] ${darkButtonVars}`}>
+        <Button className={`${smallButtonClass} h-[33px] md:h-[33px] ${darkButtonVars}`}>
           <ModeIcon mode={call.mode} className="size-3.5" />
           Join
-        </PmButton>
+        </Button>
       </>
     );
   }
@@ -362,7 +362,7 @@ function UpcomingActions({ call, phase, now }: { call: UpcomingCall; phase: Call
       </span>
     );
   }
-  return <PmButton className={`${smallButtonClass} ${outlineButtonVars}`}>Details</PmButton>;
+  return <Button className={`${smallButtonClass} ${outlineButtonVars}`}>Details</Button>;
 }
 
 function UpcomingList({
@@ -385,10 +385,10 @@ function UpcomingList({
           <li key={call.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-5">
             <span
               className={`flex h-[54px] w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] ${
-                isToday ? "bg-action-dark" : "bg-[#f5f6f9]"
+                isToday ? "bg-action-dark" : "bg-coral-light"
               }`}
             >
-              <span className={`text-[10px] leading-[13px] font-semibold tracking-[0.5px] ${isToday ? "text-[#c8c7d0]" : "text-[#8a8a96]"}`}>
+              <span className={`text-[10px] leading-[13px] font-semibold tracking-[0.5px] ${isToday ? "text-coral-soft" : "text-text-tertiary"}`}>
                 {badge.day}
               </span>
               <span className={`text-lg leading-[23px] font-semibold ${isToday ? "text-white" : "text-action-dark"}`}>
@@ -396,7 +396,7 @@ function UpcomingList({
               </span>
             </span>
             <div className="flex min-w-0 flex-1 items-start gap-2">
-              <PersonAvatar person={call.person} className="size-6 bg-[#f5f6f9] text-[13px] text-text-primary" />
+              <PersonAvatar person={call.person} className="size-6 bg-coral-soft text-[13px] text-text-primary" />
               <div className="flex min-w-0 flex-col gap-1">
                 <span className="text-sm leading-[18px] font-semibold text-action-dark">{call.person.name}</span>
                 <span className="flex items-start gap-2 text-[13px] leading-[17px] text-text-secondary">
@@ -425,38 +425,38 @@ function NextCallCard({ call, now }: { call: UpcomingCall; now: Moment }) {
   return (
     <section aria-label="Next call" className="flex flex-col gap-3.5 rounded-[14px] bg-action-dark p-5">
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-full bg-[#2e2d34] px-2.5 py-1 text-[11px] leading-[14px] font-medium text-[#c8c7d0]">
+        <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] leading-[14px] font-medium text-coral-soft">
           {phase === "live" ? "Live now" : "Next call"}
         </span>
-        <span className="text-xs leading-4 font-medium text-[#c8c7d0]">
+        <span className="text-xs leading-4 font-medium text-coral-soft">
           {phase === "live" ? `Started ${timeSince(call.startsAt, now)} ago` : `in ${timeUntil(call.startsAt, now)}`}
         </span>
       </div>
       <div className="flex items-center gap-3">
-        <PersonAvatar person={call.person} className="size-10 bg-[#2e2d34] text-[15px] text-white" />
+        <PersonAvatar person={call.person} className="size-10 bg-white/15 text-[15px] text-white" />
         <div className="flex min-w-0 flex-col gap-[3px]">
           <span className="text-[15px] leading-5 font-semibold text-white">{call.person.name}</span>
-          <span className="text-xs leading-4 text-[#c8c7d0]">
+          <span className="text-xs leading-4 text-coral-soft">
             {relativeDay(call.startsAt, now)} · {formatTime(call.startsAt)} · {modeAndDuration(call)}
           </span>
         </div>
       </div>
       {phase === "scheduled" && (
-        <PmButton isDisabled className={`${buttonClass} disabled:opacity-100 [--button-bg:#2e2d34] [--button-fg:#c8c7d0]`}>
+        <Button isDisabled className={`${buttonClass} disabled:opacity-100 [--button-bg:rgb(255_255_255/0.15)] [--button-fg:var(--color-coral-soft)]`}>
           Opens at {formatTime(moment(call.startsAt).subtract(JOIN_WINDOW_MIN, "minutes"))}
-        </PmButton>
+        </Button>
       )}
       {phase === "joinable" && (
-        <PmButton className={`${buttonClass} [--button-bg:var(--color-surface-raised)] [--button-bg-hover:#f5f6f9] [--button-fg:var(--color-action-dark)]`}>
+        <Button className={`${buttonClass} [--button-bg:var(--color-surface-raised)] [--button-bg-hover:var(--color-coral-light)] [--button-fg:var(--color-action-dark)]`}>
           Join call
-        </PmButton>
+        </Button>
       )}
       {phase === "live" && (
-        <PmButton className={`${buttonClass} [--button-bg:#d94848] [--button-bg-hover:#c23d3d] [--button-fg:var(--color-text-inverse)]`}>
+        <Button className={`${buttonClass} [--button-bg:#d94848] [--button-bg-hover:#c23d3d] [--button-fg:var(--color-text-inverse)]`}>
           Join now
-        </PmButton>
+        </Button>
       )}
-      <p className="text-[11px] leading-[14px] text-[#8a8a96]">
+      <p className="text-[11px] leading-[14px] text-coral-soft">
         {phase === "scheduled" && `You can join ${JOIN_WINDOW_MIN} minutes before the call.`}
         {phase === "joinable" && `Check your camera and mic in the lobby before ${firstName} joins.`}
         {phase === "live" && `${firstName} is waiting for you.`}
@@ -472,18 +472,18 @@ function AiBanner({ brands }: { brands: string[] }) {
       <p className="min-w-0 flex-1 text-[13px] leading-[17px] font-medium text-action-dark">
         Your AI agent spoke with {brands.length} {brands.length === 1 ? "brand" : "brands"} — {joinNames(brands)}
       </p>
-      <PmButton className={`shrink-0 text-[13px] leading-[17px] font-semibold text-action-dark ${textLinkClass}`}>
+      <Button className={`shrink-0 text-[13px] leading-[17px] font-semibold text-action-dark ${textLinkClass}`}>
         View all
         <CaretRight className="size-3" />
-      </PmButton>
+      </Button>
     </section>
   );
 }
 
 function BookingLinkCard() {
   const me = useMe();
-  const username = me ? (me.profile?.username ?? FIGMA_USERNAME) : null;
-  const link = username ? `${BOOKING_LINK_DOMAIN}/${username}` : null;
+  const username = me ? (me.profile?.username ?? FALLBACK_USERNAME) : null;
+  const link = username ? `${SITE_DOMAIN}/${username}` : null;
 
   return (
     <section className="flex flex-col gap-3 rounded-[14px] border border-border-default p-5">
@@ -492,25 +492,25 @@ function BookingLinkCard() {
         One link for everyone — bio, stories, emails, media kit. Fans and brands book from the same hours and tell us
         who they are when booking.
       </p>
-      <div className="flex items-center gap-2 rounded-[10px] bg-[#f5f6f9] py-1.5 pr-1.5 pl-3">
+      <div className="flex items-center gap-2 rounded-[10px] bg-coral-light py-1.5 pr-1.5 pl-3">
         <LinkSimple className="size-3.5 shrink-0 text-text-primary" />
         {link ? (
           <span className="min-w-0 flex-1 truncate text-[13px] leading-[17px] font-medium text-action-dark">{link}</span>
         ) : (
-          <PmSkeleton className="h-4 flex-1 rounded-md" />
+          <Skeleton className="h-4 flex-1 rounded-md" />
         )}
-        <PmButton
+        <Button
           isDisabled={!link}
           onPress={() => link && navigator.clipboard.writeText(`https://${link}`).catch(() => {})}
           className={`shrink-0 ${smallButtonClass} ${outlineButtonVars}`}
         >
           Copy
-        </PmButton>
+        </Button>
       </div>
-      <PmButton className={`self-start text-xs leading-4 ${textLinkClass}`}>
+      <Button className={`self-start text-xs leading-4 ${textLinkClass}`}>
         <ArrowUpRight className="size-3" />
         Preview booking page
-      </PmButton>
+      </Button>
     </section>
   );
 }
@@ -615,13 +615,13 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
           </section>
           {upcoming.length > 0 && (
             <div className="flex justify-center">
-              <PmButton
+              <Button
                 isPending={isCancelling}
                 onPress={() => void handleCancelAll()}
                 className="h-[49px] w-[200px] rounded-xl border border-border-default text-[13px] font-medium shadow-[0_8px_24px_rgb(0_0_0/0.16)] md:h-[49px] [--button-bg:#e5484d] [--button-bg-hover:#dc3e43] [--button-fg:white]"
               >
                 Cancel all upcoming calls
-              </PmButton>
+              </Button>
             </div>
           )}
         </div>

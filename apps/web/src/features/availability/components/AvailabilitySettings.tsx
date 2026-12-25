@@ -4,14 +4,14 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import moment from "moment";
 import {
-  PmButton,
-  PmLabel,
-  PmLinkButton,
-  PmListBox,
-  PmModal,
-  PmSelect,
-  PmSkeleton,
-  PmTabs,
+  Button,
+  Label,
+  LinkButton,
+  ListBox,
+  Modal,
+  Select,
+  Skeleton,
+  Tabs,
 } from "@/components/ui";
 import {
   ArrowLeft,
@@ -27,7 +27,8 @@ import {
   getBookingsOverview,
   saveAvailability,
 } from "@/api/bookingsApi";
-import { BOOKING_LINK_DOMAIN } from "@/constants/bookings";
+import { SITE_DOMAIN } from "@/lib/brand";
+import { LoadError } from "@/components/shared/LoadError";
 import { StatusToast } from "@/components/shared/StatusToast";
 import { useLoad } from "@/hooks/useLoad";
 import { useMe } from "@/hooks/useMe";
@@ -79,15 +80,15 @@ const RULES: {
 
 const cardClass =
   "flex flex-col rounded-[14px] border border-border-default p-5";
-const cardTitleClass = "text-[15px] leading-5 font-semibold text-[#18171d]";
+const cardTitleClass = "text-[15px] leading-5 font-semibold text-action-dark";
 const cardTextClass = "text-xs leading-4 text-text-secondary";
 const darkFillClass =
-  "font-semibold [--button-bg-hover:var(--color-action-dark-hover)] [--button-bg-pressed:var(--color-action-dark-hover)] [--button-bg:#18171d] [--button-fg:white] disabled:opacity-100 disabled:[--button-bg:#eceae7] disabled:[--button-fg:#a09fa8]";
+  "font-semibold [--button-bg-hover:var(--color-action-dark-hover)] [--button-bg-pressed:var(--color-action-dark-hover)] [--button-bg:var(--color-action-dark)] [--button-fg:white] disabled:opacity-100 disabled:[--button-bg:#eceae7] disabled:[--button-fg:#a09fa8]";
 const savingFillClass =
   "font-semibold [--button-bg:var(--color-text-primary)] [--button-fg:white] disabled:opacity-100";
 const outlineFillClass =
   "border border-border-default font-semibold [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)] [--button-bg:white]";
-const modalBackdropClass = "bg-[#18171d]/45";
+const modalBackdropClass = "bg-action-dark/45";
 
 function dateTile({ from, to }: UnavailableDays): {
   month: string;
@@ -114,7 +115,7 @@ type Dialog = "leave" | "switch-tab" | "add-days" | null;
 export function AvailabilitySettings() {
   const router = useRouter();
   const me = useMe();
-  const { data: saved, setData: setSaved } = useLoad(getAvailability);
+  const { data: saved, setData: setSaved, error, reload } = useLoad(getAvailability);
   const { data: overview, reload: reloadOverview } = useLoad(getBookingsOverview);
   const [edited, setEdited] = useState<Availability | null>(null);
   const [pending, setPending] = useState<PendingHours | null>(null);
@@ -198,67 +199,67 @@ export function AvailabilitySettings() {
 
   return (
     <div className="@container flex w-full max-w-[1180px] flex-col gap-6 px-4 pt-6 pb-12 sm:px-6 lg:px-10 lg:pt-7 lg:pb-28">
-      <PmLinkButton
+      <LinkButton
         href={ROUTES.dashboard}
         className="h-[17px] min-h-0 w-fit gap-1.5 rounded-none p-0 text-[13px] leading-[17px] md:h-[17px] font-medium text-text-secondary [--button-bg-hover:transparent] [--button-bg-pressed:transparent] [--button-bg:transparent] [--button-fg:var(--color-text-secondary)] hover:underline"
       >
         <ArrowLeft className="size-3.5" />
         Bookings
-      </PmLinkButton>
+      </LinkButton>
 
       <header className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-[min(100%,280px)] flex-1 flex-col gap-1.5">
-          <h1 className="text-2xl leading-[31px] font-semibold text-[#18171d]">
+          <h1 className="text-2xl leading-[31px] font-semibold text-action-dark">
             Availability &amp; pricing
           </h1>
           <p className="text-sm leading-[18px] text-text-secondary">
             Set when people can book you, and what your calls cost.
           </p>
         </div>
-        <PmButton className="h-[39px] gap-2 rounded-[10px] border border-border-default px-3.5 text-[13px] font-medium [&>svg]:mx-0 [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)] [--button-bg:white] [--button-fg:var(--color-text-primary)]">
+        <Button className="h-[39px] gap-2 rounded-[10px] border border-border-default px-3.5 text-[13px] font-medium [&>svg]:mx-0 [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)] [--button-bg:white] [--button-fg:var(--color-text-primary)]">
           <Globe className="size-3.5" />
           Asia/Kolkata (IST)
           <ChevronDown className="size-3" />
-        </PmButton>
-        <PmButton
+        </Button>
+        <Button
           isDisabled={!(isDirty || needsFirstSave) || isSaving}
           onPress={() => void handleSave()}
           className={`h-10 rounded-[10px] px-[18px] text-sm ${isSaving ? savingFillClass : darkFillClass}`}
         >
           {isSaving ? "Saving…" : "Save availability"}
-        </PmButton>
+        </Button>
       </header>
 
-      <PmTabs
+      <Tabs
         selectedKey="availability"
         onSelectionChange={(key) => {
           if (key === "pricing" && isDirty) setDialog("switch-tab");
         }}
         className="w-fit max-w-full"
       >
-        <PmTabs.ListContainer className="rounded-xl border border-border-default bg-white">
-          <PmTabs.List
+        <Tabs.ListContainer className="rounded-xl border border-border-default bg-white">
+          <Tabs.List
             aria-label="Availability and pricing"
             className="gap-1 p-1"
           >
-            <PmTabs.Tab
+            <Tabs.Tab
               id="availability"
               className="h-9 w-auto gap-2 rounded-[9px] px-[18px] text-sm font-medium text-text-secondary data-[selected=true]:font-semibold data-[selected=true]:text-white"
             >
               <Calendar className="size-[15px]" />
               Availability
-              <PmTabs.Indicator className="rounded-[9px] bg-[#18171d] shadow-none" />
-            </PmTabs.Tab>
-            <PmTabs.Tab
+              <Tabs.Indicator className="rounded-[9px] bg-action-dark shadow-none" />
+            </Tabs.Tab>
+            <Tabs.Tab
               id="pricing"
               className="h-9 w-auto gap-2 rounded-[9px] px-[18px] text-sm font-medium text-text-secondary"
             >
               <CurrencyCircleDollar className="size-[15px]" />
               Pricing
-            </PmTabs.Tab>
-          </PmTabs.List>
-        </PmTabs.ListContainer>
-      </PmTabs>
+            </Tabs.Tab>
+          </Tabs.List>
+        </Tabs.ListContainer>
+      </Tabs>
 
       <div className="grid grid-cols-1 items-start gap-6 @4xl:grid-cols-[minmax(0,716fr)_minmax(300px,360fr)]">
         {draft ? (
@@ -282,19 +283,19 @@ export function AvailabilitySettings() {
                   return (
                     <div
                       key={block.id}
-                      className="flex items-center gap-3 rounded-[10px] bg-[#f5f6f9] px-3 py-2.5"
+                      className="flex items-center gap-3 rounded-[10px] bg-coral-light px-3 py-2.5"
                     >
                       <div className="flex min-w-11 shrink-0 flex-col items-center">
-                        <span className="text-[10px] leading-[13px] font-semibold text-[#8a8a96]">
+                        <span className="text-[10px] leading-[13px] font-semibold text-text-tertiary">
                           {tile.month}
                         </span>
-                        <span className="text-[15px] leading-5 font-semibold text-[#18171d]">
+                        <span className="text-[15px] leading-5 font-semibold text-action-dark">
                           {tile.days}
                         </span>
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         {block.note && (
-                          <span className="truncate text-[13px] leading-[17px] font-semibold text-[#18171d]">
+                          <span className="truncate text-[13px] leading-[17px] font-semibold text-action-dark">
                             {block.note}
                           </span>
                         )}
@@ -302,7 +303,7 @@ export function AvailabilitySettings() {
                           Unavailable all day
                         </span>
                       </div>
-                      <PmButton
+                      <Button
                         isIconOnly
                         aria-label={`Remove ${tile.month} ${tile.days}`}
                         onPress={() =>
@@ -313,19 +314,19 @@ export function AvailabilitySettings() {
                             ),
                           })
                         }
-                        className="-mr-1.5 size-6 min-w-0 rounded-md p-0 text-xs font-normal text-[#8a8a96] [--button-bg-hover:white] [--button-bg-pressed:white] [--button-bg:transparent]"
+                        className="-mr-1.5 size-6 min-w-0 rounded-md p-0 text-xs font-normal text-text-tertiary [--button-bg-hover:white] [--button-bg-pressed:white] [--button-bg:transparent]"
                       >
                         ✕
-                      </PmButton>
+                      </Button>
                     </div>
                   );
                 })}
-                <PmButton
+                <Button
                   onPress={() => setDialog("add-days")}
-                  className={`h-[35px] w-full rounded-[10px] text-[13px] [--button-fg:#18171d] ${outlineFillClass}`}
+                  className={`h-[35px] w-full rounded-[10px] text-[13px] [--button-fg:var(--color-action-dark)] ${outlineFillClass}`}
                 >
                   Add unavailable days
-                </PmButton>
+                </Button>
               </section>
 
               <section className={`${cardClass} gap-3.5`}>
@@ -347,14 +348,14 @@ export function AvailabilitySettings() {
                     }
                   />
                 ))}
-                <PmButton
+                <Button
                   onPress={() =>
                     setEdited({ ...draft, rules: { ...RECOMMENDED_RULES } })
                   }
                   className="h-auto w-fit min-w-0 rounded-none p-0 text-xs font-semibold text-text-primary [--button-bg-hover:transparent] [--button-bg-pressed:transparent] [--button-bg:transparent] hover:underline"
                 >
                   Reset to recommended
-                </PmButton>
+                </Button>
               </section>
 
               <section className={`${cardClass} gap-2.5`}>
@@ -363,8 +364,8 @@ export function AvailabilitySettings() {
                   Whether brands can offer you a product-exchange deal instead
                   of a paid one — based on your Instagram follower count.
                 </p>
-                <p className="flex items-center gap-2 text-[13px] leading-[17px] font-semibold text-[#18171d]">
-                  <span className="size-2 shrink-0 rounded-full bg-[#18171d]" />
+                <p className="flex items-center gap-2 text-[13px] leading-[17px] font-semibold text-action-dark">
+                  <span className="size-2 shrink-0 rounded-full bg-action-dark" />
                   Available to you — under 10,000 Instagram followers
                 </p>
                 <p className={cardTextClass}>
@@ -374,13 +375,15 @@ export function AvailabilitySettings() {
               </section>
             </div>
           </>
+        ) : error ? (
+          <LoadError message={error} onRetry={reload} />
         ) : (
           <>
-            <PmSkeleton className="h-[599px] rounded-[14px]" />
+            <Skeleton className="h-[599px] rounded-[14px]" />
             <div className="flex flex-col gap-4">
-              <PmSkeleton className="h-[220px] rounded-[14px]" />
-              <PmSkeleton className="h-[257px] rounded-[14px]" />
-              <PmSkeleton className="h-[189px] rounded-[14px]" />
+              <Skeleton className="h-[220px] rounded-[14px]" />
+              <Skeleton className="h-[257px] rounded-[14px]" />
+              <Skeleton className="h-[189px] rounded-[14px]" />
             </div>
           </>
         )}
@@ -395,30 +398,30 @@ export function AvailabilitySettings() {
             Your booking page
           </span>
           {username ? (
-            <span className="truncate text-[13px] leading-[17px] font-semibold text-[#18171d]">
-              {BOOKING_LINK_DOMAIN}/{username}
+            <span className="truncate text-[13px] leading-[17px] font-semibold text-action-dark">
+              {SITE_DOMAIN}/{username}
             </span>
           ) : (
-            <PmSkeleton className="h-[17px] w-[110px] rounded" />
+            <Skeleton className="h-[17px] w-[110px] rounded" />
           )}
         </div>
-        <PmButton
+        <Button
           isDisabled={!username}
           onPress={() =>
             void navigator.clipboard?.writeText(
-              `${BOOKING_LINK_DOMAIN}/${username}`,
+              `${SITE_DOMAIN}/${username}`,
             )
           }
-          className={`h-[35px] shrink-0 rounded-full px-3.5 text-[13px] [--button-fg:#18171d] ${outlineFillClass}`}
+          className={`h-[35px] shrink-0 rounded-full px-3.5 text-[13px] [--button-fg:var(--color-action-dark)] ${outlineFillClass}`}
         >
           Copy
-        </PmButton>
-        <PmButton
+        </Button>
+        <Button
           className={`h-[33px] shrink-0 gap-2 rounded-full px-3.5 text-[13px] [&>svg]:mx-0 ${darkFillClass}`}
         >
           <ArrowUpRight className="size-3.5" />
           Open
-        </PmButton>
+        </Button>
       </div>
 
       {draft && (
@@ -487,45 +490,45 @@ type RuleSelectProps = {
 function RuleSelect({ label, options, value, onChange }: RuleSelectProps) {
   const selected = options.find((option) => option.value === value);
   return (
-    <PmSelect
+    <Select
       value={value}
       onChange={(key) => key !== null && onChange(Number(key))}
       className="flex-row items-center gap-2.5"
     >
-      <PmLabel className="min-w-0 flex-1 text-[13px] leading-[17px] font-medium text-text-primary">
+      <Label className="min-w-0 flex-1 text-[13px] leading-[17px] font-medium text-text-primary">
         {label}
-      </PmLabel>
-      <PmSelect.Trigger className="h-[31px] min-h-0 w-auto shrink-0 items-center gap-1.5 rounded-lg border-0 bg-[#f5f6f9] px-2.5 py-0 text-[13px] font-medium text-[#18171d] shadow-none">
-        <PmSelect.Value className="text-[13px] leading-[17px] whitespace-nowrap">
+      </Label>
+      <Select.Trigger className="h-[31px] min-h-0 w-auto shrink-0 items-center gap-1.5 rounded-lg border-0 bg-coral-light px-2.5 py-0 text-[13px] font-medium text-action-dark shadow-none">
+        <Select.Value className="text-[13px] leading-[17px] whitespace-nowrap">
           {selected?.label ?? value}
-        </PmSelect.Value>
-        <PmSelect.Indicator className="static m-0 size-[11px] text-text-primary">
+        </Select.Value>
+        <Select.Indicator className="static m-0 size-[11px] text-text-primary">
           <ChevronDown className="size-[11px]" />
-        </PmSelect.Indicator>
-      </PmSelect.Trigger>
-      <PmSelect.Popover
+        </Select.Indicator>
+      </Select.Trigger>
+      <Select.Popover
         placement="bottom end"
         className="min-w-[140px] rounded-[10px] border border-border-default bg-white p-1.5 shadow-[0_8px_24px_rgb(0_0_0/0.14)]"
       >
-        <PmListBox aria-label={label} className="p-0 [&>*+*]:mt-0.5">
+        <ListBox aria-label={label} className="p-0 [&>*+*]:mt-0.5">
           {options.map((option) => (
-            <PmListBox.Item
+            <ListBox.Item
               key={option.value}
               id={option.value}
               textValue={option.label}
-              className="h-[31px] min-h-0 gap-0 rounded-md px-2.5 py-[7px] text-[13px] leading-[17px] font-normal text-[#18171d] hover:bg-[#f5f6f9] data-[focused=true]:bg-[#f5f6f9] data-[selected=true]:bg-[#f5f6f9] data-[selected=true]:font-semibold"
+              className="h-[31px] min-h-0 gap-0 rounded-md px-2.5 py-[7px] text-[13px] leading-[17px] font-normal text-action-dark hover:bg-coral-light data-[focused=true]:bg-coral-light data-[selected=true]:bg-coral-light data-[selected=true]:font-semibold"
             >
               {({ isSelected }) => (
                 <>
                   <span className="flex-1">{option.label}</span>
-                  {isSelected && <Check className="size-3 text-[#18171d]" />}
+                  {isSelected && <Check className="size-3 text-action-dark" />}
                 </>
               )}
-            </PmListBox.Item>
+            </ListBox.Item>
           ))}
-        </PmListBox>
-      </PmSelect.Popover>
-    </PmSelect>
+        </ListBox>
+      </Select.Popover>
+    </Select>
   );
 }
 
@@ -551,7 +554,7 @@ function UnsavedChangesModal({
   onConfirm,
 }: UnsavedChangesModalProps) {
   return (
-    <PmModal.Backdrop
+    <Modal.Backdrop
       isOpen={isOpen}
       onOpenChange={(open) => !open && onClose()}
       isDismissable={!isSaving}
@@ -559,37 +562,37 @@ function UnsavedChangesModal({
       variant="transparent"
       className={modalBackdropClass}
     >
-      <PmModal.Container placement="center" className="p-4">
-        <PmModal.Dialog className="w-full max-w-none gap-3.5 rounded-[18px] bg-white p-6 shadow-[0_8px_24px_rgb(0_0_0/0.2)] sm:w-[440px]">
-          <PmModal.Heading className="text-lg leading-[23px] font-semibold text-[#18171d]">
+      <Modal.Container placement="center" className="p-4">
+        <Modal.Dialog className="w-full max-w-none gap-3.5 rounded-[18px] bg-white p-6 shadow-[0_8px_24px_rgb(0_0_0/0.2)] sm:w-[440px]">
+          <Modal.Heading className="text-lg leading-[23px] font-semibold text-action-dark">
             Save changes to availability?
-          </PmModal.Heading>
+          </Modal.Heading>
           <p className="text-sm leading-[21px] text-text-secondary">{body}</p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <PmButton
+            <Button
               isDisabled={isSaving}
               onPress={onDiscard}
-              className={`h-[42px] w-full rounded-[10px] text-sm [--button-fg:#18171d] disabled:opacity-100 ${outlineFillClass}`}
+              className={`h-[42px] w-full rounded-[10px] text-sm [--button-fg:var(--color-action-dark)] disabled:opacity-100 ${outlineFillClass}`}
             >
               Discard
-            </PmButton>
-            <PmButton
+            </Button>
+            <Button
               isDisabled={isSaving}
               onPress={onConfirm}
               className={`h-10 w-full rounded-[10px] text-sm ${isSaving ? savingFillClass : darkFillClass}`}
             >
               {isSaving ? "Saving…" : confirmLabel}
-            </PmButton>
+            </Button>
           </div>
-          <PmButton
+          <Button
             isDisabled={isSaving}
             onPress={onClose}
             className="h-auto w-full min-w-0 rounded-none p-0 text-[13px] leading-[17px] font-semibold text-text-primary [--button-bg-hover:transparent] [--button-bg-pressed:transparent] [--button-bg:transparent] hover:underline disabled:opacity-100"
           >
             {dismissLabel}
-          </PmButton>
-        </PmModal.Dialog>
-      </PmModal.Container>
-    </PmModal.Backdrop>
+          </Button>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

@@ -4,13 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { logIn, lookupAccount, registerAccount } from "@/api/authApi";
 import { getMe } from "@/api/onboardingApi";
-
-// The API sends back a short code. This turns it into words for the user.
-const errorMessages: Record<string, string> = {
-  VALIDATION_FAILED: "Please check what you typed.",
-  INCORRECT_PASSWORD: "Incorrect password. Please try again.",
-  RATE_LIMITED: "Too many tries. Please wait a minute.",
-};
+import { errorMessage } from "@/lib/errorMessage";
 
 const inputStyle = "h-14 w-full rounded-xl border border-border-default px-4 text-base";
 
@@ -42,8 +36,7 @@ export function SignInForm() {
       const me = await getMe();
       router.push(me.profile ? "/bookings" : "/onboarding/profile");
     } catch (err) {
-      const code = (err as Error).message;
-      setError(errorMessages[code] ?? "Something went wrong. Please try again.");
+      setError(errorMessage(err));
       setLoading(false);
     }
   }

@@ -1,4 +1,5 @@
 import type { ApiErrorBody } from "@creatorapp/shared";
+import { ROUTES } from "@/lib/routes";
 
 type ApiRequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT";
@@ -27,6 +28,10 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       if (typeof body.error?.code === "string") code = body.error.code;
     } catch {
     }
+
+    // The session has expired. A full page load also clears this account's data from memory.
+    if (code === "UNAUTHENTICATED") window.location.replace(ROUTES.home);
+
     throw new Error(code);
   }
 

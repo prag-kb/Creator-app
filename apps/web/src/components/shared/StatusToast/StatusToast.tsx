@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { PmButton } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { Check } from "@/components/icons";
 
 export type StatusToastProps = {
@@ -40,13 +40,13 @@ export function StatusToast({
       <Check className="size-4 shrink-0" />
       <span className="min-w-0 flex-1 text-[13px] leading-[17px] font-medium">{message}</span>
       {actionLabel && (
-        <PmButton
+        <Button
           isPending={isActionPending}
           onPress={onAction}
           className="h-auto min-w-0 shrink-0 px-0 text-[13px] leading-[17px] font-bold md:h-auto [--button-bg:transparent] [--button-bg-hover:transparent] [--button-fg:var(--color-text-inverse)] underline"
         >
           {actionLabel}
-        </PmButton>
+        </Button>
       )}
     </div>
   );

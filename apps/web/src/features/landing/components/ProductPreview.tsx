@@ -28,11 +28,11 @@ export function ProductPreview() {
       <div className="grid h-full rounded-tr-2xl bg-white shadow-[14px_14px_0_var(--color-coral-dark)] xl:grid-cols-[11rem_1fr]">
         <Menu />
         <div className="grid content-start gap-3 p-4 lg:p-7">
+          <Assistant />
           <p className="text-xl font-bold lg:text-2xl">Bookings</p>
           <NextCall />
           <p className="lg:mt-2 lg:text-base lg:font-semibold">Needs your response</p>
           <Requests />
-          <Assistant />
         </div>
       </div>
     </div>

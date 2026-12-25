@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { PmButton, PmFieldError, PmInput, PmLabel, PmTextField } from "@/components/ui";
+import { Button, FieldError, Input, Label, TextField } from "@/components/ui";
 import { ErrorText } from "@/components/shared/ErrorText";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { SITE_DOMAIN } from "@/lib/brand";
 import { ROUTES } from "@/lib/routes";
 import { primaryButtonClass } from "@/styles/classes";
 import { checkUsername, saveProfile, type UsernameCheck } from "@/api/onboardingApi";
@@ -92,38 +93,38 @@ export function ProfileForm() {
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <PmTextField
+          <TextField
             name="firstName"
             value={firstName}
             onChange={setFirstName}
             className="flex min-w-0 flex-col gap-0"
           >
-            <PmLabel className={labelClass}>First Name</PmLabel>
-            <PmInput
+            <Label className={labelClass}>First Name</Label>
+            <Input
               autoFocus
               autoComplete="given-name"
               maxLength={NAME_MAX_LENGTH}
               placeholder="First name"
               className={inputClass}
             />
-          </PmTextField>
-          <PmTextField
+          </TextField>
+          <TextField
             name="lastName"
             value={lastName}
             onChange={setLastName}
             className="flex min-w-0 flex-col gap-0"
           >
-            <PmLabel className={labelClass}>Last Name</PmLabel>
-            <PmInput
+            <Label className={labelClass}>Last Name</Label>
+            <Input
               autoComplete="family-name"
               maxLength={NAME_MAX_LENGTH}
               placeholder="Last name"
               className={inputClass}
             />
-          </PmTextField>
+          </TextField>
         </div>
 
-        <PmTextField
+        <TextField
           name="username"
           value={username}
           onChange={(value) => setUsername(value.toLowerCase().replace(USERNAME_ALLOWED, ""))}
@@ -131,38 +132,38 @@ export function ProfileForm() {
           validationBehavior="aria"
           className="mt-6 flex flex-col gap-0"
         >
-          <PmLabel className={labelClass}>Username</PmLabel>
-          <PmInput
+          <Label className={labelClass}>Username</Label>
+          <Input
             autoComplete="username"
             maxLength={USERNAME_MAX_LENGTH}
             placeholder="Choose a username"
             className={inputClass}
           />
-          <PmFieldError className="mt-2">
+          <FieldError className="mt-2">
             {isUsernameTaken && <ErrorText>{PROFILE_MESSAGES.usernameTaken}</ErrorText>}
-          </PmFieldError>
-        </PmTextField>
+          </FieldError>
+        </TextField>
 
         {isUsernameTaken && answer && answer.suggestions.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="text-xs text-text-secondary">Try:</span>
             {answer.suggestions.map((suggestion) => (
-              <PmButton
+              <Button
                 key={suggestion}
                 onPress={() => setUsername(suggestion)}
                 className="h-6 rounded-full px-2.5 text-[11px] font-medium [--button-bg-hover:var(--color-border-default)] [--button-bg:var(--color-surface-chip)] [--button-fg:var(--color-text-primary)] md:h-6"
               >
                 {suggestion}
-              </PmButton>
+              </Button>
             ))}
           </div>
         )}
 
         <p aria-live="polite" className="mt-8 text-center text-xs leading-4 text-text-secondary">
-          creators.app/{username || "username"}
+          {SITE_DOMAIN}/{username || "username"}
         </p>
 
-        <PmButton
+        <Button
           type="submit"
           fullWidth
           isDisabled={!canContinue}
@@ -170,7 +171,7 @@ export function ProfileForm() {
           className={`mt-5 ${primaryButtonClass}`}
         >
           Continue
-        </PmButton>
+        </Button>
       </form>
     </main>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { PmButton, PmInput, PmLabel, PmTextField } from "@/components/ui";
+import { Button, Input, Label, TextField } from "@/components/ui";
 import { sendOtp } from "@/api/authApi";
 import { PHONE_MAX_LENGTH, phoneFormSchema } from "@/schemas/auth";
 import { authInputClass, authPrimaryButtonClass } from "@/styles/auth";
@@ -42,15 +42,15 @@ export function PhoneStep({ defaultValue = "", onCodeSent }: PhoneStepProps) {
       <AuthCardHeader variant="welcome" />
 
       <form noValidate onSubmit={handleSubmit} className="mt-4">
-        <PmTextField
+        <TextField
           name="phone"
           type="tel"
           value={phone}
           onChange={(value) => setPhone(cleanPhoneInput(value))}
           className="flex flex-col gap-0"
         >
-          <PmLabel className="text-sm font-medium text-text-primary">Mobile number</PmLabel>
-          <PmInput
+          <Label className="text-sm font-medium text-text-primary">Mobile number</Label>
+          <Input
             autoFocus
             inputMode="tel"
             autoComplete="tel"
@@ -58,9 +58,9 @@ export function PhoneStep({ defaultValue = "", onCodeSent }: PhoneStepProps) {
             placeholder="+91 00000 00000"
             className={`mt-4 ${authInputClass}`}
           />
-        </PmTextField>
+        </TextField>
 
-        <PmButton
+        <Button
           type="submit"
           fullWidth
           isDisabled={!parsed.success}
@@ -68,7 +68,7 @@ export function PhoneStep({ defaultValue = "", onCodeSent }: PhoneStepProps) {
           className={`mt-6 ${authPrimaryButtonClass}`}
         >
           Send Code
-        </PmButton>
+        </Button>
       </form>
     </div>
   );

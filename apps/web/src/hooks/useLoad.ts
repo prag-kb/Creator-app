@@ -1,18 +1,29 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { errorMessage } from "@/lib/errorMessage";
 
 // Loads data when the component first shows. Keep the loader outside the component,
 // because a new function on every render would load again and again.
 export function useLoad<Data>(loader: () => Promise<Data>) {
   const [data, setData] = useState<Data | null>(null);
+  const [error, setError] = useState("");
 
-  // If loading fails, keep showing the data we already have.
-  const reload = useCallback(() => loader().then(setData).catch(() => {}), [loader]);
+  // If loading fails, keep the data we already have.
+  const reload = useCallback(
+    () =>
+      loader()
+        .then((latest) => {
+          setData(latest);
+          setError("");
+        })
+        .catch((err) => setError(errorMessage(err))),
+    [loader],
+  );
 
   useEffect(() => {
     void reload();
   }, [reload]);
 
-  return { data, setData, reload };
+  return { data, setData, error, reload };
 }

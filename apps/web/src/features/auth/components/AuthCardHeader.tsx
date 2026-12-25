@@ -1,7 +1,9 @@
 "use client";
 
-import { PmButton, PmModal } from "@/components/ui";
+import Image from "next/image";
+import { Button, Modal } from "@/components/ui";
 import { ArrowLeft } from "@/components/icons";
+import { APP_NAME } from "@/lib/brand";
 import { authTextButtonClass } from "@/styles/auth";
 
 export type AuthCardHeaderProps =
@@ -18,14 +20,10 @@ export function AuthCardHeader(props: AuthCardHeaderProps) {
   if (props.variant === "welcome") {
     return (
       <header className="flex flex-col items-center text-center">
-        <div
-          role="img"
-          aria-label="Logo placeholder"
-          className="size-[72px] shrink-0 rounded-full border border-border-default bg-[conic-gradient(#ececef_25%,#ffffff_0_50%,#ececef_0_75%,#ffffff_0)] bg-size-[12px_12px]"
-        />
-        <PmModal.Heading className="mt-6 text-xl leading-7 font-semibold text-text-primary">
-          Welcome to Creators.app
-        </PmModal.Heading>
+        <Image src="/logo.svg" alt="" width={72} height={72} />
+        <Modal.Heading className="mt-6 text-xl leading-7 font-semibold text-text-primary">
+          Welcome to {APP_NAME}
+        </Modal.Heading>
         <p className="mt-1 text-sm leading-6 text-text-secondary">Please sign in or sign up below.</p>
       </header>
     );
@@ -34,7 +32,7 @@ export function AuthCardHeader(props: AuthCardHeaderProps) {
   const { title, subtitle, onBack, emailChip } = props;
   return (
     <header>
-      <PmButton
+      <Button
         isIconOnly
         variant="ghost"
         aria-label="Back"
@@ -42,25 +40,25 @@ export function AuthCardHeader(props: AuthCardHeaderProps) {
         className="size-6 min-w-0 rounded-md text-text-primary [--button-bg-hover:var(--color-surface-chip)] md:size-6"
       >
         <ArrowLeft />
-      </PmButton>
+      </Button>
 
       {emailChip && (
         <div className="mt-6 flex h-14 items-center justify-between gap-4 rounded-[10px] bg-surface-chip px-4">
           <span className="min-w-0 truncate text-sm text-text-primary">{emailChip.email}</span>
-          <PmButton
+          <Button
             variant="ghost"
             onPress={emailChip.onEdit}
             aria-label={`Edit email ${emailChip.email}`}
             className={authTextButtonClass}
           >
             Edit
-          </PmButton>
+          </Button>
         </div>
       )}
 
-      <PmModal.Heading className="mt-6 text-base leading-6 font-semibold text-text-primary">
+      <Modal.Heading className="mt-6 text-base leading-6 font-semibold text-text-primary">
         {title}
-      </PmModal.Heading>
+      </Modal.Heading>
       <p className="mt-1 text-sm leading-6 text-text-secondary">{subtitle}</p>
     </header>
   );
