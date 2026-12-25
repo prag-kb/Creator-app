@@ -1,121 +1,109 @@
-import { requestExpiresAt, type BookingsOverview, type CallRequest, type DeclineInput, type UpcomingCall } from "@purplemerit/shared";
+import {
+  requestExpiresAt,
+  type BookingsOverview,
+  type CallRequest,
+  type DeclineInput,
+  type UpcomingCall,
+} from "@purplemerit/shared";
 import { AppError } from "../../lib/AppError.js";
-import type { AvailabilityRepository } from "../availability/availability.repository.js";
-import type { BookingRow, BookingStatus, BookingsRepository } from "./bookings.repository.js";
+import { findAvailability } from "../availability/availability.repository.js";
+import {
+  cancelUpcomingBookings,
+  changeStatus,
+  findBooking,
+  findOpenBookings,
+  refreshDemoBookings,
+  type Booking,
+  type BookingStatus,
+} from "./bookings.repository.js";
 import { DEMO_AI_BRANDS, DEMO_STATS, buildDemoBookings } from "./demoBookings.js";
-
-export type BookingsService = {
-  overview(userId: string): Promise<BookingsOverview>;
-  accept(userId: string, id: string): Promise<BookingsOverview>;
-  decline(userId: string, id: string, input: DeclineInput): Promise<BookingsOverview>;
-  undoDecline(userId: string, id: string): Promise<BookingsOverview>;
-  cancelUpcoming(userId: string): Promise<BookingsOverview>;
-};
 
 const MINUTE_MS = 60 * 1000;
 
-function isExpired(row: BookingRow, now: Date): boolean {
-  if (row.statusChangedAt !== null) return false;
-  return requestExpiresAt(row.requestedAt, row.startsAt).getTime() <= now.getTime();
+// A request the creator already answered (declined, then undone) doesn't expire.
+function isExpired(booking: Booking, now: Date) {
+  if (booking.statusChangedAt) return false;
+  return requestExpiresAt(booking.requestedAt, booking.startsAt) <= now;
 }
 
-function hasEnded(row: BookingRow, now: Date): boolean {
-  return row.startsAt.getTime() + row.durationMin * MINUTE_MS <= now.getTime();
+function hasEnded(booking: Booking, now: Date) {
+  return booking.startsAt.getTime() + booking.durationMin * MINUTE_MS <= now.getTime();
 }
 
-function person(row: BookingRow) {
-  return { name: row.personName, handle: row.personHandle, avatarUrl: row.personAvatarUrl };
-}
-
-function toRequest(row: BookingRow): CallRequest {
+function toUpcomingCall(booking: Booking): UpcomingCall {
   return {
-    id: row.id,
-    booker: row.booker,
-    person: person(row),
-    history: row.history,
-    fanSince: row.fanSince,
-    mode: row.mode,
-    durationMin: row.durationMin,
-    price: row.price,
-    startsAt: row.startsAt.toISOString(),
-    requestedAt: row.requestedAt.toISOString(),
-    message: row.message,
-    fullMessage: row.fullMessage,
-    otherRequestsForSlot: row.otherRequestsForSlot,
+    id: booking.id,
+    booker: booking.booker,
+    person: {
+      name: booking.personName,
+      handle: booking.personHandle,
+      avatarUrl: booking.personAvatarUrl,
+    },
+    mode: booking.mode,
+    durationMin: booking.durationMin,
+    price: booking.price,
+    startsAt: booking.startsAt.toISOString(),
   };
 }
 
-function toUpcoming(row: BookingRow): UpcomingCall {
+function toCallRequest(booking: Booking): CallRequest {
   return {
-    id: row.id,
-    booker: row.booker,
-    person: person(row),
-    mode: row.mode,
-    durationMin: row.durationMin,
-    price: row.price,
-    startsAt: row.startsAt.toISOString(),
+    ...toUpcomingCall(booking),
+    history: booking.history,
+    fanSince: booking.fanSince,
+    requestedAt: booking.requestedAt.toISOString(),
+    message: booking.message,
+    fullMessage: booking.fullMessage,
+    otherRequestsForSlot: booking.otherRequestsForSlot,
   };
 }
 
-export function createBookingsService(deps: {
-  bookings: BookingsRepository;
-  availability: Pick<AvailabilityRepository, "exists">;
-  now: () => Date;
-  log?: (message: string) => void;
-}): BookingsService {
-  const log = deps.log ?? ((message: string) => console.log(message));
+// Everything the bookings page shows.
+export async function getOverview(userId: string): Promise<BookingsOverview> {
+  const now = new Date();
+  await refreshDemoBookings(userId, now, buildDemoBookings(now));
 
-  async function overview(userId: string): Promise<BookingsOverview> {
-    const now = deps.now();
-    await deps.bookings.seedIfStale(userId, now, buildDemoBookings(now));
-    const [rows, isSetUp] = await Promise.all([deps.bookings.listOpen(userId), deps.availability.exists(userId)]);
-    return {
-      isSetUp,
-      requests: rows.filter((row) => row.status === "pending" && !isExpired(row, now)).map(toRequest),
-      upcoming: rows.filter((row) => row.status === "accepted" && !hasEnded(row, now)).map(toUpcoming),
-      stats: DEMO_STATS,
-      aiAgentBrands: DEMO_AI_BRANDS,
-    };
-  }
+  const bookings = await findOpenBookings(userId);
+  const availability = await findAvailability(userId);
 
-  async function move(
-    userId: string,
-    id: string,
-    from: BookingStatus,
-    to: BookingStatus,
-    decline: DeclineInput | null = null,
-  ): Promise<void> {
-    const now = deps.now();
-    const row = await deps.bookings.find(userId, id);
-    if (!row) throw new AppError(404, "NOT_FOUND");
-    if (row.status !== from) throw new AppError(409, "BOOKING_STATUS_CONFLICT");
-    if (from === "pending" && isExpired(row, now)) throw new AppError(409, "BOOKING_STATUS_CONFLICT");
-    const moved = await deps.bookings.move(userId, id, from, to, decline, now);
-    if (!moved) throw new AppError(409, "BOOKING_STATUS_CONFLICT");
-  }
+  const requests = bookings.filter((booking) => booking.status === "pending" && !isExpired(booking, now));
+  const upcoming = bookings.filter((booking) => booking.status === "accepted" && !hasEnded(booking, now));
 
   return {
-    overview,
-
-    async accept(userId, id) {
-      await move(userId, id, "pending", "accepted");
-      return overview(userId);
-    },
-
-    async decline(userId, id, input) {
-      await move(userId, id, "pending", "declined", input);
-      log(`decline ${id}: ${input.reason} | sendBookingLink=${input.sendBookingLink} | ${input.message}`);
-      return overview(userId);
-    },
-
-    async undoDecline(userId, id) {
-      await move(userId, id, "declined", "pending");
-      return overview(userId);
-    },
-
-    async cancelUpcoming(userId) {
-      await deps.bookings.cancelUpcoming(userId, deps.now());
-      return overview(userId);
-    },
+    isSetUp: availability !== null,
+    requests: requests.map(toCallRequest),
+    upcoming: upcoming.map(toUpcomingCall),
+    stats: DEMO_STATS,
+    aiAgentBrands: DEMO_AI_BRANDS,
   };
+}
+
+export async function acceptRequest(userId: string, id: string) {
+  await moveBooking(userId, id, "pending", "accepted");
+}
+
+export async function declineRequest(userId: string, id: string, answer: DeclineInput) {
+  await moveBooking(userId, id, "pending", "declined", answer);
+}
+
+export async function undoDecline(userId: string, id: string) {
+  await moveBooking(userId, id, "declined", "pending");
+}
+
+export async function cancelUpcoming(userId: string) {
+  await cancelUpcomingBookings(userId, new Date());
+}
+
+// Moves a booking to a new status, but only if it still has the status we expect.
+async function moveBooking(userId: string, id: string, from: BookingStatus, to: BookingStatus, answer?: DeclineInput) {
+  const now = new Date();
+  const booking = await findBooking(userId, id);
+  if (!booking) throw new AppError(404, "NOT_FOUND");
+
+  const isTooLate = from === "pending" && isExpired(booking, now);
+  if (booking.status !== from || isTooLate) throw new AppError(409, "BOOKING_STATUS_CONFLICT");
+
+  // The status can change between the check above and this update, so the update checks it again.
+  const isChanged = await changeStatus(userId, id, from, to, now, answer);
+  if (!isChanged) throw new AppError(409, "BOOKING_STATUS_CONFLICT");
 }

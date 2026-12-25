@@ -1,64 +1,50 @@
-import { AppError } from "../../lib/AppError.js";
 import { isUniqueViolation, query } from "../../db/pool.js";
+import { AppError } from "../../lib/AppError.js";
 
-export type UserRecord = {
+type User = {
   id: string;
   email: string | null;
   phone: string | null;
   passwordHash: string | null;
-  firstName: string | null;
-  lastName: string | null;
-  username: string | null;
-  profileCompletedAt: Date | null;
-  siteCompletedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
 };
 
-export type UsersRepository = {
-  findById(id: string): Promise<UserRecord | null>;
-  findByEmail(email: string): Promise<UserRecord | null>;
-  findByPhone(phone: string): Promise<UserRecord | null>;
-  createWithEmail(input: { email: string; passwordHash: string }): Promise<UserRecord>;
-  createWithPhone(phone: string): Promise<UserRecord>;
-};
+const USER_COLUMNS = `id, email, phone, password_hash AS "passwordHash"`;
 
-const USER_COLUMNS = `
-  id, email, phone,
-  password_hash AS "passwordHash",
-  first_name AS "firstName",
-  last_name AS "lastName",
-  username,
-  profile_completed_at AS "profileCompletedAt",
-  site_completed_at AS "siteCompletedAt",
-  created_at AS "createdAt",
-  updated_at AS "updatedAt"`;
-
-async function findOne(where: string, value: string): Promise<UserRecord | null> {
-  const [user] = await query<UserRecord>(`SELECT ${USER_COLUMNS} FROM users WHERE ${where} = $1`, [value]);
+export async function findUserByEmail(email: string) {
+  const [user] = await query<User>(`SELECT ${USER_COLUMNS} FROM users WHERE email = $1`, [email]);
   return user ?? null;
 }
 
-export const usersRepository: UsersRepository = {
-  findById: (id) => findOne("id", id),
-  findByEmail: (email) => findOne("email", email),
-  findByPhone: (phone) => findOne("phone", phone),
+export async function findUserByPhone(phone: string) {
+  const [user] = await query<User>(`SELECT ${USER_COLUMNS} FROM users WHERE phone = $1`, [phone]);
+  return user ?? null;
+}
 
-  async createWithEmail({ email, passwordHash }) {
-    try {
-      const [user] = await query<UserRecord>(
-        `INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING ${USER_COLUMNS}`,
-        [email, passwordHash],
-      );
-      return user!;
-    } catch (error) {
-      if (isUniqueViolation(error)) throw new AppError(409, "EMAIL_TAKEN");
-      throw error;
-    }
-  },
-
-  async createWithPhone(phone) {
-    const [user] = await query<UserRecord>(`INSERT INTO users (phone) VALUES ($1) RETURNING ${USER_COLUMNS}`, [phone]);
+export async function createUserWithEmail(email: string, passwordHash: string) {
+  try {
+    const [user] = await query<User>(
+      `INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING ${USER_COLUMNS}`,
+      [email, passwordHash],
+    );
     return user!;
-  },
-};
+  } catch (error) {
+    if (isUniqueViolation(error)) throw new AppError(409, "EMAIL_TAKEN");
+    throw error;
+  }
+}
+
+// If two requests create the same phone at once, both get the same user.
+export async function createUserWithPhone(phone: string) {
+  const [user] = await query<User>(
+    `INSERT INTO users (phone) VALUES ($1)
+     ON CONFLICT (phone) DO UPDATE SET phone = EXCLUDED.phone
+     RETURNING ${USER_COLUMNS}`,
+    [phone],
+  );
+  return user!;
+}
+
+// What the browser may see. The password hash stays out.
+export function toPublicUser(user: User) {
+  return { id: user.id, email: user.email, phone: user.phone };
+}

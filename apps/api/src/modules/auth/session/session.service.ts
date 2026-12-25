@@ -1,38 +1,22 @@
 import { generateToken, sha256 } from "../../../lib/crypto.js";
-import { now } from "../../../lib/clock.js";
 import { SESSION_TTL_MS } from "../../../lib/sessionCookie.js";
-import { sessionRepository, type SessionRepository } from "./session.repository.js";
+import { deleteSession, findSession, saveSession } from "./session.repository.js";
 
-export type StartedSession = { token: string; expiresAt: Date };
+// The browser gets the token. The database keeps only its hash,
+// so a leaked database can't be used to sign in.
 
-export type SessionService = {
-  start(userId: string): Promise<StartedSession>;
-  resolve(token: string): Promise<string | null>;
-  end(token: string): Promise<void>;
-};
-
-export function createSessionService(deps: {
-  sessions: SessionRepository;
-  now: () => Date;
-}): SessionService {
-  return {
-    async start(userId) {
-      const token = generateToken();
-      const expiresAt = new Date(deps.now().getTime() + SESSION_TTL_MS);
-      await deps.sessions.create({ userId, tokenHash: sha256(token), expiresAt });
-      return { token, expiresAt };
-    },
-    async resolve(token) {
-      const session = await deps.sessions.findActive(sha256(token), deps.now());
-      return session?.userId ?? null;
-    },
-    async end(token) {
-      await deps.sessions.deleteByTokenHash(sha256(token));
-    },
-  };
+export async function startSession(userId: string) {
+  const token = generateToken();
+  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+  await saveSession(userId, sha256(token), expiresAt);
+  return { token, expiresAt };
 }
 
-export const sessionService: SessionService = createSessionService({
-  sessions: sessionRepository,
-  now,
-});
+export async function findSessionUserId(token: string) {
+  const session = await findSession(sha256(token), new Date());
+  return session ? session.userId : null;
+}
+
+export async function endSession(token: string) {
+  await deleteSession(sha256(token));
+}

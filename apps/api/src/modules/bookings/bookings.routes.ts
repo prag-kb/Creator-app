@@ -1,28 +1,48 @@
 import { Router } from "express";
 import { bookingIdParamsSchema, declineFormSchema } from "@purplemerit/shared";
-import { now } from "../../lib/clock.js";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import { validate } from "../../middleware/validate.js";
-import { availabilityRepository } from "../availability/availability.repository.js";
-import { bookingsRepository } from "./bookings.repository.js";
-import { createBookingsController } from "./bookings.controller.js";
-import { createBookingsService } from "./bookings.service.js";
-
-const controller = createBookingsController(
-  createBookingsService({ bookings: bookingsRepository, availability: availabilityRepository, now }),
-);
-
-const withId = validate({ params: bookingIdParamsSchema });
+import { acceptRequest, cancelUpcoming, declineRequest, getOverview, undoDecline } from "./bookings.service.js";
 
 export const bookingsRouter = Router();
 
-bookingsRouter.get("/bookings", requireAuth, controller.overview);
-bookingsRouter.post("/bookings/cancel-upcoming", requireAuth, controller.cancelUpcoming);
-bookingsRouter.post("/bookings/:id/accept", requireAuth, withId, controller.accept);
+// Every action answers with the full, updated overview, so the page can show it right away.
+
+bookingsRouter.get("/bookings", requireAuth, async (_req, res) => {
+  res.json(await getOverview(res.locals.userId));
+});
+
+bookingsRouter.post("/bookings/cancel-upcoming", requireAuth, async (_req, res) => {
+  await cancelUpcoming(res.locals.userId);
+  res.json(await getOverview(res.locals.userId));
+});
+
+bookingsRouter.post(
+  "/bookings/:id/accept",
+  requireAuth,
+  validate({ params: bookingIdParamsSchema }),
+  async (_req, res) => {
+    await acceptRequest(res.locals.userId, res.locals.params.id);
+    res.json(await getOverview(res.locals.userId));
+  },
+);
+
 bookingsRouter.post(
   "/bookings/:id/decline",
   requireAuth,
   validate({ params: bookingIdParamsSchema, body: declineFormSchema }),
-  controller.decline,
+  async (req, res) => {
+    await declineRequest(res.locals.userId, res.locals.params.id, req.body);
+    res.json(await getOverview(res.locals.userId));
+  },
 );
-bookingsRouter.post("/bookings/:id/undo-decline", requireAuth, withId, controller.undoDecline);
+
+bookingsRouter.post(
+  "/bookings/:id/undo-decline",
+  requireAuth,
+  validate({ params: bookingIdParamsSchema }),
+  async (_req, res) => {
+    await undoDecline(res.locals.userId, res.locals.params.id);
+    res.json(await getOverview(res.locals.userId));
+  },
+);

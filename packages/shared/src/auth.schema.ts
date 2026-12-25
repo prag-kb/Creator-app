@@ -12,58 +12,43 @@ export const AUTH_MESSAGES = {
   passwordRequired: "Enter your password.",
   incorrectPassword: "Incorrect password. Try again or reset it.", // 3b error state (copy from the Figma file)
   otpMismatch: "That code didn't match. Try again.", // 3e error state (copy from the Figma file)
-} as const;
+};
 
 const emailField = z.email({ error: AUTH_MESSAGES.invalidEmail });
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 16;
 
-/** 3c password rules. Each rule is checked separately so the UI can tell which ones pass. */
-export const PASSWORD_RULES = {
-  minLength: (value: string) => value.length >= PASSWORD_MIN_LENGTH,
-  maxLength: (value: string) => value.length <= PASSWORD_MAX_LENGTH,
-  hasLetter: (value: string) => /[A-Za-z]/.test(value),
-  hasNumber: (value: string) => /[0-9]/.test(value),
-  hasSymbol: (value: string) => /[^A-Za-z0-9]/.test(value),
-} as const;
-
-export const newPasswordField = z
-  .string()
-  .refine(PASSWORD_RULES.minLength, { error: AUTH_MESSAGES.passwordRules })
-  .refine(PASSWORD_RULES.maxLength, { error: AUTH_MESSAGES.passwordRules })
-  .refine(PASSWORD_RULES.hasLetter, { error: AUTH_MESSAGES.passwordRules })
-  .refine(PASSWORD_RULES.hasNumber, { error: AUTH_MESSAGES.passwordRules })
-  .refine(PASSWORD_RULES.hasSymbol, { error: AUTH_MESSAGES.passwordRules });
+/** 3c password rules: 8 to 16 characters with a letter, a number and a symbol. */
+function isStrongPassword(value: string) {
+  const hasLetter = /[A-Za-z]/.test(value);
+  const hasNumber = /[0-9]/.test(value);
+  const hasSymbol = /[^A-Za-z0-9]/.test(value);
+  const hasRightLength = value.length >= PASSWORD_MIN_LENGTH && value.length <= PASSWORD_MAX_LENGTH;
+  return hasLetter && hasNumber && hasSymbol && hasRightLength;
+}
 
 /** 3a — Sign in or sign up with email. */
 export const emailFormSchema = z.object({
   email: z.string().trim().pipe(emailField),
 });
-export type EmailFormValues = z.infer<typeof emailFormSchema>;
 
 /** 3b — Log in to an existing account. */
 export const loginFormSchema = z.object({
   email: emailField,
-  password: z
-    .string()
-    .min(1, { error: AUTH_MESSAGES.passwordRequired })
-    .max(PASSWORD_MAX_LENGTH),
+  password: z.string().min(1, { error: AUTH_MESSAGES.passwordRequired }).max(PASSWORD_MAX_LENGTH),
 });
-export type LoginFormValues = z.infer<typeof loginFormSchema>;
 
 /** 3c — Create a new account. */
 export const createAccountFormSchema = z.object({
   email: emailField,
-  password: newPasswordField,
+  password: z.string().refine(isStrongPassword, { error: AUTH_MESSAGES.passwordRules }),
 });
-export type CreateAccountFormValues = z.infer<typeof createAccountFormSchema>;
 
 /** 3b-r1 — Request a password reset link. */
 export const resetRequestFormSchema = z.object({
   email: emailField,
 });
-export type ResetRequestFormValues = z.infer<typeof resetRequestFormSchema>;
 
 /** "+91" + 10 digits. The phone field holds at most this many characters. */
 export const PHONE_MAX_LENGTH = 13;
@@ -82,17 +67,15 @@ export const phoneFormSchema = z.object({
       return `+91 ${local.slice(0, 5)} ${local.slice(5)}`;
     }),
 });
-export type PhoneFormValues = z.infer<typeof phoneFormSchema>;
 
 export const OTP_LENGTH = 6;
 
 /** 3e — 6-digit verification code. */
 export const otpFormSchema = z.object({
-  code: z.string().regex(new RegExp(`^\\d{${OTP_LENGTH}}$`)),
+  code: z.string().regex(/^\d{6}$/),
 });
-export type OtpFormValues = z.infer<typeof otpFormSchema>;
 
 /** First error message of a failed parse, for showing under a field. */
-export function firstErrorMessage(error: z.ZodError): string | null {
+export function firstErrorMessage(error: z.ZodError) {
   return error.issues[0]?.message ?? null;
 }
