@@ -8,12 +8,12 @@ import {
   type DateValue,
 } from "@internationalized/date";
 import {
-  PmButton,
-  PmInput,
-  PmLabel,
-  PmModal,
-  PmRangeCalendar,
-  PmTextField,
+  Button,
+  Input,
+  Label,
+  Modal,
+  RangeCalendar,
+  TextField,
 } from "@/components/ui";
 import { Calendar, CaretLeft, CaretRight, Warning } from "@/components/icons";
 import { getBookingsOverview } from "@/api/bookingsApi";
@@ -36,26 +36,26 @@ export function UnavailableDaysModal({
   onAdd,
 }: UnavailableDaysModalProps) {
   return (
-    <PmModal.Backdrop
+    <Modal.Backdrop
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       variant="transparent"
-      className="bg-[#18171d]/45"
+      className="bg-action-dark/45"
     >
-      <PmModal.Container
+      <Modal.Container
         placement="top"
         scroll="outside"
         className="p-4 sm:p-6 sm:pt-[60px]"
       >
-        <PmModal.Dialog className="w-full max-w-none rounded-[18px] bg-white p-5 shadow-[0_8px_24px_rgb(0_0_0/0.2)] sm:w-[560px] sm:p-7">
+        <Modal.Dialog className="w-full max-w-none rounded-[18px] bg-white p-5 shadow-[0_8px_24px_rgb(0_0_0/0.2)] sm:w-[560px] sm:p-7">
           <AddUnavailableDaysForm
             existing={existing}
             onClose={() => onOpenChange(false)}
             onAdd={onAdd}
           />
-        </PmModal.Dialog>
-      </PmModal.Container>
-    </PmModal.Backdrop>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }
 
@@ -127,26 +127,26 @@ function AddUnavailableDaysForm({
     <div className="flex flex-col gap-[18px]">
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <PmModal.Heading className="text-xl leading-[26px] font-semibold text-[#18171d]">
+          <Modal.Heading className="text-xl leading-[26px] font-semibold text-action-dark">
             Add unavailable days
-          </PmModal.Heading>
+          </Modal.Heading>
           <p className="text-[13px] leading-[17px] text-text-secondary">
             Pick the days you’re not available. No one can book you on these
             days.
           </p>
         </div>
-        <PmButton
+        <Button
           isIconOnly
           aria-label="Close"
           onPress={onClose}
           className="-mt-0.5 -mr-1.5 size-6 min-w-0 rounded-md p-0 text-[15px] font-normal text-text-secondary [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)] [--button-bg:transparent]"
         >
           ✕
-        </PmButton>
+        </Button>
       </div>
 
       <div className="rounded-xl border border-[#e6e3de] p-3 sm:p-4">
-        <PmRangeCalendar
+        <RangeCalendar
           aria-label="Unavailable days"
           firstDayOfWeek="mon"
           minValue={today}
@@ -167,43 +167,43 @@ function AddUnavailableDaysForm({
           }
           className="w-full max-w-none"
         >
-          <PmRangeCalendar.Header className="mb-1.5 h-[18px] px-0 pb-0">
-            <PmRangeCalendar.NavButton
+          <RangeCalendar.Header className="mb-1.5 h-[18px] px-0 pb-0">
+            <RangeCalendar.NavButton
               slot="previous"
               className="-m-[5px] size-6 text-text-secondary data-[disabled=true]:opacity-100"
             >
               <CaretLeft className="size-3.5" />
-            </PmRangeCalendar.NavButton>
-            <PmRangeCalendar.Heading className="text-center text-sm leading-[18px] font-semibold text-[#18171d]" />
-            <PmRangeCalendar.NavButton
+            </RangeCalendar.NavButton>
+            <RangeCalendar.Heading className="text-center text-sm leading-[18px] font-semibold text-action-dark" />
+            <RangeCalendar.NavButton
               slot="next"
               className="-m-[5px] size-6 text-text-secondary data-[disabled=true]:opacity-100"
             >
               <CaretRight className="size-3.5" />
-            </PmRangeCalendar.NavButton>
-          </PmRangeCalendar.Header>
-          <PmRangeCalendar.Grid>
-            <PmRangeCalendar.GridHeader>
+            </RangeCalendar.NavButton>
+          </RangeCalendar.Header>
+          <RangeCalendar.Grid>
+            <RangeCalendar.GridHeader>
               {(weekday) => (
-                <PmRangeCalendar.HeaderCell className="h-6 pb-0 text-[11px] leading-6 font-medium text-[#8a8a96]">
+                <RangeCalendar.HeaderCell className="h-6 pb-0 text-[11px] leading-6 font-medium text-text-tertiary">
                   {weekday.slice(0, 2)}
-                </PmRangeCalendar.HeaderCell>
+                </RangeCalendar.HeaderCell>
               )}
-            </PmRangeCalendar.GridHeader>
-            <PmRangeCalendar.GridBody>
+            </RangeCalendar.GridHeader>
+            <RangeCalendar.GridBody>
               {(date) => (
-                <PmRangeCalendar.Cell
+                <RangeCalendar.Cell
                   date={date}
-                  className="m-0 my-[3px] h-9 transform-none rounded-none no-underline will-change-auto data-[disabled=true]:opacity-100 data-[outside-month=true]:invisible data-[selected=true]:bg-border-default data-[unavailable=true]:opacity-100 [&>span]:aspect-auto [&>span]:h-9 [&>span]:rounded-none [&>span]:bg-transparent [&>span]:text-[13px] [&>span]:font-normal [&>span]:text-[#18171d] data-[disabled=true]:[&>span]:text-[#bebdc4] data-[selected=true]:[&>span]:font-semibold data-[selection-end=true]:[&>span]:bg-[#18171d] data-[selection-end=true]:[&>span]:text-white data-[selection-start=true]:[&>span]:bg-[#18171d] data-[selection-start=true]:[&>span]:text-white data-[unavailable=true]:[&>span]:text-[#8a8a96]! [&>span]:transform-none [&>span]:will-change-auto data-[selection-start=true]:rounded-l-lg data-[selection-start=true]:[&>span]:rounded-l-lg data-[selection-end=true]:rounded-r-lg data-[selection-end=true]:[&>span]:rounded-r-lg"
+                  className="m-0 my-[3px] h-9 transform-none rounded-none no-underline will-change-auto data-[disabled=true]:opacity-100 data-[outside-month=true]:invisible data-[selected=true]:bg-border-default data-[unavailable=true]:opacity-100 [&>span]:aspect-auto [&>span]:h-9 [&>span]:rounded-none [&>span]:bg-transparent [&>span]:text-[13px] [&>span]:font-normal [&>span]:text-action-dark data-[disabled=true]:[&>span]:text-[#bebdc4] data-[selected=true]:[&>span]:font-semibold data-[selection-end=true]:[&>span]:bg-action-dark data-[selection-end=true]:[&>span]:text-white data-[selection-start=true]:[&>span]:bg-action-dark data-[selection-start=true]:[&>span]:text-white data-[unavailable=true]:[&>span]:text-text-tertiary! [&>span]:transform-none [&>span]:will-change-auto data-[selection-start=true]:rounded-l-lg data-[selection-start=true]:[&>span]:rounded-l-lg data-[selection-end=true]:rounded-r-lg data-[selection-end=true]:[&>span]:rounded-r-lg"
                 />
               )}
-            </PmRangeCalendar.GridBody>
-          </PmRangeCalendar.Grid>
-        </PmRangeCalendar>
+            </RangeCalendar.GridBody>
+          </RangeCalendar.Grid>
+        </RangeCalendar>
         {blocksThisMonth.map((block) => (
           <p
             key={block.id}
-            className="mt-0.5 text-[11px] leading-[14px] text-[#8a8a96]"
+            className="mt-0.5 text-[11px] leading-[14px] text-text-tertiary"
           >
             {formatDayRange(block.from, block.to)} is already unavailable
             {block.note ? ` (${block.note})` : ""}
@@ -212,7 +212,7 @@ function AddUnavailableDaysForm({
       </div>
 
       {picked && (
-        <p className="flex items-center gap-2 rounded-[10px] bg-[#f3f2f0] px-3 py-2.5 text-[13px] leading-[17px] font-semibold text-[#18171d]">
+        <p className="flex items-center gap-2 rounded-[10px] bg-[#f3f2f0] px-3 py-2.5 text-[13px] leading-[17px] font-semibold text-action-dark">
           <Calendar className="size-3.5 shrink-0" />
           {picked.from === picked.to
             ? moment(picked.from).format("ddd, MMM D")
@@ -221,16 +221,16 @@ function AddUnavailableDaysForm({
         </p>
       )}
 
-      <PmTextField
+      <TextField
         value={note}
         onChange={setNote}
         className="flex flex-col gap-1.5"
       >
-        <PmLabel className="text-xs leading-4 font-semibold text-text-primary">
+        <Label className="text-xs leading-4 font-semibold text-text-primary">
           Note for yourself (optional)
-        </PmLabel>
-        <PmInput className="h-10 rounded-[10px] border border-[#e6e3de] px-3 text-sm text-[#18171d] shadow-none" />
-      </PmTextField>
+        </Label>
+        <Input className="h-10 rounded-[10px] border border-[#e6e3de] px-3 text-sm text-action-dark shadow-none" />
+      </TextField>
 
       {affectedCalls.length > 0 && (
         <div className="flex flex-col gap-2.5 rounded-xl bg-[#fff4e5] px-4 py-3.5">
@@ -242,7 +242,7 @@ function AddUnavailableDaysForm({
           </p>
           {affectedCalls.map((call) => (
             <p key={call.id} className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-[13px] font-semibold text-[#18171d]">
+              <span className="text-[13px] font-semibold text-action-dark">
                 {call.person.name}
               </span>
               <span className="text-xs text-text-secondary">
@@ -259,19 +259,19 @@ function AddUnavailableDaysForm({
       )}
 
       <div className="flex flex-wrap justify-end gap-2.5">
-        <PmButton
+        <Button
           onPress={onClose}
-          className="h-[42px] rounded-[10px] border border-[#e6e3de] px-[18px] text-sm font-semibold [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)] [--button-bg:white] [--button-fg:#18171d]"
+          className="h-[42px] rounded-[10px] border border-[#e6e3de] px-[18px] text-sm font-semibold [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)] [--button-bg:white] [--button-fg:var(--color-action-dark)]"
         >
           Cancel
-        </PmButton>
-        <PmButton
+        </Button>
+        <Button
           isDisabled={!isValid}
           onPress={confirm}
-          className="h-10 rounded-[10px] px-[18px] text-sm font-semibold [--button-bg-hover:var(--color-action-dark-hover)] [--button-bg-pressed:var(--color-action-dark-hover)] [--button-bg:#18171d] [--button-fg:white] disabled:opacity-100 disabled:[--button-bg:#eceae7] disabled:[--button-fg:#a09fa8]"
+          className="h-10 rounded-[10px] px-[18px] text-sm font-semibold [--button-bg-hover:var(--color-action-dark-hover)] [--button-bg-pressed:var(--color-action-dark-hover)] [--button-bg:var(--color-action-dark)] [--button-fg:white] disabled:opacity-100 disabled:[--button-bg:#eceae7] disabled:[--button-fg:#a09fa8]"
         >
           Add unavailable days
-        </PmButton>
+        </Button>
       </div>
     </div>
   );

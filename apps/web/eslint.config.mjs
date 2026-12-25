@@ -15,7 +15,7 @@ const eslintConfig = defineConfig([
           patterns: [
             {
               group: ["@heroui/*", "react-aria-components", "react-aria-components/*"],
-              message: "Import Pm* components from \"@/components/ui\" instead.",
+              message: "Import components from \"@/components/ui\" instead.",
             },
             {
               group: ["@/features/*/*"],

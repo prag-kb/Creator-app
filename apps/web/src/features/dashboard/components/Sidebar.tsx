@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { Manrope } from "next/font/google";
 import { usePathname } from "next/navigation";
-import { PmButton, PmLinkButton, PmSkeleton } from "@/components/ui";
+import { AppLogo } from "@/components/shared/AppLogo";
+import { Button, LinkButton, Skeleton } from "@/components/ui";
 import {
   BookOpen,
   Calendar,
@@ -20,37 +20,39 @@ import {
   type IconComponent,
 } from "@/components/icons";
 import { useMe } from "@/hooks/useMe";
+import { SITE_DOMAIN } from "@/lib/brand";
 import { ROUTES } from "@/lib/routes";
 import { SignOutButton } from "./SignOutButton";
 
-const manrope = Manrope({ subsets: ["latin"], display: "swap" });
+type NavItem = { label: string; Icon: IconComponent; href?: string; badge?: number, isActive: boolean };
 
-type NavItem = { label: string; Icon: IconComponent; href?: string; badge?: number };
-
-const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+const NAV_GROUPS: { title: string; items: NavItem[], hide:boolean }[] = [
   {
     title: "OVERVIEW",
     items: [
-      { label: "Home", Icon: House },
-      { label: "Bookings", Icon: Calendar, href: ROUTES.dashboard },
-      { label: "Messages", Icon: ChatCircleDots },
-      { label: "Analytics", Icon: ChartBar },
+      { label: "Home", Icon: House, isActive: true },
+      { label: "Bookings", Icon: Calendar, href: ROUTES.dashboard, isActive: true },
+      { label: "Messages", Icon: ChatCircleDots,isActive: false },
+      { label: "Analytics", Icon: ChartBar, isActive: true },
     ],
+    hide: false
   },
   {
     title: "MAIN",
     items: [
-      { label: "Brands & Work", Icon: Handshake, badge: 3 },
-      { label: "DM Automation", Icon: Lightning },
-      { label: "Scheduling Posts", Icon: Images },
+      { label: "Brands & Work", Icon: Handshake, badge: 3, isActive: true },
+      { label: "DM Automation", Icon: Lightning, isActive: true },
+      { label: "Scheduling Posts", Icon: Images, isActive: true },
     ],
+    hide: true
   },
   {
     title: "MORE",
     items: [
-      { label: "Wallet & Earnings", Icon: Wallet },
-      { label: "Learn & Earn", Icon: BookOpen },
+      { label: "Wallet & Earnings", Icon: Wallet, isActive: true },
+      { label: "Learn & Earn", Icon: BookOpen, isActive: true },
     ],
+    hide: true
   },
 ];
 
@@ -76,7 +78,7 @@ function Avatar({ src, name }: { src: string | null | undefined; name: string })
   return (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#2b2b2b] text-[13px] font-semibold text-white"
+      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-action-dark text-[13px] font-semibold text-white"
     >
       {name.trim().charAt(0).toUpperCase()}
     </span>
@@ -99,22 +101,19 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const profile = me?.profile ?? null;
   const fullName = profile ? `${profile.firstName} ${profile.lastName}`.trim() : "";
   const contact = me?.user.email || me?.user.phone || "";
-  const siteUrl = profile?.username ? `creators.app/${profile.username}` : "creators.app";
+  const siteUrl = profile?.username ? `${SITE_DOMAIN}/${profile.username}` : SITE_DOMAIN;
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-5 overflow-y-auto bg-[#f5f6f9] pt-[25px] pr-5 pb-[25px] pl-[21px]">
-      <div className="flex items-center gap-2">
-        <span aria-hidden="true" className="size-6 shrink-0 rounded-md bg-action-dark" />
-        <span className="text-base leading-6 font-semibold text-text-primary">Creators.app</span>
-      </div>
+    <div className="flex h-full min-h-0 flex-col gap-5 overflow-y-auto bg-coral-light pt-[25px] pr-5 pb-[25px] pl-[21px]">
+      <AppLogo />
 
       <section aria-labelledby="sidebar-website" className="flex flex-col gap-2">
         <h2 id="sidebar-website" className="pt-1 pb-1.5 text-xs leading-4 font-normal text-text-tertiary">
           YOUR WEBSITE
         </h2>
-        <PmButton
+        <Button
           isDisabled
-          className={`h-14 w-full justify-start gap-2.5 rounded-xl border border-border-default px-3 text-[13px] leading-none font-medium md:h-14 [--button-bg:var(--color-surface-raised)] [--button-fg:var(--color-text-primary)] ${inactiveClass} ${manrope.className}`}
+          className={`h-14 w-full justify-start gap-2.5 rounded-xl border border-border-default px-3 text-[13px] leading-none font-medium md:h-14 [--button-bg:var(--color-surface-raised)] [--button-fg:var(--color-text-primary)] ${inactiveClass}`}
         >
           {me ? (
             <>
@@ -124,16 +123,17 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             </>
           ) : (
             <>
-              <PmSkeleton className="size-8 shrink-0 rounded-full" />
-              <PmSkeleton className="h-3.5 flex-1 rounded-md" />
+              <Skeleton className="size-8 shrink-0 rounded-full" />
+              <Skeleton className="h-3.5 flex-1 rounded-md" />
             </>
           )}
           <CaretRight className="m-0 size-4 shrink-0" />
-        </PmButton>
+        </Button>
       </section>
 
       <nav aria-label="Dashboard" className="flex flex-col gap-5">
         {NAV_GROUPS.map((group) => (
+          group?.hide ? null :
           <section key={group.title} aria-labelledby={`sidebar-${group.title}`} className="flex flex-col gap-0.5">
             <h2
               id={`sidebar-${group.title}`}
@@ -142,7 +142,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               {group.title}
             </h2>
             <ul className="flex flex-col gap-0.5">
-              {group.items.map(({ label, Icon, href, badge }) => {
+              {group.items.map(({ label, Icon, href, badge, isActive }) => {
                 const content = (
                   <>
                     <Icon className="m-0 size-4 shrink-0" />
@@ -151,9 +151,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   </>
                 );
                 return (
+                  isActive ? 
                   <li key={label}>
                     {href ? (
-                      <PmLinkButton
+                      <LinkButton
                         href={href}
                         variant="ghost"
                         onClick={onNavigate}
@@ -165,13 +166,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                         }`}
                       >
                         {content}
-                      </PmLinkButton>
+                      </LinkButton>
                     ) : (
-                      <PmButton isDisabled className={`${navItemClass} [--button-bg:transparent] ${inactiveClass}`}>
+                      <Button isDisabled className={`${navItemClass} [--button-bg:transparent] ${inactiveClass}`}>
                         {content}
-                      </PmButton>
+                      </Button>
                     )}
-                  </li>
+                  </li> : null
                 );
               })}
             </ul>
@@ -181,10 +182,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="flex-1" />
 
-      <PmButton
+      <Button
         isDisabled
         aria-label={me ? `Account: ${fullName || contact}` : "Account"}
-        className={`h-auto w-full shrink-0 justify-start gap-3 rounded-xl border border-border-default px-2.5 py-[9px] md:h-auto [--button-bg:var(--color-surface-raised)] [--button-fg:var(--color-text-primary)] ${inactiveClass} ${manrope.className}`}
+        className={`h-auto w-full shrink-0 justify-start gap-3 rounded-xl border border-border-default px-2.5 py-[9px] md:h-auto [--button-bg:var(--color-surface-raised)] [--button-fg:var(--color-text-primary)] ${inactiveClass}`}
       >
         {me ? (
           <>
@@ -204,15 +205,15 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </>
         ) : (
           <>
-            <PmSkeleton className="size-8 shrink-0 rounded-full" />
+            <Skeleton className="size-8 shrink-0 rounded-full" />
             <span className="flex flex-1 flex-col gap-2 py-1">
-              <PmSkeleton className="h-3.5 w-24 rounded-md" />
-              <PmSkeleton className="h-3 w-32 rounded-md" />
+              <Skeleton className="h-3.5 w-24 rounded-md" />
+              <Skeleton className="h-3 w-32 rounded-md" />
             </span>
           </>
         )}
         <UpDown className="m-0 h-[33px] w-4 shrink-0" />
-      </PmButton>
+      </Button>
 
       <SignOutButton />
     </div>

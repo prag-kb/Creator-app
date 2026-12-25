@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { PmButton } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { ChevronDown, VerificationBadge } from "@/components/icons";
 import { DEMO_SITE } from "@/constants/demoContent";
 import { accentButtonClass, outlineButtonClass, siteCardClass } from "@/styles/site";
@@ -36,13 +36,13 @@ export function ProfileColumn({ avatarSrc }: { avatarSrc: string }) {
           </p>
 
           <div className="mt-5 flex w-full gap-3">
-            <PmButton className={`h-10 flex-1 rounded-lg text-sm font-semibold ${accentButtonClass}`}>
+            <Button className={`h-10 flex-1 rounded-lg text-sm font-semibold ${accentButtonClass}`}>
               Send Enquiry
-            </PmButton>
-            <PmButton className={`h-10 flex-1 gap-1.5 rounded-lg text-sm font-semibold ${outlineButtonClass}`}>
+            </Button>
+            <Button className={`h-10 flex-1 gap-1.5 rounded-lg text-sm font-semibold ${outlineButtonClass}`}>
               Connect
               <ChevronDown className="size-3" />
-            </PmButton>
+            </Button>
           </div>
         </div>
       </section>

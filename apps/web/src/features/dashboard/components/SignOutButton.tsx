@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { logOut } from "@/api/authApi";
 import { ErrorText } from "@/components/shared/ErrorText";
-import { PmButton } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { ROUTES } from "@/lib/routes";
 
 export function SignOutButton() {
@@ -28,9 +28,9 @@ export function SignOutButton() {
   return (
     <div>
       {error && <ErrorText announce>{error}</ErrorText>}
-      <PmButton variant="outline" isPending={isLoading} onPress={handleSignOut} className="w-full">
+      <Button variant="outline" isPending={isLoading} onPress={handleSignOut} className="w-full">
         Sign out
-      </PmButton>
+      </Button>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { PmButton } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { ImagePlaceholder, Pin } from "@/components/icons";
 import { DEMO_SITE, type DemoPost } from "@/constants/demoContent";
 import { outlineButtonClass } from "@/styles/site";
@@ -70,7 +70,7 @@ export function FeedColumn() {
     <div>
       <div className="flex gap-2">
         {DEMO_SITE.feedFilters.map((filter, index) => (
-          <PmButton
+          <Button
             key={filter}
             className={`h-8 rounded-full px-4 text-[13px] font-medium ${
               index === 0
@@ -79,7 +79,7 @@ export function FeedColumn() {
             }`}
           >
             {filter}
-          </PmButton>
+          </Button>
         ))}
       </div>
 

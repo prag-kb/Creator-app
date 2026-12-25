@@ -4,7 +4,7 @@ import { ProductPreview } from "@/features/landing";
 export function OnboardingShell({ children }: { children: ReactNode }) {
   return (
     <>
-      <div inert className="fixed inset-0 grid font-landing">
+      <div inert className="fixed inset-0 grid">
         <ProductPreview />
       </div>
       <div className="fixed inset-0 z-10 overflow-y-auto overscroll-contain scrim">

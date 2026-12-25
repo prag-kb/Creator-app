@@ -40,7 +40,7 @@ test("email sign-up reaches the dashboard", async ({ page }) => {
   await next.click();
 
   await expect(page).toHaveURL(/\/onboarding\/website/);
-  await expect(page.getByText(`creators.app/${username}`).first()).toBeVisible();
+  await expect(page.getByText(`creatorapp.link/${username}`).first()).toBeVisible();
   await page.getByRole("button", { name: "Complete Building the Website" }).click();
   await expect(page).toHaveURL(/\/bookings$/);
 });

@@ -3,11 +3,11 @@
 import { useState } from "react";
 import moment from "moment";
 import {
-  PmButton,
-  PmCheckbox,
-  PmListBox,
-  PmPopover,
-  PmSelect,
+  Button,
+  Checkbox,
+  ListBox,
+  Popover,
+  Select,
 } from "@/components/ui";
 import { Check, ChevronDown, Shield } from "@/components/icons";
 import { formatHoursRange, formatTimeOfDay } from "@/lib/callTime";
@@ -29,11 +29,11 @@ const TIMES: TimeOfDay[] = Array.from({ length: 48 }, (_, index) =>
 );
 
 const copyButtonClass =
-  "h-auto min-w-0 rounded-none px-0 text-xs font-medium text-[#8a8a96] [--button-bg:transparent] [--button-bg-hover:transparent] [--button-bg-pressed:transparent] aria-expanded:font-semibold aria-expanded:text-[#18171d] disabled:opacity-100";
+  "h-auto min-w-0 rounded-none px-0 text-xs font-medium text-text-tertiary [--button-bg:transparent] [--button-bg-hover:transparent] [--button-bg-pressed:transparent] aria-expanded:font-semibold aria-expanded:text-action-dark disabled:opacity-100";
 const squareButtonClass =
   "min-w-0 rounded-lg border border-border-default p-0 font-medium text-text-primary [--button-bg:transparent] [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)]";
 const darkButtonClass =
-  "[--button-bg:#18171d] [--button-bg-hover:var(--color-action-dark-hover)] [--button-bg-pressed:var(--color-action-dark-hover)] [--button-fg:white] disabled:opacity-100 disabled:[--button-bg:#eceae7] disabled:[--button-fg:#a09fa8]";
+  "[--button-bg:var(--color-action-dark)] [--button-bg-hover:var(--color-action-dark-hover)] [--button-bg-pressed:var(--color-action-dark-hover)] [--button-fg:white] disabled:opacity-100 disabled:[--button-bg:#eceae7] disabled:[--button-fg:#a09fa8]";
 const warmBorderClass = "border-[#e6e3de]";
 const TIME_ROW_STEP = 33;
 
@@ -138,7 +138,7 @@ export function WeeklyHours({
   return (
     <section className="@container flex flex-col gap-[18px] rounded-[14px] border border-border-default p-4 sm:p-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-base leading-[21px] font-semibold text-[#18171d]">
+        <h2 className="text-base leading-[21px] font-semibold text-action-dark">
           Weekly hours
         </h2>
         <p className="text-[13px] leading-[18px] text-text-secondary">
@@ -158,37 +158,36 @@ export function WeeklyHours({
               key={day}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-3 @lg:grid-cols-[136px_minmax(0,1fr)_auto]"
             >
-              <PmCheckbox
+              <Checkbox
                 isSelected={isOn}
                 onChange={(checked) => toggleDay(day, checked)}
-                className="[--accent-hover:#18171d] [--accent:#18171d]"
               >
-                <PmCheckbox.Content className="gap-4">
-                  <PmCheckbox.Control
+                <Checkbox.Content className="gap-4">
+                  <Checkbox.Control
                     className={`size-5 rounded-[5px] shadow-none ${isOn ? "" : "border-[1.5px] border-border-strong"}`}
                   >
-                    <PmCheckbox.Indicator className="size-[13px] text-white">
+                    <Checkbox.Indicator className="size-[13px] text-white">
                       <Check className="size-[13px]" />
-                    </PmCheckbox.Indicator>
-                  </PmCheckbox.Control>
+                    </Checkbox.Indicator>
+                  </Checkbox.Control>
                   <span
-                    className={`w-[100px] text-sm leading-[18px] ${isOn ? "font-semibold text-[#18171d]" : "font-medium text-[#8a8a96]"}`}
+                    className={`w-[100px] text-sm leading-[18px] ${isOn ? "font-semibold text-action-dark" : "font-medium text-text-tertiary"}`}
                   >
                     {moment.weekdays(day)}
                   </span>
-                </PmCheckbox.Content>
-              </PmCheckbox>
+                </Checkbox.Content>
+              </Checkbox>
 
               <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 @lg:col-span-1 @lg:col-start-2 @lg:row-start-1">
                 {!isOn && (
-                  <span className="text-[13px] leading-[17px] text-[#8a8a96]">
+                  <span className="text-[13px] leading-[17px] text-text-tertiary">
                     Unavailable
                   </span>
                 )}
                 {ranges.map((range) => (
                   <span
                     key={range.start}
-                    className="rounded-lg border border-border-strong bg-white px-3 py-[7px] text-[13px] leading-[17px] font-medium whitespace-nowrap text-[#18171d]"
+                    className="rounded-lg border border-border-strong bg-white px-3 py-[7px] text-[13px] leading-[17px] font-medium whitespace-nowrap text-action-dark"
                   >
                     {formatHoursRange(range)}
                   </span>
@@ -203,7 +202,7 @@ export function WeeklyHours({
                   />
                 ) : (
                   ranges.length > 0 && (
-                    <PmButton
+                    <Button
                       isIconOnly
                       aria-label={`Add hours on ${moment.weekdays(day)}`}
                       isDisabled={!suggestRange(ranges)}
@@ -211,7 +210,7 @@ export function WeeklyHours({
                       className={`size-[30px] text-base ${squareButtonClass}`}
                     >
                       +
-                    </PmButton>
+                    </Button>
                   )
                 )}
               </div>
@@ -233,7 +232,7 @@ export function WeeklyHours({
         })}
       </ul>
 
-      <p className="flex gap-2.5 rounded-[10px] bg-[#f5f6f9] px-3.5 py-3 text-xs leading-[18px] text-text-primary">
+      <p className="flex gap-2.5 rounded-[10px] bg-coral-light px-3.5 py-3 text-xs leading-[18px] text-text-primary">
         <Shield className="size-3.5 shrink-0" />
         Changes to your hours only apply to new bookings — calls already booked
         won’t change. Every request needs your approval, and unanswered requests
@@ -284,7 +283,7 @@ function AddHoursEditor({
         dayRanges={dayRanges}
         onChange={(end) => onChange({ start: value.start, end })}
       />
-      <PmButton
+      <Button
         isIconOnly
         aria-label="Add these hours"
         isDisabled={!isValid}
@@ -292,15 +291,15 @@ function AddHoursEditor({
         className={`size-7 min-w-0 rounded-lg p-0 ${darkButtonClass}`}
       >
         <Check className="size-3.5" />
-      </PmButton>
-      <PmButton
+      </Button>
+      <Button
         isIconOnly
         aria-label="Cancel"
         onPress={onCancel}
         className={`size-7 min-w-0 rounded-lg border p-0 text-[11px] font-medium text-text-secondary [--button-bg-hover:white] [--button-bg-pressed:white] [--button-bg:transparent] ${warmBorderClass}`}
       >
         ✕
-      </PmButton>
+      </Button>
     </div>
   );
 }
@@ -330,39 +329,39 @@ function TimeSelect({
   }
 
   return (
-    <PmSelect
+    <Select
       aria-label={label}
       value={value}
       onChange={(key) => key !== null && onChange(String(key))}
       disabledKeys={times.filter((time) => isInUse(time, dayRanges))}
       className="group/time w-[92px]"
     >
-      <PmSelect.Trigger
-        className={`h-[33px] min-h-0 w-full items-center gap-1.5 rounded-lg border bg-white px-2.5 py-0 text-[13px] font-medium text-[#18171d] shadow-none group-data-[open=true]/time:h-[34px] group-data-[open=true]/time:border-[1.5px] group-data-[open=true]/time:border-[#18171d] ${warmBorderClass}`}
+      <Select.Trigger
+        className={`h-[33px] min-h-0 w-full items-center gap-1.5 rounded-lg border bg-white px-2.5 py-0 text-[13px] font-medium text-action-dark shadow-none group-data-[open=true]/time:h-[34px] group-data-[open=true]/time:border-[1.5px] group-data-[open=true]/time:border-action-dark ${warmBorderClass}`}
       >
-        <PmSelect.Value className="flex-1 text-start text-[13px] leading-[17px]">
+        <Select.Value className="flex-1 text-start text-[13px] leading-[17px]">
           {formatTimeOfDay(value)}
-        </PmSelect.Value>
-        <PmSelect.Indicator className="static m-0 size-[11px] rotate-0 text-text-secondary data-[open=true]:rotate-0">
+        </Select.Value>
+        <Select.Indicator className="static m-0 size-[11px] rotate-0 text-text-secondary data-[open=true]:rotate-0">
           <ChevronDown className="size-[11px]" />
-        </PmSelect.Indicator>
-      </PmSelect.Trigger>
-      <PmSelect.Popover
+        </Select.Indicator>
+      </Select.Trigger>
+      <Select.Popover
         placement="bottom start"
         offset={45}
         className={`w-[190px] min-w-0 rounded-[10px] border bg-white px-1.5 pt-1.5 pb-2.5 shadow-[0_8px_24px_rgb(0_0_0/0.14)] ${warmBorderClass}`}
       >
-        <PmListBox
+        <ListBox
           ref={scrollToChosen}
           aria-label={label}
           className="max-h-[196px] overflow-y-auto p-0 [&>*+*]:mt-0.5"
         >
           {times.map((time) => (
-            <PmListBox.Item
+            <ListBox.Item
               key={time}
               id={time}
               textValue={formatTimeOfDay(time)}
-              className="h-[31px] min-h-0 gap-0 rounded-md px-2.5 py-[7px] text-[13px] leading-[17px] font-normal text-[#18171d] hover:bg-[#f3f2f0] data-[disabled=true]:opacity-100 data-[focused=true]:bg-[#f3f2f0] data-[selected=true]:bg-[#f3f2f0] data-[selected=true]:font-semibold"
+              className="h-[31px] min-h-0 gap-0 rounded-md px-2.5 py-[7px] text-[13px] leading-[17px] font-normal text-action-dark hover:bg-[#f3f2f0] data-[disabled=true]:opacity-100 data-[focused=true]:bg-[#f3f2f0] data-[selected=true]:bg-[#f3f2f0] data-[selected=true]:font-semibold"
             >
               {({ isSelected, isDisabled }) => (
                 <>
@@ -376,19 +375,19 @@ function TimeSelect({
                       In use
                     </span>
                   )}
-                  {isSelected && <Check className="size-3 text-[#18171d]" />}
+                  {isSelected && <Check className="size-3 text-action-dark" />}
                 </>
               )}
-            </PmListBox.Item>
+            </ListBox.Item>
           ))}
-        </PmListBox>
+        </ListBox>
         <p
-          className={`mt-0.5 border-t pt-0.5 text-[11px] leading-[14px] text-[#8a8a96] ${warmBorderClass}`}
+          className={`mt-0.5 border-t pt-0.5 text-[11px] leading-[14px] text-text-tertiary ${warmBorderClass}`}
         >
           Times already in your hours are greyed out.
         </p>
-      </PmSelect.Popover>
-    </PmSelect>
+      </Select.Popover>
+    </Select>
   );
 }
 
@@ -408,28 +407,28 @@ function CopyHours({
   onCopy,
 }: CopyHoursProps) {
   return (
-    <PmPopover isOpen={isOpen} onOpenChange={onOpenChange}>
-      <PmButton
+    <Popover isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Button
         isDisabled={weekly[day].length === 0}
         className={copyButtonClass}
       >
         Copy
-      </PmButton>
-      <PmPopover.Content
+      </Button>
+      <Popover.Content
         placement="bottom end"
         offset={47}
         className={`w-[280px] max-w-[calc(100vw-32px)] overflow-y-auto overscroll-contain rounded-xl border bg-white p-0 shadow-[0_8px_24px_rgb(0_0_0/0.16)] ${warmBorderClass}`}
       >
-        <PmPopover.Dialog className="p-4 outline-none">
+        <Popover.Dialog className="p-4 outline-none">
           <CopyHoursForm
             day={day}
             weekly={weekly}
             onCancel={() => onOpenChange(false)}
             onCopy={onCopy}
           />
-        </PmPopover.Dialog>
-      </PmPopover.Content>
-    </PmPopover>
+        </Popover.Dialog>
+      </Popover.Content>
+    </Popover>
   );
 }
 
@@ -464,9 +463,9 @@ function CopyHoursForm({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <PmPopover.Heading className="text-sm leading-[18px] font-semibold text-[#18171d]">
+      <Popover.Heading className="text-sm leading-[18px] font-semibold text-action-dark">
         Copy {moment.weekdays(day)}’s hours to
-      </PmPopover.Heading>
+      </Popover.Heading>
       <p className="text-xs leading-4 text-text-secondary">
         {source.map(formatHoursRange).join(", ")}
       </p>
@@ -483,7 +482,7 @@ function CopyHoursForm({
         const isPicked = picked.includes(target);
         const isTicked = isMatching || isPicked;
         return (
-          <PmCheckbox
+          <Checkbox
             key={target}
             isSelected={isTicked}
             isDisabled={isMatching}
@@ -494,56 +493,56 @@ function CopyHoursForm({
                   : current.filter((item) => item !== target),
               )
             }
-            className={`data-[disabled=true]:opacity-100 ${isMatching ? "[--accent:#f3f2f0]" : "[--accent-hover:#18171d] [--accent:#18171d]"}`}
+            className={`data-[disabled=true]:opacity-100 ${isMatching ? "[--accent:#f3f2f0]" : ""}`}
           >
-            <PmCheckbox.Content className="w-full gap-2.5 py-1">
-              <PmCheckbox.Control
+            <Checkbox.Content className="w-full gap-2.5 py-1">
+              <Checkbox.Control
                 className={`size-[18px] rounded-[5px] shadow-none ${isTicked && !isMatching ? "" : "border border-border-strong"}`}
               >
-                <PmCheckbox.Indicator
+                <Checkbox.Indicator
                   className={`size-3 ${isMatching ? "text-[#bebdc4]" : "text-white"}`}
                 >
                   <Check className="size-3" />
-                </PmCheckbox.Indicator>
-              </PmCheckbox.Control>
+                </Checkbox.Indicator>
+              </Checkbox.Control>
               <span
-                className={`flex-1 text-[13px] leading-[17px] font-medium ${isMatching ? "text-[#8a8a96]" : "text-text-primary"}`}
+                className={`flex-1 text-[13px] leading-[17px] font-medium ${isMatching ? "text-text-tertiary" : "text-text-primary"}`}
               >
                 {moment.weekdays(target)}
               </span>
               {isMatching ? (
-                <span className="text-[11px] font-medium text-[#8a8a96]">
+                <span className="text-[11px] font-medium text-text-tertiary">
                   Same hours
                 </span>
               ) : (
                 weekly[target].length === 0 && (
-                  <span className="text-[11px] font-medium text-[#8a8a96]">
+                  <span className="text-[11px] font-medium text-text-tertiary">
                     Turns it on
                   </span>
                 )
               )}
-            </PmCheckbox.Content>
-          </PmCheckbox>
+            </Checkbox.Content>
+          </Checkbox>
         );
       })}
 
-      <p className="text-[11px] leading-[14px] text-[#8a8a96]">
+      <p className="text-[11px] leading-[14px] text-text-tertiary">
         Replaces the hours on the days you pick.
       </p>
       <div className="flex justify-end gap-2">
-        <PmButton
+        <Button
           onPress={onCancel}
-          className={`h-[35px] rounded-[10px] border px-3.5 text-[13px] font-semibold [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)] [--button-bg:white] [--button-fg:#18171d] ${warmBorderClass}`}
+          className={`h-[35px] rounded-[10px] border px-3.5 text-[13px] font-semibold [--button-bg-hover:var(--color-surface-muted)] [--button-bg-pressed:var(--color-surface-muted)] [--button-bg:white] [--button-fg:var(--color-action-dark)] ${warmBorderClass}`}
         >
           Cancel
-        </PmButton>
-        <PmButton
+        </Button>
+        <Button
           isDisabled={picked.length === 0}
           onPress={() => onCopy(picked)}
           className={`h-[33px] rounded-[10px] px-3.5 text-[13px] font-semibold ${darkButtonClass}`}
         >
           {copyLabel}
-        </PmButton>
+        </Button>
       </div>
     </div>
   );

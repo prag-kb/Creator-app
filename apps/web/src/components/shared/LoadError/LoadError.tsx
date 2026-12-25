@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PmButton } from "@/components/ui";
+import { Button } from "@/components/ui";
 
 type LoadErrorProps = {
   message: string;
@@ -21,9 +21,9 @@ export function LoadError({ message, onRetry }: LoadErrorProps) {
   return (
     <div role="alert" className="col-span-full grid justify-items-center gap-4 px-4 py-20 text-center">
       <p className="text-sm text-text-primary">{message}</p>
-      <PmButton variant="outline" isPending={isLoading} onPress={handleRetry}>
+      <Button variant="outline" isPending={isLoading} onPress={handleRetry}>
         Try again
-      </PmButton>
+      </Button>
     </div>
   );
 }

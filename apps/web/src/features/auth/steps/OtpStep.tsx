@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { PM_OTP_DIGITS_ONLY, PmButton, PmInputOTP } from "@/components/ui";
+import { REGEXP_ONLY_DIGITS, Button, InputOTP } from "@/components/ui";
 import { ErrorText } from "@/components/shared/ErrorText";
 import { useCountdown } from "@/hooks/useCountdown";
 import { sendOtp, verifyOtp } from "@/api/authApi";
@@ -66,10 +66,10 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
       />
 
       <form noValidate onSubmit={handleSubmit} className="mt-6">
-        <PmInputOTP
+        <InputOTP
           aria-label="Verification code"
           maxLength={OTP_LENGTH}
-          pattern={PM_OTP_DIGITS_ONLY}
+          pattern={REGEXP_ONLY_DIGITS}
           inputMode="numeric"
           autoComplete="one-time-code"
           autoFocus
@@ -80,16 +80,16 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
           }}
           isInvalid={isInvalid}
         >
-          <PmInputOTP.Group className="w-full gap-2 sm:gap-6">
+          <InputOTP.Group className="w-full gap-2 sm:gap-6">
             {SLOT_INDEXES.map((index) => (
-              <PmInputOTP.Slot
+              <InputOTP.Slot
                 key={index}
                 index={index}
                 className="h-14 rounded-[10px] text-text-primary data-[invalid=true]:text-danger"
               />
             ))}
-          </PmInputOTP.Group>
-        </PmInputOTP>
+          </InputOTP.Group>
+        </InputOTP>
 
         {isInvalid && (
           <ErrorText announce className="mt-3 justify-center">
@@ -99,17 +99,17 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
 
         <p className="mt-5 text-center text-xs leading-5 text-text-secondary">
           Didn&apos;t get a code?{" "}
-          <PmButton
+          <Button
             variant="ghost"
             isDisabled={!countdown.isDone || isResending}
             onPress={handleResend}
             className="inline-flex h-auto min-w-0 px-0 align-baseline text-xs font-semibold text-text-primary [--button-bg-hover:transparent] hover:underline disabled:opacity-100 disabled:hover:no-underline md:h-auto"
           >
             {countdown.isDone ? "Resend" : `Resend in ${countdown.label}`}
-          </PmButton>
+          </Button>
         </p>
 
-        <PmButton
+        <Button
           type="submit"
           fullWidth
           isDisabled={!isComplete}
@@ -117,7 +117,7 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
           className={`mt-6 ${authPrimaryButtonClass}`}
         >
           Verify
-        </PmButton>
+        </Button>
       </form>
     </div>
   );

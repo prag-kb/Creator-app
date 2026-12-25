@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PmButton, PmModal, PmSlider } from "@/components/ui";
+import { Button, Modal, Slider } from "@/components/ui";
 import { BigZoom, SmallZoom, Warning } from "@/components/icons";
 import { ImageCropper, type ImageCropArea } from "@/components/shared/ImageCropper";
 import { primaryButtonClass } from "@/styles/classes";
@@ -28,7 +28,7 @@ type CropPhotoModalProps = {
 
 export function CropPhotoModal({ photo, onCancel, onSave }: CropPhotoModalProps) {
   return (
-    <PmModal.Backdrop
+    <Modal.Backdrop
       isOpen={photo !== null}
       onOpenChange={(isOpen) => {
         if (!isOpen) onCancel();
@@ -37,16 +37,16 @@ export function CropPhotoModal({ photo, onCancel, onSave }: CropPhotoModalProps)
       variant="transparent"
       className="bg-transparent"
     >
-      <PmModal.Container
+      <Modal.Container
         placement="center"
         scroll="outside"
         className="group/modal sm:p-6 data-[entering=true]:[animation-name:heroui-overlay-fade-in]"
       >
-        <PmModal.Dialog className="surface-card w-full overflow-hidden p-0 group-data-[entering=true]/modal:[animation:heroui-overlay-enter-105_250ms_var(--ease-out-quad)] motion-reduce:animate-none sm:w-[440px] sm:max-w-none">
+        <Modal.Dialog className="surface-card w-full overflow-hidden p-0 group-data-[entering=true]/modal:[animation:heroui-overlay-enter-105_250ms_var(--ease-out-quad)] motion-reduce:animate-none sm:w-[440px] sm:max-w-none">
           {photo && <CropPhotoContent key={photo.url} photo={photo} onCancel={onCancel} onSave={onSave} />}
-        </PmModal.Dialog>
-      </PmModal.Container>
-    </PmModal.Backdrop>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }
 
@@ -91,9 +91,9 @@ function CropPhotoContent({
   if (hasFailed && cropped) {
     return (
       <div className="px-6 pt-8 pb-8 sm:px-8">
-        <PmModal.Heading className="text-center text-[22px] leading-7 font-semibold text-text-primary">
+        <Modal.Heading className="text-center text-[22px] leading-7 font-semibold text-text-primary">
           {PROFILE_MESSAGES.uploadFailedTitle}
-        </PmModal.Heading>
+        </Modal.Heading>
         <p className="mx-auto mt-4 max-w-[340px] text-center text-xs leading-[18px] text-text-secondary">
           {PROFILE_MESSAGES.uploadFailedBody}
         </p>
@@ -109,16 +109,16 @@ function CropPhotoContent({
         </div>
 
         <div className="mt-6 flex gap-3">
-          <PmButton variant="ghost" onPress={onCancel} className={cancelButtonClass}>
+          <Button variant="ghost" onPress={onCancel} className={cancelButtonClass}>
             Cancel
-          </PmButton>
-          <PmButton
+          </Button>
+          <Button
             isPending={isLoading}
             onPress={() => send(cropped)}
             className={`flex-1 ${primaryButtonClass}`}
           >
             Try Again
-          </PmButton>
+          </Button>
         </div>
       </div>
     );
@@ -126,9 +126,9 @@ function CropPhotoContent({
 
   return (
     <div className="px-6 pt-8 pb-8 sm:px-8">
-      <PmModal.Heading className="text-center text-[22px] leading-7 font-semibold text-text-primary">
+      <Modal.Heading className="text-center text-[22px] leading-7 font-semibold text-text-primary">
         Crop your photo
-      </PmModal.Heading>
+      </Modal.Heading>
       <p className="mx-auto mt-4 max-w-[340px] text-center text-xs leading-[18px] text-text-secondary">
         For best results, use a PNG or JPG image at least 300 × 300px.
       </p>
@@ -144,7 +144,7 @@ function CropPhotoContent({
       />
 
       <div className="mt-5 flex items-center gap-3">
-        <PmButton
+        <Button
           isIconOnly
           variant="ghost"
           aria-label="Zoom out"
@@ -152,8 +152,8 @@ function CropPhotoContent({
           className="size-5 min-w-0 text-text-primary [--button-bg-hover:transparent] md:size-5"
         >
           <SmallZoom className="size-4" />
-        </PmButton>
-        <PmSlider
+        </Button>
+        <Slider
           aria-label="Zoom"
           minValue={MIN_ZOOM}
           maxValue={MAX_ZOOM}
@@ -162,12 +162,12 @@ function CropPhotoContent({
           onChange={(value) => setZoom(Array.isArray(value) ? value[0] : value)}
           className="flex-1"
         >
-          <PmSlider.Track className="h-3.5 rounded-full border-0 bg-transparent before:absolute before:inset-x-0 before:top-1/2 before:h-1 before:-translate-y-1/2 before:rounded-full before:bg-slider-track">
-            <PmSlider.Fill className="bg-transparent" />
-            <PmSlider.Thumb className="size-3.5 rounded-full bg-slider-thumb after:hidden" />
-          </PmSlider.Track>
-        </PmSlider>
-        <PmButton
+          <Slider.Track className="h-3.5 rounded-full border-0 bg-transparent before:absolute before:inset-x-0 before:top-1/2 before:h-1 before:-translate-y-1/2 before:rounded-full before:bg-slider-track">
+            <Slider.Fill className="bg-transparent" />
+            <Slider.Thumb className="size-3.5 rounded-full bg-slider-thumb after:hidden" />
+          </Slider.Track>
+        </Slider>
+        <Button
           isIconOnly
           variant="ghost"
           aria-label="Zoom in"
@@ -175,21 +175,21 @@ function CropPhotoContent({
           className="size-5 min-w-0 text-text-primary [--button-bg-hover:transparent] md:size-5"
         >
           <BigZoom className="size-5" />
-        </PmButton>
+        </Button>
       </div>
 
       <div className="mt-6 flex gap-3">
-        <PmButton variant="ghost" onPress={onCancel} className={cancelButtonClass}>
+        <Button variant="ghost" onPress={onCancel} className={cancelButtonClass}>
           Cancel
-        </PmButton>
-        <PmButton
+        </Button>
+        <Button
           isDisabled={!area}
           isPending={isLoading}
           onPress={handleSave}
           className={`flex-1 ${primaryButtonClass}`}
         >
           Save Photo
-        </PmButton>
+        </Button>
       </div>
     </div>
   );

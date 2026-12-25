@@ -1,4 +1,4 @@
-import { PmSkeleton } from "@/components/ui";
+import { Skeleton } from "@/components/ui";
 
 export function ProfileFormSkeleton() {
   return (
@@ -8,22 +8,22 @@ export function ProfileFormSkeleton() {
     >
       <span className="sr-only">Loading your profile…</span>
       <div className="flex flex-col items-center">
-        <PmSkeleton className="mt-1.5 h-7 w-56 rounded-md" />
-        <PmSkeleton className="mt-6 h-4 w-44 rounded-md" />
-        <PmSkeleton className="mt-6 size-[90px] rounded-full" />
+        <Skeleton className="mt-1.5 h-7 w-56 rounded-md" />
+        <Skeleton className="mt-6 h-4 w-44 rounded-md" />
+        <Skeleton className="mt-6 size-[90px] rounded-full" />
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3">
         {[0, 1].map((column) => (
           <div key={column}>
-            <PmSkeleton className="h-4 w-16 rounded-md" />
-            <PmSkeleton className="mt-2 h-[52px] w-full rounded-[10px]" />
+            <Skeleton className="h-4 w-16 rounded-md" />
+            <Skeleton className="mt-2 h-[52px] w-full rounded-[10px]" />
           </div>
         ))}
       </div>
-      <PmSkeleton className="mt-6 h-4 w-16 rounded-md" />
-      <PmSkeleton className="mt-2 h-[52px] w-full rounded-[10px]" />
-      <PmSkeleton className="mx-auto mt-8 h-4 w-36 rounded-md" />
-      <PmSkeleton className="mt-5 h-12 w-full rounded-[10px]" />
+      <Skeleton className="mt-6 h-4 w-16 rounded-md" />
+      <Skeleton className="mt-2 h-[52px] w-full rounded-[10px]" />
+      <Skeleton className="mx-auto mt-8 h-4 w-36 rounded-md" />
+      <Skeleton className="mt-5 h-12 w-full rounded-[10px]" />
     </main>
   );
 }

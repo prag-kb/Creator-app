@@ -2,15 +2,14 @@
 @import "@heroui/styles";
 
 @theme inline {
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-landing: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme static {
-  --color-text-primary: #353241;
-  --color-text-secondary: #5f5f69;
-  --color-text-tertiary: #6c6c77;
-  --color-text-placeholder: #6c6c77;
+  --color-text-primary: var(--color-cocoa);
+  --color-text-secondary: var(--color-cocoa-muted);
+  --color-text-tertiary: #7a655c;
+  --color-text-placeholder: #7a655c;
   --color-text-disabled: #c9c6c1;
   --color-text-error: #9c2226;
   --color-text-inverse: #ffffff;
@@ -27,20 +26,20 @@
   --color-border-strong: #d8d5cf;
   --color-border-disabled: #f0eeeb;
   --color-border-error: #e5484d;
-  --color-border-focus: #592eff;
+  --color-border-focus: var(--color-coral);
 
-  --color-action-primary: #592eff;
-  --color-action-primary-hover: #3f1fd1;
-  --color-action-primary-disabled: #e4def0;
-  --color-action-dark: #18171d;
-  --color-action-dark-hover: #2d2c34;
+  --color-action-primary: var(--color-coral-dark);
+  --color-action-primary-hover: #a32e13;
+  --color-action-primary-disabled: var(--color-coral-soft);
+  --color-action-dark: var(--color-cocoa);
+  --color-action-dark-hover: #3d2a23;
   --color-action-secondary: #fafaf8;
   --color-action-secondary-hover: #ffffff;
   --color-action-secondary-pressed: #f3f2f0;
-  --color-brand: #592eff;
+  --color-brand: var(--color-coral);
 
-  --color-icon-primary: #353241;
-  --color-icon-secondary: #5f5f69;
+  --color-icon-primary: var(--color-cocoa);
+  --color-icon-secondary: var(--color-cocoa-muted);
   --color-icon-error: #e5484d;
 
   --color-slider-track: #e2e0e6;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { PmButton } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { requestPasswordReset } from "@/api/authApi";
 import { AuthCardHeader } from "../components/AuthCardHeader";
 import { authPrimaryButtonClass } from "@/styles/auth";
@@ -57,25 +57,25 @@ export function ResetPasswordStep(props: ResetPasswordStepProps) {
 
       {props.stage === "request" ? (
         <form noValidate onSubmit={handleRequest} className="mt-6">
-          <PmButton type="submit" fullWidth isPending={isSending} className={authPrimaryButtonClass}>
+          <Button type="submit" fullWidth isPending={isSending} className={authPrimaryButtonClass}>
             Send Reset Link
-          </PmButton>
+          </Button>
         </form>
       ) : (
         <>
-          <PmButton fullWidth onPress={props.onBackToLogIn} className={`mt-6 ${authPrimaryButtonClass}`}>
+          <Button fullWidth onPress={props.onBackToLogIn} className={`mt-6 ${authPrimaryButtonClass}`}>
             Back to Log In
-          </PmButton>
+          </Button>
           <p className="mt-5 text-xs leading-5 text-text-secondary">
             Didn&apos;t get it?{" "}
-            <PmButton
+            <Button
               variant="ghost"
               isDisabled={isSending}
               onPress={() => void sendLink()}
               className="inline-flex h-auto min-w-0 px-0 align-baseline text-xs font-semibold text-text-primary [--button-bg-hover:transparent] hover:underline md:h-auto"
             >
               Resend link
-            </PmButton>
+            </Button>
           </p>
         </>
       )}

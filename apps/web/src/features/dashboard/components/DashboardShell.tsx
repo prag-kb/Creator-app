@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { PmButton, PmDrawer } from "@/components/ui";
+import { AppLogo } from "@/components/shared/AppLogo";
+import { Button, Drawer } from "@/components/ui";
 import { CallAlerts } from "@/features/bookings";
 import { Sidebar } from "./Sidebar";
 
@@ -19,16 +20,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh bg-white">
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[266px] border-r border-[#c0bebc] lg:block">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[266px] border-r border-border-default lg:block">
         <Sidebar />
       </aside>
 
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border-default bg-[#f5f6f9] px-4 sm:px-6 lg:hidden">
-        <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-6 shrink-0 rounded-md bg-action-dark" />
-          <span className="text-base leading-6 font-semibold text-text-primary">Creators.app</span>
-        </div>
-        <PmButton
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border-default bg-coral-light px-4 sm:px-6 lg:hidden">
+        <AppLogo />
+        <Button
           isIconOnly
           aria-label="Open menu"
           onPress={() => setMenuOpen(true)}
@@ -37,16 +35,16 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <span aria-hidden="true" className="h-0.5 w-[18px] rounded-full bg-current" />
           <span aria-hidden="true" className="h-0.5 w-[18px] rounded-full bg-current" />
           <span aria-hidden="true" className="h-0.5 w-[18px] rounded-full bg-current" />
-        </PmButton>
+        </Button>
       </header>
 
-      <PmDrawer.Backdrop isOpen={isMenuOpen} onOpenChange={setMenuOpen} className="lg:hidden">
-        <PmDrawer.Content placement="left">
-          <PmDrawer.Dialog aria-label="Menu" className="w-[266px] max-w-[85vw] bg-[#f5f6f9] p-0 sm:w-[266px]">
+      <Drawer.Backdrop isOpen={isMenuOpen} onOpenChange={setMenuOpen} className="lg:hidden">
+        <Drawer.Content placement="left">
+          <Drawer.Dialog aria-label="Menu" className="w-[266px] max-w-[85vw] bg-coral-light p-0 sm:w-[266px]">
             <Sidebar onNavigate={() => setMenuOpen(false)} />
-          </PmDrawer.Dialog>
-        </PmDrawer.Content>
-      </PmDrawer.Backdrop>
+          </Drawer.Dialog>
+        </Drawer.Content>
+      </Drawer.Backdrop>
 
       <main className="min-w-0 lg:pl-[260px]">{children}</main>
 
