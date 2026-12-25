@@ -61,7 +61,7 @@ export function SignInForm() {
 
   return (
     <form
-      className="flex flex-col gap-3"
+      className="grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         handleSubmit();

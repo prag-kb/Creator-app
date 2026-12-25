@@ -23,11 +23,11 @@ export function ProductPreview() {
     <div
       role="img"
       aria-label="The bookings page with an AI assistant"
-      className="h-[350px] overflow-hidden bg-coral pt-7 pl-6 text-sm text-cocoa lg:h-auto lg:min-h-[800px] lg:pt-18 lg:pl-18"
+      className="h-[350px] overflow-hidden bg-coral pt-7 pr-6 text-sm text-cocoa lg:h-auto lg:min-h-[800px] lg:pt-18 lg:pr-18"
     >
-      <div className="flex h-full rounded-tl-2xl bg-white shadow-[-14px_14px_0_var(--color-coral-dark)]">
+      <div className="grid h-full rounded-tr-2xl bg-white shadow-[14px_14px_0_var(--color-coral-dark)] xl:grid-cols-[11rem_1fr]">
         <Menu />
-        <div className="flex flex-1 flex-col gap-3 p-4 lg:p-7 lg:pr-11">
+        <div className="grid content-start gap-3 p-4 lg:p-7">
           <p className="text-xl font-bold lg:text-2xl">Bookings</p>
           <NextCall />
           <p className="lg:mt-2 lg:text-base lg:font-semibold">Needs your response</p>
@@ -41,7 +41,7 @@ export function ProductPreview() {
 
 function Menu() {
   return (
-    <div className="hidden w-44 rounded-tl-2xl bg-coral-light p-3 pt-6 xl:block">
+    <div className="hidden bg-coral-light p-3 pt-6 xl:block">
       {menu.map((item) => (
         <p
           key={item}
@@ -101,24 +101,24 @@ function Avatar({ name, color }: { name: string; color: string }) {
 
 function Assistant() {
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-cocoa p-3 text-white lg:mt-2 lg:p-4">
+    <div className="grid gap-2 rounded-2xl bg-cocoa p-3 text-white lg:mt-2 lg:p-4">
       <p className="flex items-center gap-2 font-semibold">
         <span className="text-lg leading-none text-coral">✦</span> AI assistant
       </p>
 
       {/* Phone message */}
-      <p className="self-end rounded-xl bg-coral px-3 py-2 font-semibold text-cocoa lg:hidden">
+      <p className="justify-self-end rounded-xl bg-coral px-3 py-2 font-semibold text-cocoa lg:hidden">
         Block Sunday for editing
       </p>
-      <p className="self-start rounded-xl bg-white/15 px-3 py-2 lg:hidden">
+      <p className="justify-self-start rounded-xl bg-white/15 px-3 py-2 lg:hidden">
         Done. Sunday 10 Jan is blocked. <u>Undo</u>
       </p>
 
       {/* Computer message */}
-      <p className="hidden self-end rounded-xl bg-coral px-3 py-2 font-semibold text-cocoa lg:-mt-8 lg:block">
+      <p className="hidden justify-self-end rounded-xl bg-coral px-3 py-2 font-semibold text-cocoa lg:-mt-8 lg:block">
         Any meetings this week?
       </p>
-      <p className="hidden self-start rounded-xl bg-white/15 px-3 py-2 lg:block">
+      <p className="hidden justify-self-start rounded-xl bg-white/15 px-3 py-2 lg:block">
         Kabir today at 4 PM. Priya and Rohan are waiting for your reply.
       </p>
     </div>
