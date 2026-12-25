@@ -8,10 +8,9 @@ import { PmButton } from "@/components/ui";
 import { VideoCamera } from "@/components/icons";
 import { getBookingsOverview } from "@/api/bookingsApi";
 import { initialOf } from "@/constants/bookings";
-import { useFetch } from "@/hooks/useFetch";
 import { useNow } from "@/hooks/useNow";
 import { callPhase, modeLabel, timeUntil } from "@/lib/callTime";
-import type { UpcomingCall } from "@creatorapp/shared";
+import type { BookingsOverview, UpcomingCall } from "@creatorapp/shared";
 
 const STORAGE_KEY = "creatorapp.callAlerts.v1";
 const SNOOZE_MIN = 5;
@@ -32,14 +31,25 @@ const primaryButtonClass =
 
 export function CallAlerts() {
   const pathname = usePathname();
-  const { data, execute } = useFetch(getBookingsOverview);
+  const [overview, setOverview] = useState<BookingsOverview | null>(null);
 
+  // Load again on every page change. If the page changes first, ignore the older answer.
   useEffect(() => {
-    void execute();
-  }, [execute, pathname]);
+    let isCurrent = true;
 
-  if (!data?.isSetUp) return null;
-  return <CallAlert upcoming={data.upcoming} />;
+    async function load() {
+      const latest = await getBookingsOverview().catch(() => null);
+      if (isCurrent) setOverview(latest);
+    }
+
+    void load();
+    return () => {
+      isCurrent = false;
+    };
+  }, [pathname]);
+
+  if (!overview?.isSetUp) return null;
+  return <CallAlert upcoming={overview.upcoming} />;
 }
 
 function CallAlert({ upcoming }: { upcoming: UpcomingCall[] }) {

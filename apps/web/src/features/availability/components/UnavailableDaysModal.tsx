@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import moment from "moment";
 import {
   parseDate,
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui";
 import { Calendar, CaretLeft, CaretRight, Warning } from "@/components/icons";
 import { getBookingsOverview } from "@/api/bookingsApi";
-import { useFetch } from "@/hooks/useFetch";
+import { useLoad } from "@/hooks/useLoad";
 import { formatTime, modeLabel } from "@/lib/callTime";
 import { unavailableDaysSchema } from "@creatorapp/shared";
 import type { UnavailableDays } from "@creatorapp/shared";
@@ -81,12 +81,7 @@ function AddUnavailableDaysForm({
   const [focused, setFocused] = useState<CalendarDate>(today);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [note, setNote] = useState("");
-  const { data: overview, execute: loadOverview } =
-    useFetch(getBookingsOverview);
-
-  useEffect(() => {
-    void loadOverview();
-  }, [loadOverview]);
+  const { data: overview } = useLoad(getBookingsOverview);
 
   const isInBlock = (date: DateValue) => {
     const iso = date.toString();

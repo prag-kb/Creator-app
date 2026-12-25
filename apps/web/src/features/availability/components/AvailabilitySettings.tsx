@@ -30,6 +30,7 @@ import {
 import { BOOKING_LINK_DOMAIN } from "@/constants/bookings";
 import { StatusToast } from "@/components/shared/StatusToast";
 import { useFetch } from "@/hooks/useFetch";
+import { useLoad } from "@/hooks/useLoad";
 import { useMe } from "@/hooks/useMe";
 import { ROUTES } from "@/lib/routes";
 import {
@@ -114,23 +115,15 @@ type Dialog = "leave" | "switch-tab" | "add-days" | null;
 export function AvailabilitySettings() {
   const router = useRouter();
   const me = useMe();
-  const { data: loaded, execute: loadAvailability } = useFetch(getAvailability);
+  const { data: saved, setData: setSaved } = useLoad(getAvailability);
   const save = useFetch(saveAvailability);
-  const { data: overview, execute: loadOverview } =
-    useFetch(getBookingsOverview);
-  const [savedLatest, setSavedLatest] = useState<Availability | null>(null);
+  const { data: overview, reload: reloadOverview } = useLoad(getBookingsOverview);
   const [edited, setEdited] = useState<Availability | null>(null);
   const [pending, setPending] = useState<PendingHours | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [showSaved, setShowSaved] = useState(false);
   const [leaveTo, setLeaveTo] = useState<string>(ROUTES.dashboard);
 
-  useEffect(() => {
-    void loadAvailability();
-    void loadOverview();
-  }, [loadAvailability, loadOverview]);
-
-  const saved = savedLatest ?? loaded;
   const draft = edited ?? saved;
   const isDirty =
     pending !== null ||
@@ -148,10 +141,10 @@ export function AvailabilitySettings() {
       weekly: withPendingHours(draft.weekly, pending),
     });
     if (!result.ok) return false;
-    setSavedLatest(result.data);
+    setSaved(result.data);
     setEdited(null);
     setPending(null);
-    void loadOverview();
+    void reloadOverview();
     setShowSaved(true);
     return true;
   }

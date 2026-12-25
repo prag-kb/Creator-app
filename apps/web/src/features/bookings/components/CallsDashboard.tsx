@@ -39,7 +39,7 @@ import {
   type CallPhase,
 } from "@/lib/callTime";
 import { ROUTES } from "@/lib/routes";
-import { acceptRequest, cancelAllUpcoming, getBookingsOverview, undoDecline } from "@/api/bookingsApi";
+import { acceptRequest, cancelAllUpcoming, undoDecline } from "@/api/bookingsApi";
 import type { BookingsOverview, CallMode, CallRequest, UpcomingCall } from "@creatorapp/shared";
 import { PersonAvatar, RespondInChip, firstNameOf, otherRequestsText } from "./CallParts";
 import { StatusToast } from "@/components/shared/StatusToast";
@@ -520,14 +520,14 @@ function BookingLinkCard() {
 type CallsDashboardProps = {
   overview: BookingsOverview;
   onOverviewChange: (overview: BookingsOverview) => void;
+  onReload: () => Promise<void>;
 };
 
-export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardProps) {
+export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDashboardProps) {
   const now = useNow(TICK_MS);
   const accept = useFetch(acceptRequest);
   const undo = useFetch(undoDecline);
   const cancelAll = useFetch(cancelAllUpcoming);
-  const reload = useFetch(getBookingsOverview);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const [details, setDetails] = useState<{ request: CallRequest; isOpen: boolean } | null>(null);
   const [declining, setDeclining] = useState<{ request: CallRequest; isOpen: boolean; openedAt: number } | null>(null);
@@ -537,17 +537,12 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
   const upcoming = overview.upcoming.filter((call) => callPhase(call, now) !== "ended");
   const nextCall = upcoming[0];
 
-  async function reloadOverview() {
-    const result = await reload.execute();
-    if (result.ok) onOverviewChange(result.data);
-  }
-
   async function handleAccept(request: CallRequest) {
     setAcceptingId(request.id);
     const result = await accept.execute(request.id);
     setAcceptingId(null);
     if (!result.ok) {
-      await reloadOverview();
+      await onReload();
       return;
     }
     onOverviewChange(result.data);
@@ -563,7 +558,7 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
     const result = await undo.execute(request.id);
     setDeclined(null);
     if (!result.ok) {
-      await reloadOverview();
+      await onReload();
       return;
     }
     onOverviewChange(result.data);
@@ -662,7 +657,7 @@ export function CallsDashboard({ overview, onOverviewChange }: CallsDashboardPro
           }}
           onFailed={() => {
             setDeclining({ ...declining, isOpen: false });
-            void reloadOverview();
+            void onReload();
           }}
         />
       )}
