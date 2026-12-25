@@ -2,26 +2,18 @@
 
 import { useState } from "react";
 import moment, { type Moment } from "moment";
-import { Button, LinkButton, Skeleton, ToggleButton, ToggleButtonGroup } from "@/components/ui";
+import { Button, ToggleButton, ToggleButtonGroup } from "@/components/ui";
 import {
-  ArrowUpRight,
   Bell,
-  Broadcast,
   Calendar,
   CaretRight,
   Check,
   Clock,
   Handshake,
-  LinkSimple,
   Phone,
-  Sparkle,
-  TrendUp,
   VideoCamera,
-  Wallet,
 } from "@/components/icons";
-import { useMe } from "@/hooks/useMe";
 import { useNow } from "@/hooks/useNow";
-import { SITE_DOMAIN } from "@/lib/brand";
 import {
   JOIN_WINDOW_MIN,
   callEnd,
@@ -37,7 +29,6 @@ import {
   timeUntil,
   type CallPhase,
 } from "@/lib/callTime";
-import { ROUTES } from "@/lib/routes";
 import { acceptRequest, cancelAllUpcoming, undoDecline } from "@/api/bookingsApi";
 import type { BookingsOverview, CallMode, CallRequest, UpcomingCall } from "@creatorapp/shared";
 import { PersonAvatar, RespondInChip, firstNameOf, otherRequestsText } from "./CallParts";
@@ -46,7 +37,6 @@ import { DeclineRequestModal } from "./DeclineRequestModal";
 import { RequestDetailsPanel } from "./RequestDetailsPanel";
 
 const TICK_MS = 15_000;
-const FALLBACK_USERNAME = "aisha";
 
 const darkButtonVars =
   "[--button-bg:var(--color-action-dark)] [--button-bg-hover:var(--color-action-dark-hover)] [--button-fg:var(--color-text-inverse)]";
@@ -65,10 +55,6 @@ function modeAndDuration(call: Pick<UpcomingCall, "mode" | "durationMin">): stri
   return `${modeLabel(call.mode)} · ${call.durationMin} min`;
 }
 
-function joinNames(names: string[]): string {
-  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
 function twoDigits(value: number): string {
   return String(value).padStart(2, "0");
 }
@@ -78,64 +64,18 @@ function PageHeader() {
   return (
     <header className="flex flex-col gap-4 @3xl:flex-row @3xl:items-center @3xl:gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <h1 className="text-2xl leading-[31px] font-semibold text-action-dark">Bookings</h1>
+        <h1 className="text-2xl leading-[31px] font-semibold text-action-dark">Calls</h1>
         <p className="text-sm leading-[18px] text-text-secondary">
-          Manage 1:1 call requests from fans and brands, and your upcoming calls.
+          Answer requests from fans and brands, and join your upcoming calls.
         </p>
       </div>
       <div className="flex flex-wrap gap-3">
-        <LinkButton
-          href={ROUTES.availability}
-          className={`h-[42px] gap-2 rounded-[10px] px-[18px] text-sm font-semibold md:h-[42px] ${outlineButtonVars}`}
-        >
-          <Calendar className="size-4" />
-          Manage availability &amp; Pricing
-        </LinkButton>
         <Button className={`h-10 gap-2 rounded-[10px] px-[18px] text-sm font-semibold md:h-10 ${darkButtonVars}`}>
           <Handshake className="size-4" />
           Schedule a brand call
         </Button>
       </div>
     </header>
-  );
-}
-
-function StatsRow({ stats }: { stats: BookingsOverview["stats"] }) {
-  const cards = [
-    { label: "Total live streams", value: stats.totalLiveStreams, change: stats.weeklyChange.live },
-    { label: "Total video calls", value: stats.totalVideoCalls, change: stats.weeklyChange.video },
-    { label: "Total audio calls", value: stats.totalAudioCalls, change: stats.weeklyChange.audio },
-    { label: "Total bookings", value: stats.totalBookings, change: stats.weeklyChange.bookings },
-  ];
-  return (
-    <section aria-label="Totals" className="flex flex-col border-b border-[#ededed] pb-[23px]">
-      <div className="grid grid-cols-1 gap-6 @lg:grid-cols-2 @4xl:grid-cols-[repeat(4,minmax(0,255px))]">
-        {cards.map((card) => (
-          <div
-            key={card.label}
-            className="flex min-w-0 flex-col gap-5 rounded-[7px] border border-[#ededed] bg-white px-2.5 pt-2.5 pb-4"
-          >
-            <div className="flex h-16 items-start gap-[5px] rounded-[4px] bg-[#f5f5f5] p-1.5">
-              <span className="flex size-[19px] shrink-0 items-center justify-center rounded-[4px] bg-coral-soft text-action-dark">
-                <Broadcast className="size-[15px]" />
-              </span>
-              <div className="flex min-w-0 flex-col gap-[3px]">
-                <span className="text-[15px] leading-[21px] text-[#757575]">{card.label}</span>
-                <span className="text-lg leading-5 font-semibold text-black">{card.value.toLocaleString("en-IN")}</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-1 px-px">
-              <span className="flex size-[21px] shrink-0 items-center justify-center text-[#339933]">
-                <TrendUp className="size-[17px]" />
-              </span>
-              <span className="text-base leading-[22px] text-[#929292]">
-                <span className="font-medium text-[#339933]">+{card.change}</span> from last week
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
   );
 }
 
@@ -175,16 +115,6 @@ function SummaryCards({ overview, upcoming, now }: { overview: BookingsOverview;
             </span>
           )}
         </div>
-      </div>
-      <div className={`p-5 ${cardClass}`}>
-        <span className={labelClass}>
-          <Wallet className="mt-px size-4 shrink-0 text-text-primary" />
-          Earned from calls · {now.format("MMM")}
-        </span>
-        <span className={valueClass}>{formatRupees(overview.stats.earnedThisMonth)}</span>
-        <span className={noteClass}>
-          +{overview.stats.earnedChangePct}% vs {now.clone().subtract(1, "month").format("MMMM")}
-        </span>
       </div>
     </section>
   );
@@ -465,57 +395,6 @@ function NextCallCard({ call, now }: { call: UpcomingCall; now: Moment }) {
   );
 }
 
-function AiBanner({ brands }: { brands: string[] }) {
-  return (
-    <section className="flex items-center gap-3 rounded-xl border border-border-default px-4 py-3">
-      <Sparkle className="size-4 shrink-0 text-text-primary" />
-      <p className="min-w-0 flex-1 text-[13px] leading-[17px] font-medium text-action-dark">
-        Your AI agent spoke with {brands.length} {brands.length === 1 ? "brand" : "brands"} — {joinNames(brands)}
-      </p>
-      <Button className={`shrink-0 text-[13px] leading-[17px] font-semibold text-action-dark ${textLinkClass}`}>
-        View all
-        <CaretRight className="size-3" />
-      </Button>
-    </section>
-  );
-}
-
-function BookingLinkCard() {
-  const me = useMe();
-  const username = me ? (me.profile?.username ?? FALLBACK_USERNAME) : null;
-  const link = username ? `${SITE_DOMAIN}/${username}` : null;
-
-  return (
-    <section className="flex flex-col gap-3 rounded-[14px] border border-border-default p-5">
-      <h2 className="text-sm leading-[18px] font-semibold text-action-dark">Your booking link</h2>
-      <p className="text-xs leading-[17px] text-text-secondary">
-        One link for everyone — bio, stories, emails, media kit. Fans and brands book from the same hours and tell us
-        who they are when booking.
-      </p>
-      <div className="flex items-center gap-2 rounded-[10px] bg-coral-light py-1.5 pr-1.5 pl-3">
-        <LinkSimple className="size-3.5 shrink-0 text-text-primary" />
-        {link ? (
-          <span className="min-w-0 flex-1 truncate text-[13px] leading-[17px] font-medium text-action-dark">{link}</span>
-        ) : (
-          <Skeleton className="h-4 flex-1 rounded-md" />
-        )}
-        <Button
-          isDisabled={!link}
-          onPress={() => link && navigator.clipboard.writeText(`https://${link}`).catch(() => {})}
-          className={`shrink-0 ${smallButtonClass} ${outlineButtonVars}`}
-        >
-          Copy
-        </Button>
-      </div>
-      <Button className={`self-start text-xs leading-4 ${textLinkClass}`}>
-        <ArrowUpRight className="size-3" />
-        Preview booking page
-      </Button>
-    </section>
-  );
-}
-
-
 type CallsDashboardProps = {
   overview: BookingsOverview;
   onOverviewChange: (overview: BookingsOverview) => void;
@@ -576,7 +455,6 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
   return (
     <div className="@container flex flex-col gap-8 px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
       <PageHeader />
-      <StatsRow stats={overview.stats} />
 
       <div className="grid grid-cols-1 items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-5">
@@ -629,8 +507,6 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
         <div className="flex min-w-0 flex-col gap-4">
           <SummaryCards overview={overview} upcoming={upcoming} now={now} />
           {nextCall && <NextCallCard call={nextCall} now={now} />}
-          {overview.aiAgentBrands.length > 0 && <AiBanner brands={overview.aiAgentBrands} />}
-          <BookingLinkCard />
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppLogo } from "@/components/shared/AppLogo";
 import { Button, LinkButton, Skeleton } from "@/components/ui";
@@ -24,14 +25,31 @@ import { SITE_DOMAIN } from "@/lib/brand";
 import { ROUTES } from "@/lib/routes";
 import { SignOutButton } from "./SignOutButton";
 
-type NavItem = { label: string; Icon: IconComponent; href?: string; badge?: number, isActive: boolean };
+type NavItem = {
+  label: string;
+  Icon: IconComponent;
+  href?: string;
+  badge?: number;
+  isActive: boolean;
+  children?: { label: string; href: string }[];
+};
 
 const NAV_GROUPS: { title: string; items: NavItem[], hide:boolean }[] = [
   {
     title: "OVERVIEW",
     items: [
-      { label: "Home", Icon: House, isActive: true },
-      { label: "Bookings", Icon: Calendar, href: ROUTES.dashboard, isActive: true },
+      { label: "Home", Icon: House, href: ROUTES.creatorHome, isActive: true },
+      {
+        label: "Bookings",
+        Icon: Calendar,
+        href: ROUTES.dashboard,
+        isActive: true,
+        // These two links show while a Bookings page is open.
+        children: [
+          { label: "Calls", href: ROUTES.dashboard },
+          { label: "Availability & pricing", href: ROUTES.availability },
+        ],
+      },
       { label: "Messages", Icon: ChatCircleDots,isActive: false },
       { label: "Analytics", Icon: ChartBar, isActive: true },
     ],
@@ -93,10 +111,26 @@ function Badge({ count }: { count: number }) {
   );
 }
 
+type SubLinkProps = { label: string; href: string; isCurrent: boolean; onClick?: () => void };
+
+function SubLink({ label, href, isCurrent, onClick }: SubLinkProps) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={isCurrent ? "page" : undefined}
+      className={`mt-0.5 flex min-h-10 items-center rounded-lg pl-9 text-[15px] ${
+        isCurrent ? "bg-white font-semibold" : "text-text-secondary hover:bg-white"
+      }`}
+    >
+      {label}
+    </Link>
+  );
+}
+
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const me = useMe();
-  const isBookings = pathname === ROUTES.dashboard || pathname.startsWith(`${ROUTES.dashboard}/`);
 
   const profile = me?.profile ?? null;
   const fullName = profile ? `${profile.firstName} ${profile.lastName}`.trim() : "";
@@ -142,7 +176,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               {group.title}
             </h2>
             <ul className="flex flex-col gap-0.5">
-              {group.items.map(({ label, Icon, href, badge, isActive }) => {
+              {group.items.map(({ label, Icon, href, badge, isActive, children }) => {
+                const isOpen = href !== undefined && (pathname === href || pathname.startsWith(`${href}/`));
+                // On a Bookings page, the open link below it is highlighted instead.
+                const isCurrent = isOpen && !children;
                 const content = (
                   <>
                     <Icon className="m-0 size-4 shrink-0" />
@@ -158,9 +195,9 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                         href={href}
                         variant="ghost"
                         onClick={onNavigate}
-                        aria-current={isBookings ? "page" : undefined}
+                        aria-current={isCurrent ? "page" : undefined}
                         className={`${navItemClass} border ${
-                          isBookings
+                          isCurrent
                             ? "border-border-default [--button-bg-hover:var(--color-surface-raised)] [--button-bg:var(--color-surface-raised)]"
                             : "border-transparent [--button-bg-hover:var(--color-surface-raised)] [--button-bg:transparent]"
                         }`}
@@ -172,6 +209,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                         {content}
                       </Button>
                     )}
+                    {isOpen &&
+                      children?.map((child) => (
+                        <SubLink key={child.href} {...child} isCurrent={pathname === child.href} onClick={onNavigate} />
+                      ))}
                   </li> : null
                 );
               })}

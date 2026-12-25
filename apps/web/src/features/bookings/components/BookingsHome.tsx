@@ -15,11 +15,6 @@ function BookingsSkeleton() {
         <Skeleton className="h-[31px] w-40 rounded-md" />
         <Skeleton className="h-[18px] w-full max-w-[460px] rounded-md" />
       </div>
-      <div className="grid grid-cols-1 gap-6 @lg:grid-cols-2 @4xl:grid-cols-4">
-        {[0, 1, 2, 3].map((card) => (
-          <Skeleton key={card} className="h-[134px] rounded-[7px]" />
-        ))}
-      </div>
       <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-5">
           <Skeleton className="h-11 w-[166px] rounded-xl" />

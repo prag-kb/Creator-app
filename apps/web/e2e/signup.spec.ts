@@ -42,7 +42,7 @@ test("email sign-up reaches the dashboard", async ({ page }) => {
   await expect(page).toHaveURL(/\/onboarding\/website/);
   await expect(page.getByText(`creatorapp.link/${username}`).first()).toBeVisible();
   await page.getByRole("button", { name: "Complete Building the Website" }).click();
-  await expect(page).toHaveURL(/\/bookings$/);
+  await expect(page).toHaveURL(/\/home$/);
 });
 
 test("landing page has one way in", async ({ page }) => {
@@ -55,7 +55,7 @@ test("demo login", async ({ page }) => {
   await continueWithEmail(page, "ananya@example.com");
   await page.getByPlaceholder("Enter your password").fill("Creator@123");
   await page.getByRole("button", { name: "Log In" }).click();
-  await expect(page).toHaveURL(/\/bookings$/);
+  await expect(page).toHaveURL(/\/home$/);
 
   // Sign out, then check that /bookings is closed.
   page.on("dialog", (dialog) => dialog.accept());
@@ -80,7 +80,7 @@ test("wrong password shows an error", async ({ page }) => {
 //   await page.getByRole("button", { name: "Send Code" }).click();
 //   await page.getByRole("textbox", { name: "Verification code" }).pressSequentially("123123");
 //   await page.getByRole("button", { name: "Verify" }).click();
-//   await expect(page).toHaveURL(/\/bookings$/);
+//   await expect(page).toHaveURL(/\/home$/);
 // });
 
 test("guard redirects without a session", async ({ browser, baseURL }) => {

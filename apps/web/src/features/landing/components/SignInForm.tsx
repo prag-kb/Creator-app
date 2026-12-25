@@ -34,7 +34,7 @@ export function SignInForm() {
       if (step === "signup") await registerAccount({ email, password });
 
       const me = await getMe();
-      router.push(me.profile ? "/bookings" : "/onboarding/profile");
+      router.push(me.profile ? "/home" : "/onboarding/profile");
     } catch (err) {
       setError(errorMessage(err));
       setLoading(false);

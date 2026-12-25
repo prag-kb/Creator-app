@@ -6,7 +6,6 @@ import moment from "moment";
 import {
   Button,
   Label,
-  LinkButton,
   ListBox,
   Modal,
   Select,
@@ -14,8 +13,6 @@ import {
   Tabs,
 } from "@/components/ui";
 import {
-  ArrowLeft,
-  ArrowUpRight,
   Calendar,
   Check,
   ChevronDown,
@@ -27,11 +24,9 @@ import {
   getBookingsOverview,
   saveAvailability,
 } from "@/api/bookingsApi";
-import { SITE_DOMAIN } from "@/lib/brand";
 import { LoadError } from "@/components/shared/LoadError";
 import { StatusToast } from "@/components/shared/StatusToast";
 import { useLoad } from "@/hooks/useLoad";
-import { useMe } from "@/hooks/useMe";
 import { ROUTES } from "@/lib/routes";
 import {
   RECOMMENDED_RULES,
@@ -114,7 +109,6 @@ type Dialog = "leave" | "switch-tab" | "add-days" | null;
 
 export function AvailabilitySettings() {
   const router = useRouter();
-  const me = useMe();
   const { data: saved, setData: setSaved, error, reload } = useLoad(getAvailability);
   const { data: overview, reload: reloadOverview } = useLoad(getBookingsOverview);
   const [edited, setEdited] = useState<Availability | null>(null);
@@ -131,7 +125,6 @@ export function AvailabilitySettings() {
       saved !== null &&
       JSON.stringify(edited) !== JSON.stringify(saved));
   const needsFirstSave = overview?.isSetUp === false;
-  const username = me?.profile?.username;
 
   // Returns true when the save worked, so the pop-ups know if they can close.
   async function handleSave() {
@@ -198,15 +191,7 @@ export function AvailabilitySettings() {
   }, [isDirty]);
 
   return (
-    <div className="@container flex w-full max-w-[1180px] flex-col gap-6 px-4 pt-6 pb-12 sm:px-6 lg:px-10 lg:pt-7 lg:pb-28">
-      <LinkButton
-        href={ROUTES.dashboard}
-        className="h-[17px] min-h-0 w-fit gap-1.5 rounded-none p-0 text-[13px] leading-[17px] md:h-[17px] font-medium text-text-secondary [--button-bg-hover:transparent] [--button-bg-pressed:transparent] [--button-bg:transparent] [--button-fg:var(--color-text-secondary)] hover:underline"
-      >
-        <ArrowLeft className="size-3.5" />
-        Bookings
-      </LinkButton>
-
+    <div className="@container flex w-full max-w-[1180px] flex-col gap-6 px-4 pt-6 pb-12 sm:px-6 lg:px-10 lg:pt-7">
       <header className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-[min(100%,280px)] flex-1 flex-col gap-1.5">
           <h1 className="text-2xl leading-[31px] font-semibold text-action-dark">
@@ -387,41 +372,6 @@ export function AvailabilitySettings() {
             </div>
           </>
         )}
-      </div>
-
-      <div
-        className={`flex w-fit max-w-full items-center gap-2.5 rounded-full border border-border-default bg-white py-2 pr-2 pl-4 shadow-[0_8px_24px_rgb(0_0_0/0.14)] lg:fixed lg:right-8 lg:bottom-6 lg:z-20 ${showSaved ? "lg:hidden" : ""}`}
-      >
-        <Globe className="size-4 shrink-0 text-text-primary" />
-        <div className="flex min-w-0 flex-col">
-          <span className="text-[11px] leading-[14px] font-medium text-text-secondary">
-            Your booking page
-          </span>
-          {username ? (
-            <span className="truncate text-[13px] leading-[17px] font-semibold text-action-dark">
-              {SITE_DOMAIN}/{username}
-            </span>
-          ) : (
-            <Skeleton className="h-[17px] w-[110px] rounded" />
-          )}
-        </div>
-        <Button
-          isDisabled={!username}
-          onPress={() =>
-            void navigator.clipboard?.writeText(
-              `${SITE_DOMAIN}/${username}`,
-            )
-          }
-          className={`h-[35px] shrink-0 rounded-full px-3.5 text-[13px] [--button-fg:var(--color-action-dark)] ${outlineFillClass}`}
-        >
-          Copy
-        </Button>
-        <Button
-          className={`h-[33px] shrink-0 gap-2 rounded-full px-3.5 text-[13px] [&>svg]:mx-0 ${darkFillClass}`}
-        >
-          <ArrowUpRight className="size-3.5" />
-          Open
-        </Button>
       </div>
 
       {draft && (
