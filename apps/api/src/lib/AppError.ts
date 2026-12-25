@@ -1,4 +1,4 @@
-import type { ErrorCode } from "@purplemerit/shared";
+import type { ErrorCode } from "@creatorapp/shared";
 
 export class AppError extends Error {
   constructor(

@@ -6,7 +6,7 @@ import {
   type TimeOfDay,
   type TimeRange,
   type UpcomingCall,
-} from "@purplemerit/shared";
+} from "@creatorapp/shared";
 
 export const JOIN_WINDOW_MIN = 10;
 

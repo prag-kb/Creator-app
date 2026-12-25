@@ -11,13 +11,13 @@ import {
 } from "@/components/ui";
 import { Check, ChevronDown, Shield } from "@/components/icons";
 import { formatHoursRange, formatTimeOfDay } from "@/lib/callTime";
-import { newTimeRangeSchema } from "@purplemerit/shared";
+import { newTimeRangeSchema } from "@creatorapp/shared";
 import type {
   TimeOfDay,
   TimeRange,
   Weekday,
   WeeklyHours as WeeklySchedule,
-} from "@purplemerit/shared";
+} from "@creatorapp/shared";
 
 const WEEK_ORDER: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 

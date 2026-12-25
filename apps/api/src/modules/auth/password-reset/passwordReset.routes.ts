@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { forgotBodySchema } from "@purplemerit/shared";
+import { forgotBodySchema } from "@creatorapp/shared";
 import { authLimiter } from "../../../middleware/rateLimits.js";
 import { validate } from "../../../middleware/validate.js";
 import { requestReset } from "./passwordReset.service.js";

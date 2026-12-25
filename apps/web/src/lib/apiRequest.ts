@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from "@purplemerit/shared";
+import type { ApiErrorBody } from "@creatorapp/shared";
 
 type ApiRequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT";

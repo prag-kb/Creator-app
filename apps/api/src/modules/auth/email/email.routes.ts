@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { loginBodySchema, lookupBodySchema, registerBodySchema } from "@purplemerit/shared";
+import { loginBodySchema, lookupBodySchema, registerBodySchema } from "@creatorapp/shared";
 import { SESSION_COOKIE, clearSessionCookie, setSessionCookie } from "../../../lib/sessionCookie.js";
 import { authLimiter } from "../../../middleware/rateLimits.js";
 import { validate } from "../../../middleware/validate.js";

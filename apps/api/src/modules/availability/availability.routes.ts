@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { availabilitySchema } from "@purplemerit/shared";
+import { availabilitySchema } from "@creatorapp/shared";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import { validate } from "../../middleware/validate.js";
 import { findAvailability, saveAvailability } from "./availability.repository.js";

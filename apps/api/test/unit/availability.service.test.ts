@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { availabilitySchema, RECOMMENDED_RULES } from "@purplemerit/shared";
+import { availabilitySchema, RECOMMENDED_RULES } from "@creatorapp/shared";
 import { findAvailability, saveAvailability } from "../../src/modules/availability/availability.repository.js";
 import { buildDefaultAvailability } from "../../src/modules/availability/defaultAvailability.js";
 import { closeDb, createUser, resetDb } from "../helpers/db.js";

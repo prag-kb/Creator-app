@@ -81,7 +81,7 @@ test("guard redirects without a session", async ({ browser, baseURL }) => {
 test("stale cookie on 3f doesn't crash the page", async ({ context, page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await context.addCookies([{ name: "pm_session", value: "bogus", url: "http://localhost:3000" }]);
+  await context.addCookies([{ name: "creatorapp_session", value: "bogus", url: "http://localhost:3000" }]);
   await page.goto("/onboarding/profile");
   await expect(page.getByRole("heading", { name: "Complete your profile" })).toBeVisible();
   const checked = page.waitForResponse((r) => r.url().includes("/api/username/check"));

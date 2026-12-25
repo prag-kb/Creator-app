@@ -19,8 +19,8 @@ import { Calendar, CaretLeft, CaretRight, Warning } from "@/components/icons";
 import { getBookingsOverview } from "@/api/bookingsApi";
 import { useFetch } from "@/hooks/useFetch";
 import { formatTime, modeLabel } from "@/lib/callTime";
-import { unavailableDaysSchema } from "@purplemerit/shared";
-import type { UnavailableDays } from "@purplemerit/shared";
+import { unavailableDaysSchema } from "@creatorapp/shared";
+import type { UnavailableDays } from "@creatorapp/shared";
 
 type UnavailableDaysModalProps = {
   isOpen: boolean;

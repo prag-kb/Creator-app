@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { otpSendBodySchema, otpVerifyBodySchema, toDisplay, toE164 } from "@purplemerit/shared";
+import { otpSendBodySchema, otpVerifyBodySchema, toDisplay, toE164 } from "@creatorapp/shared";
 import { env } from "../../../config/env.js";
 import { setSessionCookie } from "../../../lib/sessionCookie.js";
 import { otpVerifyLimiter } from "../../../middleware/rateLimits.js";

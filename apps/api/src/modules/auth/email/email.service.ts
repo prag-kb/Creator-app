@@ -1,4 +1,4 @@
-import { AUTH_MESSAGES } from "@purplemerit/shared";
+import { AUTH_MESSAGES } from "@creatorapp/shared";
 import { AppError } from "../../../lib/AppError.js";
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "../../../lib/crypto.js";
 import { createUserWithEmail, findUserByEmail, toPublicUser } from "../../users/users.repository.js";

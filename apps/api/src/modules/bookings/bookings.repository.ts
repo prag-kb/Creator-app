@@ -1,4 +1,4 @@
-import type { CallMode, DeclineInput } from "@purplemerit/shared";
+import type { CallMode, DeclineInput } from "@creatorapp/shared";
 import { query, withTransaction } from "../../db/pool.js";
 
 export type BookingStatus = "pending" | "accepted" | "declined" | "cancelled";

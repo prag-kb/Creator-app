@@ -1,4 +1,4 @@
-import { AUTH_MESSAGES } from "@purplemerit/shared";
+import { AUTH_MESSAGES } from "@creatorapp/shared";
 import { env } from "../../../config/env.js";
 import { AppError } from "../../../lib/AppError.js";
 import { generateOtpCode, hmacSha256 } from "../../../lib/crypto.js";

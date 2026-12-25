@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { PROFILE_MESSAGES, profileBodySchema, userIdParamsSchema, usernameCheckQuerySchema } from "@purplemerit/shared";
+import { PROFILE_MESSAGES, profileBodySchema, userIdParamsSchema, usernameCheckQuerySchema } from "@creatorapp/shared";
 import { AppError } from "../../lib/AppError.js";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import { avatarUpload } from "../../middleware/upload.js";

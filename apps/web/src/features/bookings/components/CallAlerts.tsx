@@ -11,9 +11,9 @@ import { initialOf } from "@/constants/bookings";
 import { useFetch } from "@/hooks/useFetch";
 import { useNow } from "@/hooks/useNow";
 import { callPhase, modeLabel, timeUntil } from "@/lib/callTime";
-import type { UpcomingCall } from "@purplemerit/shared";
+import type { UpcomingCall } from "@creatorapp/shared";
 
-const STORAGE_KEY = "pm.callAlerts.v1";
+const STORAGE_KEY = "creatorapp.callAlerts.v1";
 const SNOOZE_MIN = 5;
 
 type AlertMemory = { dismissed: string[]; snoozedUntil: Record<string, string> };

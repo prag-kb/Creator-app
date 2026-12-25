@@ -1,4 +1,4 @@
-import type { Availability } from "@purplemerit/shared";
+import type { Availability } from "@creatorapp/shared";
 import { query } from "../../db/pool.js";
 
 export async function findAvailability(userId: string) {

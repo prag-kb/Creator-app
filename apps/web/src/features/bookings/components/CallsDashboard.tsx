@@ -40,7 +40,7 @@ import {
 } from "@/lib/callTime";
 import { ROUTES } from "@/lib/routes";
 import { acceptRequest, cancelAllUpcoming, getBookingsOverview, undoDecline } from "@/api/bookingsApi";
-import type { BookingsOverview, CallMode, CallRequest, UpcomingCall } from "@purplemerit/shared";
+import type { BookingsOverview, CallMode, CallRequest, UpcomingCall } from "@creatorapp/shared";
 import { PersonAvatar, RespondInChip, firstNameOf, otherRequestsText } from "./CallParts";
 import { StatusToast } from "@/components/shared/StatusToast";
 import { DeclineRequestModal } from "./DeclineRequestModal";

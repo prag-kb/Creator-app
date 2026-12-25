@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { phoneFormSchema, toE164 } from "@purplemerit/shared";
+import { phoneFormSchema, toE164 } from "@creatorapp/shared";
 import { env } from "../../src/config/env.js";
 import { query } from "../../src/db/pool.js";
 import { sendCode, verifyCode } from "../../src/modules/auth/otp/otp.service.js";

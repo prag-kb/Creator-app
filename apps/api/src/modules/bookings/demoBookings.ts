@@ -1,4 +1,4 @@
-import type { BookingStats } from "@purplemerit/shared";
+import type { BookingStats } from "@creatorapp/shared";
 import { istMonthLabel, istWallClock } from "../../lib/istTime.js";
 import type { NewBooking } from "./bookings.repository.js";
 

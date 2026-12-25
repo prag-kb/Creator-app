@@ -4,7 +4,7 @@ import {
   type CallRequest,
   type DeclineInput,
   type UpcomingCall,
-} from "@purplemerit/shared";
+} from "@creatorapp/shared";
 import { AppError } from "../../lib/AppError.js";
 import { findAvailability } from "../availability/availability.repository.js";
 import {

@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { PROFILE_MESSAGES } from "@purplemerit/shared";
+import { PROFILE_MESSAGES } from "@creatorapp/shared";
 import { AppError } from "../lib/AppError.js";
 
 // Every error ends up here and becomes { error: { code, message } }.

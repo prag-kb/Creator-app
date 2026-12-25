@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { bookingIdParamsSchema, declineFormSchema } from "@purplemerit/shared";
+import { bookingIdParamsSchema, declineFormSchema } from "@creatorapp/shared";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import { validate } from "../../middleware/validate.js";
 import { acceptRequest, cancelUpcoming, declineRequest, getOverview, undoDecline } from "./bookings.service.js";

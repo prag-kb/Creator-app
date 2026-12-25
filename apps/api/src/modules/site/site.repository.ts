@@ -1,4 +1,4 @@
-import type { SiteTheme } from "@purplemerit/shared";
+import type { SiteTheme } from "@creatorapp/shared";
 import { query, withTransaction } from "../../db/pool.js";
 
 export async function saveTheme(userId: string, theme: SiteTheme) {

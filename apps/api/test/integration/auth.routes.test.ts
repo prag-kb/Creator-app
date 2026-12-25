@@ -22,11 +22,11 @@ describe("auth routes", () => {
     expect(res.body.exists).toBe(true);
   });
 
-  it("register returns 201 and sets an HttpOnly pm_session cookie with SameSite=Lax", async () => {
+  it("register returns 201 and sets an HttpOnly creatorapp_session cookie with SameSite=Lax", async () => {
     const res = await register(newAgent());
     expect(res.status).toBe(201);
     expect(res.body.user.email).toBe("aanya@example.com");
-    const cookie = (res.headers["set-cookie"] as unknown as string[]).find((c) => c.startsWith("pm_session="));
+    const cookie = (res.headers["set-cookie"] as unknown as string[]).find((c) => c.startsWith("creatorapp_session="));
     expect(cookie).toBeDefined();
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=Lax/i);
