@@ -29,7 +29,6 @@ import {
 } from "@/api/bookingsApi";
 import { BOOKING_LINK_DOMAIN } from "@/constants/bookings";
 import { StatusToast } from "@/components/shared/StatusToast";
-import { useFetch } from "@/hooks/useFetch";
 import { useLoad } from "@/hooks/useLoad";
 import { useMe } from "@/hooks/useMe";
 import { ROUTES } from "@/lib/routes";
@@ -116,11 +115,11 @@ export function AvailabilitySettings() {
   const router = useRouter();
   const me = useMe();
   const { data: saved, setData: setSaved } = useLoad(getAvailability);
-  const save = useFetch(saveAvailability);
   const { data: overview, reload: reloadOverview } = useLoad(getBookingsOverview);
   const [edited, setEdited] = useState<Availability | null>(null);
   const [pending, setPending] = useState<PendingHours | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
   const [leaveTo, setLeaveTo] = useState<string>(ROUTES.dashboard);
 
@@ -130,23 +129,25 @@ export function AvailabilitySettings() {
     (edited !== null &&
       saved !== null &&
       JSON.stringify(edited) !== JSON.stringify(saved));
-  const isSaving = save.loading;
   const needsFirstSave = overview?.isSetUp === false;
   const username = me?.profile?.username;
 
-  async function handleSave(): Promise<boolean> {
+  // Returns true when the save worked, so the pop-ups know if they can close.
+  async function handleSave() {
     if (!draft) return false;
-    const result = await save.execute({
-      ...draft,
-      weekly: withPendingHours(draft.weekly, pending),
-    });
-    if (!result.ok) return false;
-    setSaved(result.data);
-    setEdited(null);
-    setPending(null);
-    void reloadOverview();
-    setShowSaved(true);
-    return true;
+    setIsSaving(true);
+    try {
+      setSaved(await saveAvailability({ ...draft, weekly: withPendingHours(draft.weekly, pending) }));
+      setEdited(null);
+      setPending(null);
+      setShowSaved(true);
+      void reloadOverview();
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   function leave() {

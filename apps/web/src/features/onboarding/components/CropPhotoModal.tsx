@@ -4,7 +4,6 @@ import { useState } from "react";
 import { PmButton, PmModal, PmSlider } from "@/components/ui";
 import { BigZoom, SmallZoom, Warning } from "@/components/icons";
 import { ImageCropper, type ImageCropArea } from "@/components/shared/ImageCropper";
-import { useFetch } from "@/hooks/useFetch";
 import { primaryButtonClass } from "@/styles/classes";
 import { uploadAvatar } from "@/api/onboardingApi";
 import { cropImageToFile } from "@/lib/cropImage";
@@ -64,21 +63,29 @@ function CropPhotoContent({
   const [area, setArea] = useState<ImageCropArea | null>(null);
   const [cropped, setCropped] = useState<File | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
-  const crop = useFetch(cropImageToFile);
-  const upload = useFetch(uploadAvatar);
+  const [isLoading, setIsLoading] = useState(false);
 
   async function send(file: File) {
-    const result = await upload.execute(file);
-    if (result.ok) onSave(result.data.file);
-    else setHasFailed(true);
+    setIsLoading(true);
+    try {
+      await uploadAvatar(file);
+      onSave(file);
+    } catch {
+      setHasFailed(true);
+    }
+    setIsLoading(false);
   }
 
   async function handleSave() {
     if (!area) return;
-    const result = await crop.execute(photo.url, area, photo.file);
-    if (!result.ok) return;
-    setCropped(result.data);
-    await send(result.data);
+    setIsLoading(true);
+    try {
+      const file = await cropImageToFile(photo.url, area, photo.file);
+      setCropped(file); // kept for "Try Again"
+      await send(file);
+    } catch {
+      setIsLoading(false); // the photo couldn't be cropped
+    }
   }
 
   if (hasFailed && cropped) {
@@ -106,7 +113,7 @@ function CropPhotoContent({
             Cancel
           </PmButton>
           <PmButton
-            isPending={upload.loading}
+            isPending={isLoading}
             onPress={() => send(cropped)}
             className={`flex-1 ${primaryButtonClass}`}
           >
@@ -177,7 +184,7 @@ function CropPhotoContent({
         </PmButton>
         <PmButton
           isDisabled={!area}
-          isPending={crop.loading || upload.loading}
+          isPending={isLoading}
           onPress={handleSave}
           className={`flex-1 ${primaryButtonClass}`}
         >

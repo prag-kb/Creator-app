@@ -1,8 +1,7 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { PmButton } from "@/components/ui";
-import { useFetch } from "@/hooks/useFetch";
 import { requestPasswordReset } from "@/api/authApi";
 import { AuthCardHeader } from "../components/AuthCardHeader";
 import { authPrimaryButtonClass } from "@/styles/auth";
@@ -23,15 +22,23 @@ export type ResetPasswordStepProps = CommonProps &
 
 export function ResetPasswordStep(props: ResetPasswordStepProps) {
   const { stage, email, onBack, onEdit } = props;
-  const sendLink = useFetch(requestPasswordReset);
+  const [isSending, setIsSending] = useState(false);
 
-  async function handleRequest(event: FormEvent<HTMLFormElement>) {
+  async function sendLink() {
+    setIsSending(true);
+    try {
+      const sent = await requestPasswordReset(email);
+      if (props.stage === "request") props.onSent(sent.email);
+    } catch {
+      // Not sent. The creator can press the button again.
+    }
+    setIsSending(false);
+  }
+
+  function handleRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (props.stage !== "request" || sendLink.loading) return;
-    const parsed = resetRequestFormSchema.safeParse({ email });
-    if (!parsed.success) return;
-    const result = await sendLink.execute(parsed.data.email);
-    if (result.ok) props.onSent(result.data.email);
+    if (isSending || !resetRequestFormSchema.safeParse({ email }).success) return;
+    void sendLink();
   }
 
   return (
@@ -50,7 +57,7 @@ export function ResetPasswordStep(props: ResetPasswordStepProps) {
 
       {props.stage === "request" ? (
         <form noValidate onSubmit={handleRequest} className="mt-6">
-          <PmButton type="submit" fullWidth isPending={sendLink.loading} className={authPrimaryButtonClass}>
+          <PmButton type="submit" fullWidth isPending={isSending} className={authPrimaryButtonClass}>
             Send Reset Link
           </PmButton>
         </form>
@@ -63,8 +70,8 @@ export function ResetPasswordStep(props: ResetPasswordStepProps) {
             Didn&apos;t get it?{" "}
             <PmButton
               variant="ghost"
-              isDisabled={sendLink.loading}
-              onPress={() => sendLink.execute(email)}
+              isDisabled={isSending}
+              onPress={() => void sendLink()}
               className="inline-flex h-auto min-w-0 px-0 align-baseline text-xs font-semibold text-text-primary [--button-bg-hover:transparent] hover:underline md:h-auto"
             >
               Resend link

@@ -19,7 +19,6 @@ import {
   VideoCamera,
   Wallet,
 } from "@/components/icons";
-import { useFetch } from "@/hooks/useFetch";
 import { useMe } from "@/hooks/useMe";
 import { useNow } from "@/hooks/useNow";
 import { BOOKING_LINK_DOMAIN } from "@/constants/bookings";
@@ -525,10 +524,9 @@ type CallsDashboardProps = {
 
 export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDashboardProps) {
   const now = useNow(TICK_MS);
-  const accept = useFetch(acceptRequest);
-  const undo = useFetch(undoDecline);
-  const cancelAll = useFetch(cancelAllUpcoming);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
+  const [isUndoing, setIsUndoing] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   const [details, setDetails] = useState<{ request: CallRequest; isOpen: boolean } | null>(null);
   const [declining, setDeclining] = useState<{ request: CallRequest; isOpen: boolean; openedAt: number } | null>(null);
   const [declined, setDeclined] = useState<CallRequest | null>(null);
@@ -539,14 +537,13 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
 
   async function handleAccept(request: CallRequest) {
     setAcceptingId(request.id);
-    const result = await accept.execute(request.id);
-    setAcceptingId(null);
-    if (!result.ok) {
-      await onReload();
-      return;
+    try {
+      onOverviewChange(await acceptRequest(request.id));
+      setDetails((current) => (current?.request.id === request.id ? { ...current, isOpen: false } : current));
+    } catch {
+      void onReload(); // the request may have expired, so show the latest list
     }
-    onOverviewChange(result.data);
-    setDetails((current) => (current?.request.id === request.id ? { ...current, isOpen: false } : current));
+    setAcceptingId(null);
   }
 
   function openDecline(request: CallRequest) {
@@ -555,20 +552,25 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
   }
 
   async function handleUndo(request: CallRequest) {
-    const result = await undo.execute(request.id);
-    setDeclined(null);
-    if (!result.ok) {
-      await onReload();
-      return;
+    setIsUndoing(true);
+    try {
+      onOverviewChange(await undoDecline(request.id));
+    } catch {
+      void onReload();
     }
-    onOverviewChange(result.data);
+    setIsUndoing(false);
+    setDeclined(null);
   }
 
   async function handleCancelAll() {
-    const result = await cancelAll.execute();
-    if (!result.ok) return;
-    onOverviewChange(result.data);
-    setIsCancelAllShown(false);
+    setIsCancelling(true);
+    try {
+      onOverviewChange(await cancelAllUpcoming());
+      setIsCancelAllShown(false);
+    } catch {
+      // Nothing was cancelled. The button stays, so the creator can try again.
+    }
+    setIsCancelling(false);
   }
 
   return (
@@ -600,7 +602,7 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
             ))}
           </section>
 
-          <section aria-label="Upcoming" aria-busy={cancelAll.loading} className="flex flex-col gap-3">
+          <section aria-label="Upcoming" aria-busy={isCancelling} className="flex flex-col gap-3">
             <SectionHead title="UPCOMING" count={upcoming.length} />
             {upcoming.length > 0 && (
               <UpcomingList
@@ -614,7 +616,7 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
           {upcoming.length > 0 && (
             <div className="flex justify-center">
               <PmButton
-                isPending={cancelAll.loading}
+                isPending={isCancelling}
                 onPress={() => void handleCancelAll()}
                 className="h-[49px] w-[200px] rounded-xl border border-border-default text-[13px] font-medium shadow-[0_8px_24px_rgb(0_0_0/0.16)] md:h-[49px] [--button-bg:#e5484d] [--button-bg-hover:#dc3e43] [--button-fg:white]"
               >
@@ -668,7 +670,7 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
           onClose={() => setDeclined(null)}
           actionLabel="Undo"
           onAction={() => void handleUndo(declined)}
-          isActionPending={undo.loading}
+          isActionPending={isUndoing}
           colorClass="bg-[#1a9e58]"
         />
       )}

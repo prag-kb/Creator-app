@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { PM_OTP_DIGITS_ONLY, PmButton, PmInputOTP } from "@/components/ui";
 import { ErrorText } from "@/components/shared/ErrorText";
 import { useCountdown } from "@/hooks/useCountdown";
-import { useFetch } from "@/hooks/useFetch";
 import { sendOtp, verifyOtp } from "@/api/authApi";
 import { AuthCardHeader } from "../components/AuthCardHeader";
 import { authPrimaryButtonClass } from "@/styles/auth";
@@ -22,27 +21,39 @@ type OtpStepProps = {
 
 export function OtpStep({ target, onBack, onVerified, isFinishing = false }: OtpStepProps) {
   const [code, setCode] = useState("");
-  const verify = useFetch(verifyOtp);
-  const resend = useFetch(sendOtp);
+  const [isInvalid, setIsInvalid] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
   const countdown = useCountdown(RESEND_AFTER_SECONDS);
 
   const isComplete = otpFormSchema.safeParse({ code }).success;
-  const isInvalid = verify.error !== null;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!isComplete || verify.loading) return;
-    const result = await verify.execute(target, code);
-    if (result.ok) onVerified();
+    if (!isComplete || isVerifying) return;
+
+    setIsInvalid(false);
+    setIsVerifying(true);
+    try {
+      await verifyOtp(target, code);
+      onVerified();
+    } catch {
+      setIsInvalid(true);
+    }
+    setIsVerifying(false);
   }
 
   async function handleResend() {
-    const result = await resend.execute(target);
-    if (result.ok) {
+    setIsResending(true);
+    try {
+      await sendOtp(target);
       countdown.restart();
       setCode("");
-      verify.reset();
+      setIsInvalid(false);
+    } catch {
+      // Not sent. The creator can press Resend again.
     }
+    setIsResending(false);
   }
 
   return (
@@ -65,7 +76,7 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
           value={code}
           onChange={(value) => {
             setCode(value);
-            if (verify.error) verify.reset();
+            setIsInvalid(false);
           }}
           isInvalid={isInvalid}
         >
@@ -90,7 +101,7 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
           Didn&apos;t get a code?{" "}
           <PmButton
             variant="ghost"
-            isDisabled={!countdown.isDone || resend.loading}
+            isDisabled={!countdown.isDone || isResending}
             onPress={handleResend}
             className="inline-flex h-auto min-w-0 px-0 align-baseline text-xs font-semibold text-text-primary [--button-bg-hover:transparent] hover:underline disabled:opacity-100 disabled:hover:no-underline md:h-auto"
           >
@@ -102,7 +113,7 @@ export function OtpStep({ target, onBack, onVerified, isFinishing = false }: Otp
           type="submit"
           fullWidth
           isDisabled={!isComplete}
-          isPending={verify.loading || isFinishing}
+          isPending={isVerifying || isFinishing}
           className={`mt-6 ${authPrimaryButtonClass}`}
         >
           Verify

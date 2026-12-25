@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation";
 import { PmButton, PmFieldError, PmInput, PmLabel, PmTextField } from "@/components/ui";
 import { ErrorText } from "@/components/shared/ErrorText";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { useFetch } from "@/hooks/useFetch";
 import { ROUTES } from "@/lib/routes";
 import { primaryButtonClass } from "@/styles/classes";
-import { checkUsername, saveProfile } from "@/api/onboardingApi";
+import { checkUsername, saveProfile, type UsernameCheck } from "@/api/onboardingApi";
 import {
   NAME_MAX_LENGTH,
   PROFILE_MESSAGES,
@@ -31,8 +30,8 @@ export function ProfileForm() {
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
   const [isCropping, setIsCropping] = useState(false);
-  const save = useFetch(saveProfile);
-  const usernameCheck = useFetch(checkUsername);
+  const [isSaving, setIsSaving] = useState(false);
+  const [usernameCheck, setUsernameCheck] = useState<UsernameCheck | null>(null);
   const [isLeaving, startLeaving] = useTransition();
 
   const namesValid = namesSchema.safeParse({ firstName, lastName }).success;
@@ -43,15 +42,17 @@ export function ProfileForm() {
   useEffect(() => {
     namesRef.current = { firstName, lastName };
   }, [firstName, lastName]);
-  const runUsernameCheck = usernameCheck.execute;
+  // Check the username when typing stops. A newer check cancels the one before it.
   useEffect(() => {
     if (!usernameSchema.safeParse(debouncedUsername).success) return;
     const controller = new AbortController();
-    runUsernameCheck(debouncedUsername, namesRef.current, controller.signal);
+    checkUsername(debouncedUsername, namesRef.current, controller.signal)
+      .then(setUsernameCheck)
+      .catch(() => setUsernameCheck(null));
     return () => controller.abort();
-  }, [debouncedUsername, runUsernameCheck]);
+  }, [debouncedUsername]);
 
-  const answer = usernameCheck.data?.username === username ? usernameCheck.data : null;
+  const answer = usernameCheck?.username === username ? usernameCheck : null;
   const isUsernameTaken = usernameValid && answer?.available === false;
   const isUsernameFree = usernameValid && answer?.available === true && debouncedUsername === username;
 
@@ -60,9 +61,16 @@ export function ProfileForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (save.loading || isLeaving || !canContinue || !parsed.success) return;
-    const result = await save.execute(parsed.data);
-    if (result.ok) startLeaving(() => router.push(ROUTES.onboardingWebsite));
+    if (isSaving || isLeaving || !canContinue || !parsed.success) return;
+
+    setIsSaving(true);
+    try {
+      await saveProfile(parsed.data);
+      startLeaving(() => router.push(ROUTES.onboardingWebsite));
+    } catch {
+      // Not saved. The form stays filled in, so the creator can try again.
+    }
+    setIsSaving(false);
   }
 
   return (
@@ -158,7 +166,7 @@ export function ProfileForm() {
           type="submit"
           fullWidth
           isDisabled={!canContinue}
-          isPending={save.loading || isLeaving}
+          isPending={isSaving || isLeaving}
           className={`mt-5 ${primaryButtonClass}`}
         >
           Continue
