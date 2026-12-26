@@ -21,6 +21,7 @@ describe("bookings routes", () => {
   it("needs a session", async () => {
     expect((await newAgent().get("/api/bookings")).status).toBe(401);
     expect((await newAgent().post("/api/bookings/cancel-upcoming")).status).toBe(401);
+    expect((await newAgent().post("/api/bookings/reset-demo")).status).toBe(401);
   });
 
   it("first load seeds Figma's demo bookings, not set up yet", async () => {
@@ -95,13 +96,18 @@ describe("bookings routes", () => {
     expect(res.body.error.code).toBe("VALIDATION_FAILED");
   });
 
-  it("demo bookings are refreshed after 2 hours", async () => {
+  it("reset-demo adds fresh demo bookings, once even when clicked twice", async () => {
     const agent = await signedIn();
     const first = (await agent.get("/api/bookings")).body;
     await agent.post("/api/bookings/cancel-upcoming");
-    await query("UPDATE users SET bookings_seeded_at = now() - interval '3 hours'");
-    const refreshed = (await agent.get("/api/bookings")).body;
-    expect(refreshed.upcoming).toHaveLength(3);
-    expect(refreshed.upcoming[0].id).not.toBe(first.upcoming[0].id);
+    const [reset] = await Promise.all([
+      agent.post("/api/bookings/reset-demo"),
+      agent.post("/api/bookings/reset-demo"),
+    ]);
+    expect(reset.status).toBe(200);
+    expect(reset.body.upcoming).toHaveLength(3);
+    expect(reset.body.upcoming[0].id).not.toBe(first.upcoming[0].id);
+    const [row] = await query<{ count: number }>("SELECT count(*)::int AS count FROM bookings");
+    expect(row!.count).toBe(5);
   });
 });

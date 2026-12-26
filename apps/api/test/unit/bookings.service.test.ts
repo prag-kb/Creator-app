@@ -5,9 +5,9 @@ import {
   cancelUpcoming,
   declineRequest,
   getOverview,
+  resetDemo,
   undoDecline,
 } from "../../src/modules/bookings/bookings.service.js";
-import { query } from "../../src/db/pool.js";
 import { freezeClock, moveClock } from "../helpers/clock.js";
 import { closeDb, createUser, resetDb } from "../helpers/db.js";
 
@@ -24,11 +24,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 afterAll(closeDb);
-
-// Stops the demo bookings from being replaced after the clock moves.
-async function keepDemoBookings() {
-  await query("UPDATE users SET bookings_seeded_at = $1", [new Date()]);
-}
 
 describe("bookings service", () => {
   it("first overview seeds 2 requests and 3 upcoming calls", async () => {
@@ -64,7 +59,6 @@ describe("bookings service", () => {
     const rohan = (await getOverview(userId)).requests[1]!;
     await declineRequest(userId, rohan.id, DECLINE);
     moveClock(40 * HOUR + 1);
-    await keepDemoBookings();
     await undoDecline(userId, rohan.id);
     const restored = (await getOverview(userId)).requests.find((r) => r.id === rohan.id);
     expect(restored).toEqual(rohan);
@@ -99,15 +93,25 @@ describe("bookings service", () => {
     expect(overview.upcoming.map((c) => c.person.name)).not.toContain("Kabir Singh");
   });
 
-  it("demo data is refreshed after 2 hours", async () => {
-    const first = await getOverview(userId);
+  it("changes are still there the next day", async () => {
+    const priya = (await getOverview(userId)).requests[0]!;
+    await acceptRequest(userId, priya.id);
+    moveClock(24 * HOUR);
+    const nextDay = await getOverview(userId);
+    expect(nextDay.upcoming.map((c) => c.id)).toContain(priya.id);
+    expect(nextDay.upcoming.map((c) => c.person.name)).not.toContain("Kabir Singh");
+  });
+
+  it("resetDemo brings the demo bookings back, for this creator only", async () => {
+    const otherUserId = await createUser("other@example.com");
+    const others = await getOverview(otherUserId);
+    await getOverview(userId);
     await cancelUpcoming(userId);
-    moveClock(2 * HOUR - 1000);
-    expect((await getOverview(userId)).upcoming).toEqual([]);
-    moveClock(2000);
-    const refreshed = await getOverview(userId);
-    expect(refreshed.upcoming).toHaveLength(3);
-    expect(refreshed.upcoming[0]!.id).not.toBe(first.upcoming[0]!.id);
+    await resetDemo(userId);
+    const reset = await getOverview(userId);
+    expect(reset.requests).toHaveLength(2);
+    expect(reset.upcoming).toHaveLength(3);
+    expect(await getOverview(otherUserId)).toEqual(others);
   });
 
   it("cancelUpcoming empties upcoming", async () => {

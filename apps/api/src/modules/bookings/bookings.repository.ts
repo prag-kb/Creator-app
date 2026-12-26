@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import type { CallMode, DeclineInput } from "@creatorapp/shared";
 import { query, withTransaction } from "../../db/pool.js";
 
@@ -88,33 +89,42 @@ export async function cancelUpcomingBookings(creatorId: string, now: Date) {
   );
 }
 
-// Replaces the demo bookings when they are more than 2 hours old.
-export async function refreshDemoBookings(creatorId: string, now: Date, demoBookings: NewBooking[]) {
+// Adds the demo bookings the first time only. After that, the account keeps its own changes.
+export async function addDemoBookingsOnce(creatorId: string, now: Date, demoBookings: NewBooking[]) {
   await withTransaction(async (client) => {
     // Only one request can win this update, so two page loads at once don't add the demo twice.
-    const isOld = await query(
-      `UPDATE users SET bookings_seeded_at = $2
-        WHERE id = $1 AND (bookings_seeded_at IS NULL OR bookings_seeded_at < $2::timestamptz - interval '2 hours')
-        RETURNING id`,
+    const isFirstTime = await query(
+      "UPDATE users SET bookings_seeded_at = $2 WHERE id = $1 AND bookings_seeded_at IS NULL RETURNING id",
       [creatorId, now],
       client,
     );
-    if (isOld.length === 0) return;
-
-    await query("DELETE FROM bookings WHERE creator_id = $1", [creatorId], client);
-    for (const b of demoBookings) {
-      await query(
-        `INSERT INTO bookings (creator_id, booker, person_name, person_handle, person_avatar_url, history, fan_since,
-                               mode, duration_min, price, starts_at, requested_at, message, full_message,
-                               other_requests_for_slot, status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
-        [
-          creatorId, b.booker, b.personName, b.personHandle, b.personAvatarUrl, b.history, b.fanSince,
-          b.mode, b.durationMin, b.price, b.startsAt, b.requestedAt, b.message, b.fullMessage,
-          b.otherRequestsForSlot, b.status,
-        ],
-        client,
-      );
-    }
+    if (isFirstTime.length > 0) await insertBookings(creatorId, demoBookings, client);
   });
+}
+
+// Deletes this creator's bookings and adds fresh demo ones.
+export async function resetDemoBookings(creatorId: string, now: Date, demoBookings: NewBooking[]) {
+  await withTransaction(async (client) => {
+    // This update makes a second reset wait for the first, so the demo isn't added twice.
+    await query("UPDATE users SET bookings_seeded_at = $2 WHERE id = $1", [creatorId, now], client);
+    await query("DELETE FROM bookings WHERE creator_id = $1", [creatorId], client);
+    await insertBookings(creatorId, demoBookings, client);
+  });
+}
+
+async function insertBookings(creatorId: string, bookings: NewBooking[], client: PoolClient) {
+  for (const b of bookings) {
+    await query(
+      `INSERT INTO bookings (creator_id, booker, person_name, person_handle, person_avatar_url, history, fan_since,
+                             mode, duration_min, price, starts_at, requested_at, message, full_message,
+                             other_requests_for_slot, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
+      [
+        creatorId, b.booker, b.personName, b.personHandle, b.personAvatarUrl, b.history, b.fanSince,
+        b.mode, b.durationMin, b.price, b.startsAt, b.requestedAt, b.message, b.fullMessage,
+        b.otherRequestsForSlot, b.status,
+      ],
+      client,
+    );
+  }
 }

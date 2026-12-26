@@ -2,7 +2,7 @@ import { Router } from "express";
 import { bookingIdParamsSchema, declineFormSchema } from "@creatorapp/shared";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import { validate } from "../../middleware/validate.js";
-import { acceptRequest, cancelUpcoming, declineRequest, getOverview, undoDecline } from "./bookings.service.js";
+import { acceptRequest, cancelUpcoming, declineRequest, getOverview, resetDemo, undoDecline } from "./bookings.service.js";
 
 export const bookingsRouter = Router();
 
@@ -14,6 +14,11 @@ bookingsRouter.get("/bookings", requireAuth, async (_req, res) => {
 
 bookingsRouter.post("/bookings/cancel-upcoming", requireAuth, async (_req, res) => {
   await cancelUpcoming(res.locals.userId);
+  res.json(await getOverview(res.locals.userId));
+});
+
+bookingsRouter.post("/bookings/reset-demo", requireAuth, async (_req, res) => {
+  await resetDemo(res.locals.userId);
   res.json(await getOverview(res.locals.userId));
 });
 

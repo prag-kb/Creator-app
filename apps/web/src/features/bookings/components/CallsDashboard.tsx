@@ -35,6 +35,7 @@ import { PersonAvatar, RespondInChip, firstNameOf, otherRequestsText } from "./C
 import { StatusToast } from "@/components/shared/StatusToast";
 import { DeclineRequestModal } from "./DeclineRequestModal";
 import { RequestDetailsPanel } from "./RequestDetailsPanel";
+import { ResetDemoButton } from "./ResetDemoButton";
 
 const TICK_MS = 15_000;
 
@@ -60,7 +61,7 @@ function twoDigits(value: number): string {
 }
 
 
-function PageHeader() {
+function PageHeader({ onReset }: { onReset: (overview: BookingsOverview) => void }) {
   return (
     <header className="flex flex-col gap-4 @3xl:flex-row @3xl:items-center @3xl:gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -70,6 +71,7 @@ function PageHeader() {
         </p>
       </div>
       <div className="flex flex-wrap gap-3">
+        <ResetDemoButton onReset={onReset} />
         <Button className={`h-10 gap-2 rounded-[10px] px-[18px] text-sm font-semibold md:h-10 ${darkButtonVars}`}>
           <Handshake className="size-4" />
           Schedule a brand call
@@ -454,7 +456,7 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
 
   return (
     <div className="@container flex flex-col gap-8 px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
-      <PageHeader />
+      <PageHeader onReset={onOverviewChange} />
 
       <div className="grid grid-cols-1 items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-5">

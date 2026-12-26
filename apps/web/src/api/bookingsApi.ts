@@ -25,6 +25,10 @@ export function cancelAllUpcoming(): Promise<BookingsOverview> {
   return apiRequest<BookingsOverview>("/api/bookings/cancel-upcoming", { method: "POST" });
 }
 
+export function resetDemo(): Promise<BookingsOverview> {
+  return apiRequest<BookingsOverview>("/api/bookings/reset-demo", { method: "POST" });
+}
+
 export function getAvailability(): Promise<Availability> {
   return apiRequest<Availability>("/api/availability");
 }

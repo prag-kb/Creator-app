@@ -8,15 +8,16 @@ import {
 import { AppError } from "../../lib/AppError.js";
 import { findAvailability } from "../availability/availability.repository.js";
 import {
+  addDemoBookingsOnce,
   cancelUpcomingBookings,
   changeStatus,
   findBooking,
   findOpenBookings,
-  refreshDemoBookings,
+  resetDemoBookings,
   type Booking,
   type BookingStatus,
 } from "./bookings.repository.js";
-import { DEMO_AI_BRANDS, DEMO_STATS, buildDemoBookings } from "./demoBookings.js";
+import { DEMO_STATS, buildDemoBookings } from "./demoBookings.js";
 
 const MINUTE_MS = 60 * 1000;
 
@@ -61,7 +62,7 @@ function toCallRequest(booking: Booking): CallRequest {
 // Everything the bookings page shows.
 export async function getOverview(userId: string): Promise<BookingsOverview> {
   const now = new Date();
-  await refreshDemoBookings(userId, now, buildDemoBookings(now));
+  await addDemoBookingsOnce(userId, now, buildDemoBookings(now));
 
   const bookings = await findOpenBookings(userId);
   const availability = await findAvailability(userId);
@@ -74,7 +75,6 @@ export async function getOverview(userId: string): Promise<BookingsOverview> {
     requests: requests.map(toCallRequest),
     upcoming: upcoming.map(toUpcomingCall),
     stats: DEMO_STATS,
-    aiAgentBrands: DEMO_AI_BRANDS,
   };
 }
 
@@ -92,6 +92,11 @@ export async function undoDecline(userId: string, id: string) {
 
 export async function cancelUpcoming(userId: string) {
   await cancelUpcomingBookings(userId, new Date());
+}
+
+export async function resetDemo(userId: string) {
+  const now = new Date();
+  await resetDemoBookings(userId, now, buildDemoBookings(now));
 }
 
 // Moves a booking to a new status, but only if it still has the status we expect.

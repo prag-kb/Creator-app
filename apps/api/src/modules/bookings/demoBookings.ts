@@ -105,5 +105,3 @@ export const DEMO_STATS: BookingStats = {
   earnedThisMonth: 24300,
   earnedChangePct: 18,
 };
-
-export const DEMO_AI_BRANDS = ["Zomato", "Lenskart"];

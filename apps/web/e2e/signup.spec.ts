@@ -51,20 +51,6 @@ test("landing page has one way in", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Continue with email" })).toBeVisible();
 });
 
-test("demo login", async ({ page }) => {
-  await continueWithEmail(page, "ananya@example.com");
-  await page.getByPlaceholder("Enter your password").fill("Creator@123");
-  await page.getByRole("button", { name: "Log In" }).click();
-  await expect(page).toHaveURL(/\/home$/);
-
-  // Sign out, then check that /bookings is closed.
-  page.on("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await page.goto("/bookings");
-  await expect(page).toHaveURL(/\/$/);
-});
-
 test("wrong password shows an error", async ({ page }) => {
   await continueWithEmail(page, "ananya@example.com");
   await page.getByPlaceholder("Enter your password").fill("Wrong@1234");

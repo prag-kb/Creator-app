@@ -78,8 +78,6 @@ export type BookingsOverview = {
   requests: CallRequest[];
   upcoming: UpcomingCall[];
   stats: BookingStats;
-  /** "Your AI agent spoke with 2 brands — Zomato and Lenskart". */
-  aiAgentBrands: string[];
 };
 
 /** C36 message box: Figma's "0 / 300" counter. */
