@@ -7,10 +7,12 @@ import {
 } from "@creatorapp/shared";
 import { AppError } from "../../lib/AppError.js";
 import { findAvailability } from "../availability/availability.repository.js";
+import { eventsService } from "../events/index.js";
 import {
   addDemoBookingsOnce,
   cancelUpcomingBookings,
   changeStatus,
+  confirmNewTime,
   findBooking,
   findOpenBookings,
   resetDemoBookings,
@@ -66,6 +68,8 @@ export async function getOverview(userId: string): Promise<BookingsOverview> {
   const now = new Date();
   await addDemoBookingsOnce(userId, now, buildDemoBookings(now));
 
+  await eventsService.arrange(userId, now); // a call may have to move because of a clash
+
   const bookings = await findOpenBookings(userId);
   const availability = await findAvailability(userId);
 
@@ -90,6 +94,12 @@ export async function declineRequest(userId: string, id: string, answer: Decline
 
 export async function undoDecline(userId: string, id: string) {
   await moveBooking(userId, id, "declined", "pending");
+}
+
+// The creator pressed "Mark as confirmed" on a call that the app moved.
+export async function confirmTime(userId: string, id: string) {
+  const isFound = await confirmNewTime(userId, id);
+  if (!isFound) throw new AppError(404, "NOT_FOUND");
 }
 
 export async function cancelUpcoming(userId: string) {

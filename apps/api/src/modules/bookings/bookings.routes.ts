@@ -2,7 +2,15 @@ import { Router } from "express";
 import { bookingIdParamsSchema, declineFormSchema } from "@creatorapp/shared";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import { validate } from "../../middleware/validate.js";
-import { acceptRequest, cancelUpcoming, declineRequest, getOverview, resetDemo, undoDecline } from "./bookings.service.js";
+import {
+  acceptRequest,
+  cancelUpcoming,
+  confirmTime,
+  declineRequest,
+  getOverview,
+  resetDemo,
+  undoDecline,
+} from "./bookings.service.js";
 
 export const bookingsRouter = Router();
 
@@ -48,6 +56,16 @@ bookingsRouter.post(
   validate({ params: bookingIdParamsSchema }),
   async (_req, res) => {
     await undoDecline(res.locals.userId, res.locals.params.id);
+    res.json(await getOverview(res.locals.userId));
+  },
+);
+
+bookingsRouter.post(
+  "/bookings/:id/confirm-time",
+  requireAuth,
+  validate({ params: bookingIdParamsSchema }),
+  async (_req, res) => {
+    await confirmTime(res.locals.userId, res.locals.params.id);
     res.json(await getOverview(res.locals.userId));
   },
 );

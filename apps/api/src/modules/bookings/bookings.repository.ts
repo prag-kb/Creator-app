@@ -87,6 +87,15 @@ export async function changeStatus(
   return rows.length > 0;
 }
 
+// Returns false when this creator has no such call.
+export async function confirmNewTime(creatorId: string, id: string) {
+  const rows = await query(
+    "UPDATE bookings SET new_time_to_confirm = false WHERE creator_id = $1 AND id = $2 AND status = 'accepted' RETURNING id",
+    [creatorId, id],
+  );
+  return rows.length > 0;
+}
+
 export async function cancelUpcomingBookings(creatorId: string, now: Date) {
   await query(
     `UPDATE bookings SET status = 'cancelled', status_changed_at = $2
@@ -109,12 +118,13 @@ export async function addDemoBookingsOnce(creatorId: string, now: Date, demoBook
   });
 }
 
-// Deletes this creator's bookings and adds fresh demo ones.
+// Deletes this creator's bookings and events, and adds fresh demo bookings.
 export async function resetDemoBookings(creatorId: string, now: Date, demoBookings: NewBooking[]) {
   await withTransaction(async (client) => {
     // This update makes a second reset wait for the first, so the demo isn't added twice.
     await query("UPDATE users SET bookings_seeded_at = $2 WHERE id = $1", [creatorId, now], client);
     await query("DELETE FROM bookings WHERE creator_id = $1", [creatorId], client);
+    await query("DELETE FROM events WHERE creator_id = $1", [creatorId], client);
     await insertBookings(creatorId, demoBookings, client);
   });
 }

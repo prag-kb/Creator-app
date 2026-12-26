@@ -6,3 +6,4 @@ export * from "./errors";
 export * from "./api-types";
 export * from "./bookings";
 export * from "./availability";
+export * from "./events";

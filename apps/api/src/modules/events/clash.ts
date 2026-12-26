@@ -1,0 +1,120 @@
+import type { Availability, Priority, TimeRange, Weekday } from "@creatorapp/shared";
+import { istDateString, istWallClock } from "../../lib/istTime.js";
+
+// The clash rules. These functions don't touch the database, so they are easy to test.
+
+// An event or an accepted call, with only what the rules need.
+export type CalendarItem = {
+  id: string;
+  kind: "event" | "call";
+  title: string;
+  startsAt: Date;
+  endsAt: Date;
+  priority: Priority;
+  timeSetAt: Date; // when it got its current time
+};
+
+export type Slot = { startsAt: Date; endsAt: Date };
+
+const RANK = { low: 1, normal: 2, high: 3 };
+const EVENT_HOURS: TimeRange[] = [{ start: "08:00", end: "21:00" }];
+const MINUTE_MS = 60 * 1000;
+const STEP_MS = 15 * MINUTE_MS;
+const ANSWER_MS = 30 * MINUTE_MS; // how long the creator has to answer a clash
+const LAST_CHANCE_MS = 10 * MINUTE_MS; // don't wait longer than this before the start
+const DAYS_TO_SEARCH = 30;
+
+// Two things overlap when each one starts before the other ends.
+// One that starts exactly when the other ends is fine.
+export function findClashes(item: CalendarItem, calendar: CalendarItem[]) {
+  return calendar.filter(
+    (other) => other.id !== item.id && item.startsAt < other.endsAt && other.startsAt < item.endsAt,
+  );
+}
+
+// The higher priority keeps its time. When they are equal, the one booked first keeps it.
+export function decideClash(a: CalendarItem, b: CalendarItem) {
+  const isTie = a.priority === b.priority;
+  // The ids decide in the rare case that both times are equal, so the answer is always the same.
+  const isOlder = a.timeSetAt < b.timeSetAt || (a.timeSetAt.getTime() === b.timeSetAt.getTime() && a.id < b.id);
+  const aKeeps = isTie ? isOlder : RANK[a.priority] > RANK[b.priority];
+  return aKeeps ? { keeps: a, moves: b, isTie } : { keeps: b, moves: a, isTie };
+}
+
+// The next free time that is long enough, or null when there is none in the next 30 days.
+export function findFreeSlot(item: CalendarItem, calendar: CalendarItem[], availability: Availability, now: Date): Slot | null {
+  const length = item.endsAt.getTime() - item.startsAt.getTime();
+  const searchFrom = item.startsAt > now ? item.startsAt : now;
+
+  for (let day = 0; day <= DAYS_TO_SEARCH; day++) {
+    for (const hours of allowedHours(item, istDateString(searchFrom, day), availability)) {
+      const opens = istWallClock(searchFrom, day, hours.start).getTime();
+      const closes = istWallClock(searchFrom, day, hours.end).getTime();
+
+      for (let start = opens; start + length <= closes; start += STEP_MS) {
+        const slot = { startsAt: new Date(start), endsAt: new Date(start + length) };
+        if (slot.startsAt > searchFrom && findClashes({ ...item, ...slot }, calendar).length === 0) return slot;
+      }
+    }
+  }
+  return null;
+}
+
+// Goes through the whole calendar, the strongest first, and finds a place for each one.
+// It changes nothing itself: it returns what to move, and which clashes wait for the creator.
+export function arrangeCalendar(items: CalendarItem[], availability: Availability, now: Date) {
+  const hasStarted = (item: CalendarItem) => item.startsAt <= now;
+  const strongestFirst = [...items].sort((a, b) => {
+    // Something that has started can't move any more, so it goes first.
+    if (hasStarted(a) !== hasStarted(b)) return hasStarted(a) ? -1 : 1;
+    return decideClash(a, b).keeps === a ? -1 : 1;
+  });
+
+  let calendar = items;
+  const placed: CalendarItem[] = [];
+  const moves: { item: CalendarItem; slot: Slot }[] = [];
+  const clashes: { item: CalendarItem; other: CalendarItem; slot: Slot | null; movesAt: Date | null }[] = [];
+
+  for (const item of strongestFirst) {
+    const [other, ...more] = findClashes(item, placed);
+    if (!other) {
+      placed.push(item);
+      continue;
+    }
+
+    const slot = hasStarted(item) ? null : findFreeSlot(item, calendar, availability, now);
+    const movesAt = answerBy(item);
+    const isTie = [other, ...more].every((one) => one.priority === item.priority);
+
+    if (!slot || (isTie && now < movesAt)) {
+      placed.push(item);
+      clashes.push({ item, other, slot, movesAt: slot && movesAt });
+    } else {
+      const moved = { ...item, ...slot };
+      calendar = calendar.map((one) => (one.id === item.id ? moved : one));
+      placed.push(moved);
+      moves.push({ item, slot });
+    }
+  }
+  // Look for the free times again, because something else may have moved there meanwhile.
+  const waiting = clashes.map((clash) => {
+    const slot = clash.slot && findFreeSlot(clash.item, calendar, availability, now);
+    return { ...clash, slot, movesAt: slot && clash.movesAt };
+  });
+  return { moves, clashes: waiting };
+}
+
+// 30 minutes after the clash began, or 10 minutes before the start if that is sooner.
+function answerBy(item: CalendarItem) {
+  return new Date(Math.min(item.timeSetAt.getTime() + ANSWER_MS, item.startsAt.getTime() - LAST_CHANCE_MS));
+}
+
+// Nothing moves to a day off. Calls stay inside the weekly hours, and events between 8 AM and 9 PM.
+function allowedHours(item: CalendarItem, date: string, availability: Availability) {
+  const isDayOff = availability.unavailable.some((days) => days.from <= date && date <= days.to);
+  if (isDayOff) return [];
+  if (item.kind === "event") return EVENT_HOURS;
+
+  const weekday = new Date(date).getUTCDay() as Weekday;
+  return [...availability.weekly[weekday]].sort((a, b) => a.start.localeCompare(b.start));
+}
