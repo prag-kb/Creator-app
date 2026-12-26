@@ -9,6 +9,9 @@ export type CallMode = "video" | "voice";
 /** Who booked: Figma designs only the Fans side; Brands is shown but inactive. */
 export type Booker = "fan" | "brand";
 
+/** When two things clash, the higher priority keeps its time. */
+export type Priority = "low" | "normal" | "high";
+
 export type CallPerson = {
   name: string;
   /** "@priya.wellness" */
@@ -31,6 +34,8 @@ export type CallRequest = {
   /** Rupees, paid up front and held until accepted. */
   price: number;
   startsAt: string;
+  priority: Priority;
+  newTimeToConfirm: boolean;
   requestedAt: string;
   /** Short quote on the card; the panel shows `fullMessage`. */
   message: string;
@@ -48,6 +53,9 @@ export type UpcomingCall = {
   durationMin: number;
   price: number;
   startsAt: string;
+  priority: Priority;
+  /** True after the app moved the call: the other person still has to agree. */
+  newTimeToConfirm: boolean;
 };
 
 export type DeclineReason = "not-available" | "not-offered" | "fully-booked" | "other";

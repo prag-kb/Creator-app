@@ -32,6 +32,8 @@ describe("bookings service", () => {
     expect(overview.upcoming.map((c) => c.person.name)).toEqual(["Kabir Singh", "Ananya Rao", "Meera Iyer"]);
     expect(overview.isSetUp).toBe(false);
     expect(overview.requests[0]!.otherRequestsForSlot).toBe(1);
+    const all = [...overview.requests, ...overview.upcoming];
+    expect(all.every((b) => b.priority === "normal" && !b.newTimeToConfirm)).toBe(true);
   });
 
   it("Kabir starts on a 5-minute mark at least 15 minutes after now", async () => {

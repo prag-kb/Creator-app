@@ -1,5 +1,5 @@
 import type { PoolClient } from "pg";
-import type { CallMode, DeclineInput } from "@creatorapp/shared";
+import type { CallMode, DeclineInput, Priority } from "@creatorapp/shared";
 import { query, withTransaction } from "../../db/pool.js";
 
 export type BookingStatus = "pending" | "accepted" | "declined" | "cancelled";
@@ -22,7 +22,12 @@ export type NewBooking = {
   status: BookingStatus;
 };
 
-export type Booking = NewBooking & { id: string; statusChangedAt: Date | null };
+export type Booking = NewBooking & {
+  id: string;
+  statusChangedAt: Date | null;
+  priority: Priority;
+  newTimeToConfirm: boolean;
+};
 
 const BOOKING_COLUMNS = `
   id, booker,
@@ -40,7 +45,9 @@ const BOOKING_COLUMNS = `
   full_message AS "fullMessage",
   other_requests_for_slot AS "otherRequestsForSlot",
   status,
-  status_changed_at AS "statusChangedAt"`;
+  status_changed_at AS "statusChangedAt",
+  priority,
+  new_time_to_confirm AS "newTimeToConfirm"`;
 
 // Requests waiting for an answer, and accepted calls. The earliest is first.
 export async function findOpenBookings(creatorId: string) {

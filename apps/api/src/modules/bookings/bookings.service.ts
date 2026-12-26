@@ -44,6 +44,8 @@ function toUpcomingCall(booking: Booking): UpcomingCall {
     durationMin: booking.durationMin,
     price: booking.price,
     startsAt: booking.startsAt.toISOString(),
+    priority: booking.priority,
+    newTimeToConfirm: booking.newTimeToConfirm,
   };
 }
 
