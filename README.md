@@ -20,7 +20,7 @@ This opens the demo account (Ananya Kapoor, `ananya`), created by the seed scrip
 
 Phone codes and forgot password are switched off for now, in `apps/api/src/modules/auth/index.ts`.
 
-**Bookings demo:** Figma has no fan-side booking page, so each account gets demo bookings (Figma's people and prices) the first time it opens /bookings, with real dates relative to that moment: Kabir's call starts about 15 minutes later, so the join window, the live call and the call alerts can be seen. The demo is refreshed when it is more than 2 hours old. Bookings start on the "Get started" screen until availability is saved once.
+**Bookings demo:** Figma has no fan-side booking page, so each account gets demo bookings (Figma's people and prices) the first time it opens /bookings, with real dates relative to that moment: Kabir's call starts about 15 minutes later, so the join window, the live call and the call alerts can be seen. The demo is added once and then keeps your changes. The "Reset demo" button on the Calls page adds fresh bookings. Bookings start on the "Get started" screen until availability is saved once.
 
 ## Run locally
 

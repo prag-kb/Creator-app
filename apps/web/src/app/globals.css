@@ -77,6 +77,11 @@
   box-shadow: var(--shadow-elevation-md);
 }
 
+/* Everything the AI does sits on this gradient, and nothing else uses it. */
+@utility ai-panel {
+  background: linear-gradient(155deg, #ffd6c6 0%, #ffe6da 34%, #fbe6ef 68%, #e9e0fb 100%);
+}
+
 @utility scrim {
   background-color: var(--color-scrim);
   backdrop-filter: blur(2px);

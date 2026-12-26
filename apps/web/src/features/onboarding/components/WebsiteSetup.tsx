@@ -46,7 +46,7 @@ export function WebsiteSetup() {
 
   function goToDashboard(via: "complete" | "skip") {
     setLeavingVia(via);
-    startLeaving(() => router.push(ROUTES.dashboard));
+    startLeaving(() => router.push(ROUTES.creatorHome));
   }
 
   async function handleComplete() {

@@ -2,7 +2,7 @@ import { pool, query } from "../../src/db/pool.js";
 
 export async function resetDb(): Promise<void> {
   await query(
-    "TRUNCATE users, sessions, otp_codes, password_resets, avatars, sites, bookings, availability CASCADE",
+    "TRUNCATE users, sessions, otp_codes, password_resets, avatars, sites, bookings, events, availability CASCADE",
   );
 }
 

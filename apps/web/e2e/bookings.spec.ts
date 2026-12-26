@@ -27,7 +27,7 @@ async function signUpToBookings(page: Page) {
 
   await expect(page).toHaveURL(/\/onboarding\/website/);
   await page.getByRole("button", { name: "Complete Building the Website" }).click();
-  await expect(page).toHaveURL(/\/bookings$/);
+  await expect(page).toHaveURL(/\/home$/);
 }
 
 test("bookings: setup, accept, decline, undo, cancel all", async ({ page }) => {
