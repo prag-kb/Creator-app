@@ -26,6 +26,12 @@ export const bookings = {
   accept: (id: string) => `/api/bookings/${encodeURIComponent(id)}/accept`,
   decline: (id: string) => `/api/bookings/${encodeURIComponent(id)}/decline`,
   undoDecline: (id: string) => `/api/bookings/${encodeURIComponent(id)}/undo-decline`,
+  confirmTime: (id: string) => `/api/bookings/${encodeURIComponent(id)}/confirm-time`,
+};
+
+export const events = {
+  all: "/api/events",
+  one: (id: string) => `/api/events/${encodeURIComponent(id)}`,
 };
 
 export const availability = {

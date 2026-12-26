@@ -2,7 +2,7 @@ import type { ApiErrorBody } from "@creatorapp/shared";
 import { ROUTES } from "@/lib/routes";
 
 type ApiRequestOptions = {
-  method?: "GET" | "POST" | "PATCH" | "PUT";
+  method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   json?: unknown;
   formData?: FormData;
   query?: Record<string, string>;

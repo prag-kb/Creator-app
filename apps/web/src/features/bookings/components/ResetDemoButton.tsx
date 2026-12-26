@@ -9,7 +9,7 @@ export function ResetDemoButton({ onReset }: { onReset: (overview: BookingsOverv
   const [error, setError] = useState("");
 
   async function handleReset() {
-    if (!window.confirm("Reset the demo? Your bookings are replaced with new sample ones.")) return;
+    if (!window.confirm("Reset the demo? Your events are deleted, and your bookings are replaced with new sample ones.")) return;
 
     setIsLoading(true);
     setError("");

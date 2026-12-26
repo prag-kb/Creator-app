@@ -1,4 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+type NewEvent = { title: string; start: Date; hours: number; priority?: string };
+
+async function addEvent(page: Page, { title, start, hours, priority = "Normal" }: NewEvent) {
+  const twoDigits = (value: number) => String(value).padStart(2, "0");
+  const time = (date: Date) => `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
+  await page.getByRole("button", { name: "Add event" }).click();
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Priority").selectOption(priority);
+  await page
+    .getByLabel("Date")
+    .fill(`${start.getFullYear()}-${twoDigits(start.getMonth() + 1)}-${twoDigits(start.getDate())}`);
+  await page.getByLabel("Start").fill(time(start));
+  await page.getByLabel("End", { exact: true }).fill(time(new Date(start.getTime() + hours * 3_600_000)));
+  await page.getByRole("button", { name: "Save event" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
 
 test("demo login: home, both bookings pages, reset demo and sign out", async ({ page }) => {
   await page.goto("/");
@@ -30,10 +47,39 @@ test("demo login: home, both bookings pages, reset demo and sign out", async ({ 
   await page.getByRole("button", { name: "Reset demo" }).click();
   await expect(requests.getByText("Priya Sharma")).toBeVisible();
 
+  // Two events at the same time: the second one shows a clash, and can move to the free time.
+  const events = page.getByRole("region", { name: "Your events" });
+  const in20Days = new Date(Date.now() + 20 * 86_400_000);
+  in20Days.setHours(10, 0, 0, 0);
+  await addEvent(page, { title: "Studio shoot", start: in20Days, hours: 1 });
+  await addEvent(page, { title: "Dentist", start: in20Days, hours: 1 });
+  const dentist = events.getByRole("listitem", { name: "Dentist" });
+  await expect(dentist.getByText("Clashes with Studio shoot.")).toBeVisible();
+  await dentist.getByRole("button", { name: "Move now" }).click();
+  await expect(dentist.getByText("11:00 AM – 12:00 PM")).toBeVisible();
+  await expect(events.getByText("Clashes with")).toHaveCount(0);
+
+  // A high priority event moves a call, and the creator confirms the new time.
+  const { upcoming } = await (await page.request.get("/api/bookings")).json();
+  const meera = upcoming.find((call: { person: { name: string } }) => call.person.name === "Meera Iyer");
+  await addEvent(page, { title: "Brand shoot", start: new Date(meera.startsAt), hours: 1, priority: "High" });
+  await expect(page.getByText("Check that Meera agrees.")).toBeVisible();
+  await page.getByRole("button", { name: "Mark as confirmed" }).click();
+  await expect(page.getByText("Check that Meera agrees.")).toHaveCount(0);
+
+  // Events are still there after a reload, and can be deleted.
+  await page.reload();
+  await events.getByRole("listitem", { name: "Dentist" }).getByRole("button", { name: "Delete" }).click();
+  await expect(events.getByText("Dentist")).toHaveCount(0);
+  await expect(events.getByText("Studio shoot")).toBeVisible();
+
   await menu.getByRole("link", { name: "Availability & pricing" }).click();
   await expect(page).toHaveURL(/\/bookings\/availability$/);
   await menu.getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL(/\/home$/);
+
+  // Leave the demo account as it was.
+  await page.request.post("/api/bookings/reset-demo");
 
   // Sign out, then check that /bookings is closed.
   await page.getByRole("button", { name: "Sign out" }).click();

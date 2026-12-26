@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import moment, { type Moment } from "moment";
 import { Button, ToggleButton, ToggleButtonGroup } from "@/components/ui";
 import {
@@ -29,8 +29,18 @@ import {
   timeUntil,
   type CallPhase,
 } from "@/lib/callTime";
-import { acceptRequest, cancelAllUpcoming, undoDecline } from "@/api/bookingsApi";
-import type { BookingsOverview, CallMode, CallRequest, UpcomingCall } from "@creatorapp/shared";
+import { acceptRequest, cancelAllUpcoming, confirmTime, undoDecline } from "@/api/bookingsApi";
+import { getEvents } from "@/api/eventsApi";
+import { ClashNote, EventsSection } from "@/features/events";
+import { useLoad } from "@/hooks/useLoad";
+import type {
+  BookingsOverview,
+  CallMode,
+  CallRequest,
+  Clash,
+  EventsOverview,
+  UpcomingCall,
+} from "@creatorapp/shared";
 import { PersonAvatar, RespondInChip, firstNameOf, otherRequestsText } from "./CallParts";
 import { StatusToast } from "@/components/shared/StatusToast";
 import { DeclineRequestModal } from "./DeclineRequestModal";
@@ -299,20 +309,25 @@ function UpcomingActions({ call, phase, now }: { call: UpcomingCall; phase: Call
 
 function UpcomingList({
   calls,
+  clashes,
   now,
   isMoreOpen,
   onToggleMore,
+  onConfirmTime,
 }: {
   calls: UpcomingCall[];
+  clashes: Clash[];
   now: Moment;
   isMoreOpen: boolean;
   onToggleMore: () => void;
+  onConfirmTime: (call: UpcomingCall) => Promise<void>;
 }) {
   return (
     <ul className="@container flex flex-col divide-y divide-border-default rounded-[14px] border border-border-default">
       {calls.map((call) => {
         const badge = dayBadge(call.startsAt, now);
         const isToday = badge.day === "TODAY";
+        const clash = clashes.find((one) => one.id === call.id);
         return (
           <li key={call.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-5">
             <span
@@ -341,6 +356,18 @@ function UpcomingList({
               <UpcomingActions call={call} phase={callPhase(call, now)} now={now} />
               <MoreButton isExpanded={isMoreOpen} onPress={onToggleMore} />
             </div>
+            {clash && <ClashNote clash={clash} />}
+            {call.newTimeToConfirm && (
+              <div className="flex basis-full flex-wrap items-center gap-3 rounded-[10px] bg-[#fff4e5] px-3 py-2.5 text-[13px] leading-[18px]">
+                <p className="min-w-52 flex-1">
+                  <strong className="font-semibold">New time to confirm.</strong> This call moved because of a clash.
+                  Check that {firstNameOf(call.person)} agrees.
+                </p>
+                <Button onPress={() => void onConfirmTime(call)} className={`${smallButtonClass} ${outlineButtonVars}`}>
+                  Mark as confirmed
+                </Button>
+              </div>
+            )}
           </li>
         );
       })}
@@ -415,11 +442,35 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
 
   const upcoming = overview.upcoming.filter((call) => callPhase(call, now) !== "ended");
   const nextCall = upcoming[0];
+  const { data: events, setData: setEvents, error: eventsError, reload: reloadEvents } = useLoad(getEvents);
+
+  // A change to a call can move an event, and the other way round, so load the other one again.
+  function showBookings(next: BookingsOverview) {
+    onOverviewChange(next);
+    void reloadEvents();
+  }
+
+  function showEvents(next: EventsOverview) {
+    setEvents(next);
+    void onReload();
+  }
+
+  // When the time to answer a clash is over, load the new times.
+  useEffect(() => {
+    const deadlines = (events?.clashes ?? []).flatMap((clash) => (clash.movesAt ? [Date.parse(clash.movesAt)] : []));
+    if (deadlines.length === 0) return;
+    const wait = Math.max(0, Math.min(...deadlines) - Date.now()) + 1000;
+    const timer = setTimeout(() => {
+      void reloadEvents();
+      void onReload();
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [events, reloadEvents, onReload]);
 
   async function handleAccept(request: CallRequest) {
     setAcceptingId(request.id);
     try {
-      onOverviewChange(await acceptRequest(request.id));
+      showBookings(await acceptRequest(request.id));
       setDetails((current) => (current?.request.id === request.id ? { ...current, isOpen: false } : current));
     } catch {
       void onReload(); // the request may have expired, so show the latest list
@@ -435,7 +486,7 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
   async function handleUndo(request: CallRequest) {
     setIsUndoing(true);
     try {
-      onOverviewChange(await undoDecline(request.id));
+      showBookings(await undoDecline(request.id));
     } catch {
       void onReload();
     }
@@ -443,10 +494,18 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
     setDeclined(null);
   }
 
+  async function handleConfirmTime(call: UpcomingCall) {
+    try {
+      showBookings(await confirmTime(call.id));
+    } catch {
+      void onReload(); // the call may be gone, so show the latest list
+    }
+  }
+
   async function handleCancelAll() {
     setIsCancelling(true);
     try {
-      onOverviewChange(await cancelAllUpcoming());
+      showBookings(await cancelAllUpcoming());
       setIsCancelAllShown(false);
     } catch {
       // Nothing was cancelled. The button stays, so the creator can try again.
@@ -456,7 +515,7 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
 
   return (
     <div className="@container flex flex-col gap-8 px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
-      <PageHeader onReset={onOverviewChange} />
+      <PageHeader onReset={showBookings} />
 
       <div className="grid grid-cols-1 items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-5">
@@ -487,9 +546,11 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
             {upcoming.length > 0 && (
               <UpcomingList
                 calls={upcoming}
+                clashes={events?.clashes ?? []}
                 now={now}
                 isMoreOpen={isCancelAllShown}
                 onToggleMore={() => setIsCancelAllShown((shown) => !shown)}
+                onConfirmTime={handleConfirmTime}
               />
             )}
           </section>
@@ -504,6 +565,14 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
               </Button>
             </div>
           )}
+
+          <EventsSection
+            overview={events}
+            error={eventsError}
+            now={now}
+            onChanged={showEvents}
+            onRetry={() => void reloadEvents()}
+          />
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
@@ -531,7 +600,7 @@ export function CallsDashboard({ overview, onOverviewChange, onReload }: CallsDa
           isOpen={declining.isOpen}
           onOpenChange={(isOpen) => setDeclining({ ...declining, isOpen })}
           onDeclined={(next) => {
-            onOverviewChange(next);
+            showBookings(next);
             setDeclining({ ...declining, isOpen: false });
             setDeclined(declining.request);
           }}
