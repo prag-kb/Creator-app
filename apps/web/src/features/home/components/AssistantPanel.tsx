@@ -1,8 +1,8 @@
 import type { Moment } from "moment";
 import moment from "moment";
 import type { CallRequest, UpcomingCall } from "@creatorapp/shared";
-import { PaperPlaneTilt } from "@/components/icons";
 import { LinkButton } from "@/components/ui";
+import { QuestionForm } from "@/features/assistant";
 import { PersonAvatar, RespondInChip } from "@/features/bookings";
 import { formatRupees, formatTime, modeLabel } from "@/lib/callTime";
 import { ROUTES } from "@/lib/routes";
@@ -14,14 +14,11 @@ export function AssistantPanel({ requests, calls, now }: AssistantPanelProps) {
 
   return (
     <section aria-labelledby="assistant-title" className="ai-panel grid gap-5 rounded-3xl p-4 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 id="assistant-title" className="text-lg font-semibold">
-            AI assistant
-          </h2>
-          <p className="text-sm text-text-secondary">Soon it will run your calendar and answer from your documents</p>
-        </div>
-        <p className="rounded-md bg-white/75 px-2.5 py-1 text-xs font-semibold">Coming soon</p>
+      <div>
+        <h2 id="assistant-title" className="text-lg font-semibold">
+          AI assistant
+        </h2>
+        <p className="text-sm text-text-secondary">Answers from your documents. Soon it will run your calendar too</p>
       </div>
 
       <p>{summary(callsToday, requests.length)}</p>
@@ -34,23 +31,7 @@ export function AssistantPanel({ requests, calls, now }: AssistantPanelProps) {
         </ul>
       )}
 
-      {/* The agent turns this box on in step 5. */}
-      <div className="flex items-center rounded-2xl bg-white p-1.5">
-        <input
-          disabled
-          aria-label="Message to your AI assistant"
-          placeholder="Ask or tell it what to change"
-          className="h-12 min-w-0 flex-1 bg-transparent px-3 placeholder:text-text-placeholder"
-        />
-        <button
-          type="button"
-          disabled
-          aria-label="Send"
-          className="flex size-11 items-center justify-center rounded-xl bg-surface-disabled text-text-tertiary"
-        >
-          <PaperPlaneTilt className="size-[18px]" />
-        </button>
-      </div>
+      <QuestionForm />
     </section>
   );
 }

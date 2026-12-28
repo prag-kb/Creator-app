@@ -1,6 +1,6 @@
 import request from "supertest";
 import { createApp } from "../../src/app.js";
-import { authLimiter, otpVerifyLimiter } from "../../src/middleware/rateLimits.js";
+import { aiLimiter, authLimiter, otpVerifyLimiter } from "../../src/middleware/rateLimits.js";
 
 export const app = createApp();
 
@@ -12,6 +12,7 @@ const LOOPBACK_KEYS = ["127.0.0.1", "::ffff:127.0.0.1", "::1", "::/56"];
 
 export function resetLimiters(): void {
   for (const key of LOOPBACK_KEYS) {
+    aiLimiter.resetKey(key);
     authLimiter.resetKey(key);
     otpVerifyLimiter.resetKey(key);
   }

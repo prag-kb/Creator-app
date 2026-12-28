@@ -5,10 +5,11 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "strict": true,
+    "ignoreDeprecations": "6.0",
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
     "types": ["node"]
   },
-  "include": ["src", "scripts", "test"]
+  "include": ["src", "scripts", "test", "tsup.config.ts"]
 }

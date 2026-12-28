@@ -34,6 +34,10 @@ export const events = {
   one: (id: string) => `/api/events/${encodeURIComponent(id)}`,
 };
 
+export const documents = {
+  ask: "/api/documents/ask",
+};
+
 export const availability = {
   hours: "/api/availability",
 };

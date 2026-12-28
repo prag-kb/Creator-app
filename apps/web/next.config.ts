@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // An AI answer from a laptop can take longer than the default 30 seconds.
+    proxyTimeout: 180_000,
+  },
   async rewrites() {
     return [
       {

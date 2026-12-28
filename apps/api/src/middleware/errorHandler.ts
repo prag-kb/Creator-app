@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { ModelUnavailableError } from "@creatorapp/ai";
 import { PROFILE_MESSAGES } from "@creatorapp/shared";
 import { AppError } from "../lib/AppError.js";
 
@@ -10,6 +11,12 @@ export function errorHandler(err: any, _req: Request, res: Response, next: NextF
   // Errors we throw ourselves.
   if (err instanceof AppError) {
     return sendError(res, err.status, err.code, err.message);
+  }
+
+  // The AI model is off, too slow or out of free requests.
+  if (err instanceof ModelUnavailableError) {
+    console.error(err.message);
+    return sendError(res, 503, "AI_UNAVAILABLE", "The assistant can't answer right now. Please try again later.");
   }
 
   // The uploaded photo is too big.
