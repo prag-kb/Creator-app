@@ -60,6 +60,32 @@ export function findFreeSlot(item: CalendarItem, calendar: CalendarItem[], avail
   return null;
 }
 
+// The free stretches on one day where an event of this length fits.
+export function findFreeStretches(date: string, minutes: number, calendar: CalendarItem[], availability: Availability, now: Date) {
+  const isDayOff = availability.unavailable.some((days) => days.from <= date && date <= days.to);
+  if (isDayOff) return [];
+
+  const free: Slot[] = [];
+  for (const hours of EVENT_HOURS) {
+    const closes = new Date(`${date}T${hours.end}:00+05:30`);
+    let from = nextQuarter(new Date(Math.max(Date.parse(`${date}T${hours.start}:00+05:30`), now.getTime())));
+    const add = (to: Date) => {
+      if (to.getTime() - from.getTime() >= minutes * MINUTE_MS) free.push({ startsAt: from, endsAt: to });
+    };
+    for (const item of [...calendar].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())) {
+      if (item.endsAt <= from || item.startsAt >= closes) continue;
+      add(item.startsAt);
+      from = nextQuarter(item.endsAt);
+    }
+    add(closes);
+  }
+  return free;
+}
+
+function nextQuarter(at: Date) {
+  return new Date(Math.ceil(at.getTime() / STEP_MS) * STEP_MS);
+}
+
 // Goes through the whole calendar, the strongest first, and finds a place for each one.
 // It changes nothing itself: it returns what to move, and which clashes wait for the creator.
 export function arrangeCalendar(items: CalendarItem[], availability: Availability, now: Date) {

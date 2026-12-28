@@ -21,3 +21,8 @@ export function istMonthLabel(at: Date, monthsAgo: number) {
   month.setUTCMonth(month.getUTCMonth() - monthsAgo);
   return month.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 }
+
+// The time in India as "HH:MM".
+export function istTimeString(at: Date) {
+  return new Date(at.getTime() + IST_OFFSET_MS).toISOString().slice(11, 16);
+}

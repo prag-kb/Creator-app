@@ -102,6 +102,10 @@ export async function confirmTime(userId: string, id: string) {
   if (!isFound) throw new AppError(404, "NOT_FOUND");
 }
 
+export async function cancelCall(userId: string, id: string) {
+  await moveBooking(userId, id, "accepted", "cancelled");
+}
+
 export async function cancelUpcoming(userId: string) {
   await cancelUpcomingBookings(userId, new Date());
 }
@@ -117,7 +121,7 @@ async function moveBooking(userId: string, id: string, from: BookingStatus, to: 
   const booking = await findBooking(userId, id);
   if (!booking) throw new AppError(404, "NOT_FOUND");
 
-  const isTooLate = from === "pending" && isExpired(booking, now);
+  const isTooLate = from === "pending" ? isExpired(booking, now) : from === "accepted" && hasEnded(booking, now);
   if (booking.status !== from || isTooLate) throw new AppError(409, "BOOKING_STATUS_CONFLICT");
 
   // The status can change between the check above and this update, so the update checks it again.

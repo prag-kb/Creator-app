@@ -1,3 +1,6 @@
+export { CalendarToolbox, type Confirmation } from "./agent/CalendarToolbox.js";
+export type { CreatorCalendar, FreeTime, ScheduleItem } from "./agent/CreatorCalendar.js";
+export { ToolError, type Tool } from "./agent/Tool.js";
 export type { Embedder } from "./model/Embedder.js";
 export type { LlmClient, Prompt } from "./model/LlmClient.js";
 export { OllamaEmbedder } from "./model/OllamaEmbedder.js";

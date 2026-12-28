@@ -4,6 +4,7 @@ import { requireAuth } from "../../middleware/requireAuth.js";
 import { validate } from "../../middleware/validate.js";
 import {
   acceptRequest,
+  cancelCall,
   cancelUpcoming,
   confirmTime,
   declineRequest,
@@ -66,6 +67,16 @@ bookingsRouter.post(
   validate({ params: bookingIdParamsSchema }),
   async (_req, res) => {
     await confirmTime(res.locals.userId, res.locals.params.id);
+    res.json(await getOverview(res.locals.userId));
+  },
+);
+
+bookingsRouter.post(
+  "/bookings/:id/cancel",
+  requireAuth,
+  validate({ params: bookingIdParamsSchema }),
+  async (_req, res) => {
+    await cancelCall(res.locals.userId, res.locals.params.id);
     res.json(await getOverview(res.locals.userId));
   },
 );
