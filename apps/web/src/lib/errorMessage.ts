@@ -3,6 +3,7 @@ const messages: Record<string, string> = {
   VALIDATION_FAILED: "Please check what you typed.",
   INCORRECT_PASSWORD: "Incorrect password. Please try again.",
   RATE_LIMITED: "Too many tries. Please wait a minute.",
+  AI_UNAVAILABLE: "The assistant can't answer right now. Please try again later.",
   UNAUTHENTICATED: "Please sign in again.",
 };
 

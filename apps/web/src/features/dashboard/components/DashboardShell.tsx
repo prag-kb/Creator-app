@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AppLogo } from "@/components/shared/AppLogo";
 import { Button, Drawer } from "@/components/ui";
+import { AssistantProvider } from "@/features/assistant";
 import { CallAlerts } from "@/features/bookings";
 import { Sidebar } from "./Sidebar";
 
@@ -46,7 +47,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </Drawer.Content>
       </Drawer.Backdrop>
 
-      <main className="min-w-0 lg:pl-[260px]">{children}</main>
+      <AssistantProvider>
+        {/* The space at the bottom keeps the Ask AI button off the last row. */}
+        <main className="min-w-0 pb-16 lg:pl-[260px]">{children}</main>
+      </AssistantProvider>
 
       <CallAlerts />
     </div>

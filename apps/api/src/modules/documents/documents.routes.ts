@@ -13,7 +13,7 @@ documentsRouter.post(
   aiLimiter,
   validate({ body: questionSchema }),
   async (req, res) => {
-    const answer: DocumentAnswer = await documentChatbot.ask(req.body.question);
+    const answer: DocumentAnswer = await documentChatbot.ask(req.body.question, req.body.previousQuestion);
     res.json(answer);
   },
 );

@@ -18,8 +18,14 @@ class FakeLlm implements LlmClient {
 
 function chatbotWith(answer: unknown, passages = [price, refund]) {
   const llm = new FakeLlm(answer);
-  const search = { search: async () => passages.map((passage) => ({ ...passage, similarity: 0.7 })) };
-  return { llm, chatbot: new DocumentChatbot(search, llm) };
+  const searches: string[] = [];
+  const search = {
+    search: async (text: string) => {
+      searches.push(text);
+      return passages.map((passage) => ({ ...passage, similarity: 0.7 }));
+    },
+  };
+  return { llm, searches, chatbot: new DocumentChatbot(search, llm) };
 }
 
 it("answers from the passages and names the document and page", async () => {
@@ -29,6 +35,16 @@ it("answers from the passages and names the document and page", async () => {
   expect(llm.prompts[0].message).toBe(
     "[1] pricing.pdf, page 1\nA video call costs ₹1,500\n\n[2] policies.pdf, page 2\nA refund takes 7 days\n\nQuestion: What does a call cost?",
   );
+});
+
+it("uses the previous question to understand a follow-up", async () => {
+  const { llm, searches, chatbot } = chatbotWith({ found: true, answer: "₹800", sources: [1] });
+  await chatbot.ask("and for voice?", "What does a video call cost?");
+
+  // It searches for both, and gives each passage to the model once.
+  expect(searches).toEqual(["What does a video call cost?\nand for voice?", "and for voice?"]);
+  expect(llm.prompts[0].message.split(price.text)).toHaveLength(2);
+  expect(llm.prompts[0].message).toContain("Previous question: What does a video call cost?\nQuestion: and for voice?");
 });
 
 it("gives no answer when the model found nothing or names no real source", async () => {

@@ -34,11 +34,39 @@ test("demo login: home, both bookings pages, reset demo and sign out", async ({ 
 
   const assistant = page.getByRole("region", { name: "AI assistant" });
   await expect(assistant.getByText("Priya Sharma")).toBeVisible();
-  await expect(assistant.getByLabel("Message to your AI assistant")).toBeDisabled();
+
+  // The AI answer is a fixed one here, because a real model is slow and words it differently each time.
+  let isModelOn = false;
+  await page.route("**/api/documents/ask", (route) =>
+    isModelOn
+      ? route.fulfill({
+          json: {
+            answer: "You charge ₹1,500.",
+            sources: [{ document: "2-pricing.pdf", page: 1, text: "She charges ₹1,500 for a 30-minute video call." }],
+          },
+        })
+      : route.fulfill({ status: 503, json: { error: { code: "AI_UNAVAILABLE", message: "" } } }),
+  );
+  await assistant.getByLabel("Question for your AI assistant").fill("What does a call cost?");
+  await assistant.getByRole("button", { name: "Send" }).click();
+  const chat = page.getByRole("dialog", { name: "AI assistant" });
+  await expect(chat.getByText("The assistant can't answer right now.")).toBeVisible();
+  isModelOn = true;
+  await chat.getByRole("button", { name: "Try again" }).click();
+  await expect(chat.getByText("You charge ₹1,500.")).toBeVisible();
+  await chat.getByText("2-pricing.pdf, page 1").click();
+  await expect(chat.getByText("She charges ₹1,500 for a 30-minute video call.")).toBeVisible();
+  await chat.getByRole("button", { name: "Close" }).click();
+  await expect(chat).toHaveCount(0);
 
   const menu = page.getByRole("navigation", { name: "Dashboard" });
   await menu.getByRole("link", { name: "Bookings" }).click();
   await expect(page.getByRole("heading", { name: "Calls" })).toBeVisible();
+
+  // The chat is still there on another page.
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await expect(chat.getByText("You charge ₹1,500.")).toBeVisible();
+  await chat.getByRole("button", { name: "Close" }).click();
 
   page.on("dialog", (dialog) => dialog.accept());
   const requests = page.getByRole("region", { name: "Needs your response" });
