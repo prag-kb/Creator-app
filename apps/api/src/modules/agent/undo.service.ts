@@ -4,6 +4,7 @@ import { withTransaction } from "../../db/pool.js";
 import { AppError } from "../../lib/AppError.js";
 import { eventsService } from "../events/index.js";
 import {
+  AVAILABILITY_TITLE,
   deleteAddedEvent,
   findItems,
   restoreAvailability,
@@ -74,5 +75,5 @@ function findDifferences(before: Item[], after: Item[]) {
 }
 
 function titleOf(action: Action) {
-  return action.kind === "availability" ? "Your weekly hours and days off" : action.after.title;
+  return action.kind === "availability" ? AVAILABILITY_TITLE : action.after.title;
 }

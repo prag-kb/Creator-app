@@ -5,6 +5,9 @@ export class ModelUnavailableError extends Error {
   override name = "ModelUnavailableError";
 }
 
+// The model answered, but not in the shape we asked for.
+export class WrongFormatError extends ModelUnavailableError {}
+
 export async function postJson<Answer>(url: string, body: object, apiKey?: string): Promise<Answer> {
   let response: Response;
   let text: string;

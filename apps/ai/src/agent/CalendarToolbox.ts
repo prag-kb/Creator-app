@@ -1,28 +1,41 @@
-import { availabilitySchema, EVENT_TITLE_MAX, type Weekday } from "@creatorapp/shared";
+import { availabilitySchema, EVENT_TITLE_MAX, type AgentConfirmation, type Weekday } from "@creatorapp/shared";
 import { z } from "zod";
 import type { CreatorCalendar, ScheduleItem } from "./CreatorCalendar.js";
-import { datesBetween, describeTime, toIndiaDate, toMoment, WEEKDAYS, weekdayOf, type WeekdayName } from "./istTime.js";
-import { defineTool, ToolError } from "./Tool.js";
+import { datesBetween, describeTime, readDay, toIndiaDate, toMoment, WEEKDAYS, weekdayOf, type WeekdayName } from "./istTime.js";
+import { defineTool, ToolError, type Tool } from "./Tool.js";
 
 // Something that affects another person or can't be undone. Only the creator's Yes button does it.
-export type Confirmation = { action: "delete_event" | "cancel_call" | "decline_request"; id: string; title: string; when: string };
+export type Confirmation = AgentConfirmation;
 
 const MAX_DAYS = 92;
+const MAX_LISTED = 30; // a small model can only read a few thousand words at once
 const MINUTE_MS = 60 * 1000;
 
-const date = z.iso.date().describe("YYYY-MM-DD");
-const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM, 24-hour").describe("HH:MM, 24-hour");
+// The model copies the creator's word, such as "friday", and our code works out the date. Small models get dates wrong.
+// The pattern is simple because Ollama uses it to steer what the model writes.
+function dateInput(now: Date) {
+  return z
+    .string()
+    .regex(/^([0-9]{4}-[0-9]{2}-[0-9]{2}|today|tomorrow|(next )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday))$/)
+    .describe("DAY")
+    .transform((word) => readDay(word, now))
+    .refine((day) => z.iso.date().safeParse(day).success, "This date does not exist");
+}
+const time = z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, "Use HH:MM, 24-hour").describe("HH:MM");
 const title = z.string().trim().min(1).max(EVENT_TITLE_MAX);
 const type = z.enum(["shoot", "appointment", "blocked"]);
 const priority = z
   .enum(["low", "normal", "high"])
   .default("normal")
-  .describe("Only change this when the creator says how important it is");
+  .describe("only when the creator says how important it is");
 const weekdays = z.array(z.enum(WEEKDAYS));
-const itemName = z.string().describe('The name from list_schedule, such as "event-1"');
+const CANCEL_ACTIONS = { event: "delete_event", call: "cancel_call", request: "decline_request" } as const;
+const itemName = z.string().trim().min(1).describe('its title, such as "dentist", or its name from list_schedule');
 
 // The agent's tools for one request. Make a new one for each request.
 export class CalendarToolbox {
+  readonly tools: Tool[];
+
   // What the creator still has to say Yes to.
   readonly confirmations: Confirmation[] = [];
 
@@ -32,121 +45,138 @@ export class CalendarToolbox {
   constructor(
     private calendar: CreatorCalendar,
     private now = new Date(),
-  ) {}
+  ) {
+    this.tools = this.makeTools(dateInput(now));
+  }
 
-  readonly tools = [
-    defineTool({
-      name: "list_schedule",
-      description: "Lists events, booked calls and unanswered call requests between two dates, with any clashes.",
-      input: z.object({ from: date, to: date }),
-      run: async ({ from, to }) => {
-        const items = await this.calendar.getSchedule();
-        return items.filter((item) => isOnDates(item, from, to)).map((item) => this.describe(item));
-      },
-    }),
-    defineTool({
-      name: "get_availability",
-      description: "Shows the weekly hours for calls and the days off.",
-      input: z.object({}),
-      run: async () => {
-        const { weekly, unavailable } = await this.calendar.getAvailability();
-        return {
-          weeklyHours: Object.fromEntries(WEEKDAYS.map((name, day) => [name, weekly[day as Weekday]])),
-          daysOff: unavailable.map(({ from, to, note }) => ({ from, to, note })),
-        };
-      },
-    }),
-    defineTool({
-      name: "find_free_times",
-      description: "Finds free times for an event of this length between two dates.",
-      input: z.object({ from: date, to: date, minutes: z.int().min(15).max(780) }),
-      run: async ({ from, to, minutes }) => {
-        checkDates(from, to);
-        const free = await this.calendar.findFreeTimes(from, to, minutes);
-        return free.slice(0, 20).map((slot) => ({ weekday: WEEKDAYS[weekdayOf(slot.date)], ...slot }));
-      },
-    }),
-    defineTool({
-      name: "create_event",
-      description: "Adds one shoot, appointment or blocked time.",
-      input: z.object({ title, type, priority, date, start: time, end: time }),
-      run: async (input) => {
-        if (input.end <= input.start) throw new ToolError("The end must be after the start");
-        const startsAt = toMoment(input.date, input.start);
-        this.checkFuture(startsAt);
-        const endsAt = toMoment(input.date, input.end);
-        return this.change(() => this.calendar.addEvent({ title: input.title, type: input.type, priority: input.priority, startsAt, endsAt }));
-      },
-    }),
-    defineTool({
-      name: "plan_events",
-      description: "Adds several events of the same kind, on free days between two dates. Use it for goals such as 8 shoots this month.",
-      input: z.object({ title, type, priority, count: z.int().min(1).max(20), minutes: z.int().min(15).max(780), from: date, to: date }),
-      run: async ({ count, minutes, from, to, ...event }) => {
-        checkDates(from, to);
-        const firstOfEachDay = new Map<string, string>();
-        for (const free of await this.calendar.findFreeTimes(from, to, minutes)) {
-          if (!firstOfEachDay.has(free.date)) firstOfEachDay.set(free.date, free.start);
-        }
-        const chosen = spreadOut([...firstOfEachDay], count);
-        const result = await this.change(async () => {
-          for (const [day, start] of chosen) {
-            const startsAt = toMoment(day, start);
-            await this.calendar.addEvent({ ...event, startsAt, endsAt: addMinutes(startsAt, minutes) });
+  private makeTools(date: ReturnType<typeof dateInput>) {
+    return [
+      defineTool({
+        name: "list_schedule",
+        description: "Lists events, booked calls and unanswered call requests, with any clashes. Leave out the dates to see everything coming up.",
+        input: z.object({ from: date.optional(), to: date.optional() }),
+        run: async ({ from, to }) => {
+          if (from && to && to < from) throw new ToolError("The last date must not be before the first");
+          const items = await this.calendar.getSchedule();
+          const found = items.filter((item) => isOnDates(item, from, to));
+          const listed = found.slice(0, MAX_LISTED).map((item) => this.describe(item));
+          const more = found.length - listed.length;
+          return more > 0 ? [...listed, `${more} more. Use a shorter period to see them`] : listed;
+        },
+      }),
+      defineTool({
+        name: "get_availability",
+        description: "Shows the weekly hours for calls and the days off.",
+        input: z.object({}),
+        run: async () => {
+          const { weekly, unavailable } = await this.calendar.getAvailability();
+          return {
+            weeklyHours: Object.fromEntries(WEEKDAYS.map((name, day) => [name, weekly[day as Weekday]])),
+            daysOff: unavailable.map(({ from, to, note }) => ({ from, to, note })),
+          };
+        },
+      }),
+      defineTool({
+        name: "find_free_times",
+        description: "Finds free times for an event of this length between two dates.",
+        input: z.object({ from: date, to: date, minutes: z.int().min(15).max(780) }),
+        run: async ({ from, to, minutes }) => {
+          checkDates(from, to);
+          const free = await this.calendar.findFreeTimes(from, to, minutes);
+          return free.slice(0, 20).map((slot) => ({ weekday: WEEKDAYS[weekdayOf(slot.date)], ...slot }));
+        },
+      }),
+      defineTool({
+        name: "create_event",
+        description: "Adds one shoot, appointment or blocked time. Without an end, it lasts one hour.",
+        input: z.object({ title, type, priority, date, start: time, end: time.optional() }),
+        run: async (input) => {
+          if (input.end && input.end <= input.start) throw new ToolError("The end must be after the start");
+          const startsAt = toMoment(input.date, input.start);
+          this.checkFuture(startsAt);
+          const endsAt = input.end ? toMoment(input.date, input.end) : addMinutes(startsAt, 60);
+          return this.change(() => this.calendar.addEvent({ title: input.title, type: input.type, priority: input.priority, startsAt, endsAt }));
+        },
+      }),
+      defineTool({
+        name: "plan_events",
+        description: "Adds several events of the same kind, on free days between two dates. Use it for goals such as 8 shoots this month.",
+        input: z.object({ title, type, priority, count: z.int().min(1).max(20), minutes: z.int().min(15).max(780), from: date, to: date }),
+        run: async ({ count, minutes, from, to, ...event }) => {
+          checkDates(from, to);
+          const firstOfEachDay = new Map<string, string>();
+          for (const free of await this.calendar.findFreeTimes(from, to, minutes)) {
+            if (!firstOfEachDay.has(free.date)) firstOfEachDay.set(free.date, free.start);
           }
-        });
-        return { asked: count, added: chosen.length, ...result };
-      },
-    }),
-    defineTool({
-      name: "move_event",
-      description: "Moves an event to another time and keeps its length. It can't move calls.",
-      input: z.object({ name: itemName, date, start: time }),
-      run: async (input) => {
-        const event = await this.find(input.name, "event");
-        const startsAt = toMoment(input.date, input.start);
-        this.checkFuture(startsAt);
-        const minutes = (Date.parse(event.endsAt) - Date.parse(event.startsAt)) / MINUTE_MS;
-        return this.change(() => this.calendar.moveEvent(event.id, startsAt, addMinutes(startsAt, minutes)));
-      },
-    }),
-    defineTool({
-      name: "block_days",
-      description:
-        "Takes whole days off, so nobody can book calls. With weekdays, only those days in the period, such as weekends in January.",
-      input: z.object({ from: date, to: date, weekdays: weekdays.optional(), note: z.string().trim().max(80).default("") }),
-      run: async ({ from, to, weekdays: only, note }) => {
-        checkDates(from, to);
-        const availability = await this.calendar.getAvailability();
-        const isOff = (day: string) => availability.unavailable.some((off) => off.from <= day && day <= off.to);
-        const days = datesBetween(from, to).filter((day) => !isOff(day) && (!only?.length || only.includes(nameOf(day))));
-        const added = days.map((day) => ({ id: crypto.randomUUID(), from: day, to: day, note }));
-        await this.calendar.saveAvailability({ ...availability, unavailable: [...availability.unavailable, ...added] });
+          const chosen = spreadOut([...firstOfEachDay], count);
+          const result = await this.change(async () => {
+            for (const [day, start] of chosen) {
+              const startsAt = toMoment(day, start);
+              await this.calendar.addEvent({ ...event, startsAt, endsAt: addMinutes(startsAt, minutes) });
+            }
+          });
+          return { asked: count, added: chosen.length, ...result };
+        },
+      }),
+      defineTool({
+        name: "move_event",
+        description: "Moves an event to another time and keeps its length. It can't move calls.",
+        input: z.object({ name: itemName, date, start: time }),
+        run: async (input) => {
+          const event = await this.find(input.name, ["event"]);
+          const startsAt = toMoment(input.date, input.start);
+          this.checkFuture(startsAt);
+          const minutes = (Date.parse(event.endsAt) - Date.parse(event.startsAt)) / MINUTE_MS;
+          return this.change(() => this.calendar.moveEvent(event.id, startsAt, addMinutes(startsAt, minutes)));
+        },
+      }),
+      defineTool({
+        name: "block_days",
+        description:
+          "Takes whole days off, so nobody can book calls. With weekdays, only those days in the period, such as weekends in January.",
+        input: z.object({ from: date, to: date, weekdays: weekdays.optional(), note: z.string().trim().max(80).default("") }),
+        run: async ({ from, to, weekdays: only, note }) => {
+          checkDates(from, to);
+          const availability = await this.calendar.getAvailability();
+          const isOff = (day: string) => availability.unavailable.some((off) => off.from <= day && day <= off.to);
+          const days = datesBetween(from, to).filter((day) => !isOff(day) && (!only?.length || only.includes(nameOf(day))));
+          const added = days.map((day) => ({ id: crypto.randomUUID(), from: day, to: day, note }));
+          await this.calendar.saveAvailability({ ...availability, unavailable: [...availability.unavailable, ...added] });
 
-        const schedule = await this.calendar.getSchedule();
-        const stillBooked = schedule.filter((item) => days.includes(toIndiaDate(item.startsAt)));
-        return { daysOff: days, stillBookedOnThoseDays: stillBooked.map((item) => this.describe(item)) };
-      },
-    }),
-    defineTool({
-      name: "set_weekly_hours",
-      description: "Sets the hours for calls on some weekdays, every week. No ranges means the creator is off on those weekdays.",
-      input: z.object({ weekdays: weekdays.min(1), ranges: z.array(z.object({ start: time, end: time })).max(5) }),
-      run: async ({ weekdays: names, ranges }) => {
-        const availability = await this.calendar.getAvailability();
-        const weekly = { ...availability.weekly };
-        for (const name of names) weekly[WEEKDAYS.indexOf(name) as Weekday] = ranges;
+          const schedule = await this.calendar.getSchedule();
+          const stillBooked = schedule.filter((item) => days.includes(toIndiaDate(item.startsAt)));
+          return { daysOff: days, stillBookedOnThoseDays: stillBooked.map((item) => this.describe(item)) };
+        },
+      }),
+      defineTool({
+        name: "set_weekly_hours",
+        description: "Sets the hours for calls on some weekdays, every week. No ranges means the creator is off on those weekdays.",
+        input: z.object({ weekdays: weekdays.min(1), ranges: z.array(z.object({ start: time, end: time })).max(5) }),
+        run: async ({ weekdays: names, ranges }) => {
+          const availability = await this.calendar.getAvailability();
+          const weekly = { ...availability.weekly };
+          for (const name of names) weekly[WEEKDAYS.indexOf(name) as Weekday] = ranges;
 
-        const checked = availabilitySchema.safeParse({ ...availability, weekly });
-        if (!checked.success) throw new ToolError("Each range must end after it starts, and ranges can't overlap or touch");
-        await this.calendar.saveAvailability(checked.data);
-        return { weekdays: names, ranges };
-      },
-    }),
-    this.confirmTool("delete_event", "event", "Asks the creator to confirm deleting an event. It does not delete it."),
-    this.confirmTool("cancel_call", "call", "Asks the creator to confirm cancelling a booked call. It does not cancel it."),
-    this.confirmTool("decline_request", "request", "Asks the creator to confirm declining a call request. It does not decline it."),
-  ];
+          const checked = availabilitySchema.safeParse({ ...availability, weekly });
+          if (!checked.success) throw new ToolError("Each range must end after it starts, and ranges can't overlap or touch");
+          await this.calendar.saveAvailability(checked.data);
+          return { weekdays: names, ranges };
+        },
+      }),
+      defineTool({
+        name: "cancel",
+        description: "Deletes an event, cancels a call or declines a request. The creator must press Yes first, so nothing changes yet.",
+        input: z.object({ name: itemName }),
+        run: async ({ name }) => {
+          const { id, kind, title, startsAt, endsAt } = await this.find(name, ["event", "call", "request"]);
+          if (!this.confirmations.some((one) => one.id === id)) {
+            this.confirmations.push({ action: CANCEL_ACTIONS[kind], id, title, startsAt, endsAt });
+          }
+          return { status: "Not done yet. Tell the creator to press Yes below to do it.", title };
+        },
+      }),
+    ];
+  }
 
   // Runs a tool the model asked for. The model sees its own mistakes, so it can correct them.
   async run(name: string, input: unknown): Promise<unknown> {
@@ -158,21 +188,6 @@ export class CalendarToolbox {
       if (err instanceof ToolError) return { error: err.message };
       throw err;
     }
-  }
-
-  private confirmTool(action: Confirmation["action"], kind: ScheduleItem["kind"], description: string) {
-    return defineTool({
-      name: action,
-      description,
-      input: z.object({ name: itemName }),
-      run: async ({ name }) => {
-        const item = await this.find(name, kind);
-        if (!this.confirmations.some(({ id }) => id === item.id)) {
-          this.confirmations.push({ action, id: item.id, title: item.title, when: describeTime(item) });
-        }
-        return { status: "Nothing has changed yet. The creator now sees a Yes button for this.", title: item.title };
-      },
-    });
   }
 
   // Makes a change, then reports what is different, because the clash rules can move other things too.
@@ -211,12 +226,24 @@ export class CalendarToolbox {
     return name;
   }
 
-  private async find(name: string, kind: ScheduleItem["kind"]) {
-    const id = this.names.get(name);
-    const item = id && (await this.calendar.getSchedule()).find((one) => one.id === id);
-    if (!item) throw new ToolError(`There is nothing named ${name}. Use list_schedule to see the names`);
-    if (item.kind !== kind) throw new ToolError(`${name} is a ${item.kind}, and this tool only works with a ${kind}`);
-    return item;
+  // Finds an item by the name we gave it, or by a part of its title.
+  private async find(name: string, kinds: ScheduleItem["kind"][]) {
+    const schedule = await this.calendar.getSchedule();
+    const words = name.toLowerCase();
+    const id = this.names.get(words);
+    const named = schedule.filter((item) => (id ? item.id === id : item.title.toLowerCase().includes(words)));
+    const found = named.filter((item) => kinds.includes(item.kind));
+    if (found.length === 1) return found[0]!;
+
+    // The model gets the choices, so it can correct itself or ask the creator.
+    if (found.length > 1) throw new ToolError(`More than one matches: ${this.list(found)}. Ask the creator which one`);
+    if (named[0]) throw new ToolError(`${name} is a ${named[0].kind}, and this tool only works with: ${kinds.join(", ")}`);
+    const choices = schedule.filter((item) => kinds.includes(item.kind));
+    throw new ToolError(`There is nothing named ${name}. There is: ${this.list(choices) || "nothing"}`);
+  }
+
+  private list(items: ScheduleItem[]) {
+    return items.slice(0, MAX_LISTED).map((item) => `${this.nameFor(item)} (${item.title}, ${describeTime(item)})`).join("; ");
   }
 
   private checkFuture(startsAt: string) {
@@ -228,9 +255,9 @@ function nameOf(day: string): WeekdayName {
   return WEEKDAYS[weekdayOf(day)];
 }
 
-function isOnDates(item: ScheduleItem, from: string, to: string) {
+function isOnDates(item: ScheduleItem, from?: string, to?: string) {
   const day = toIndiaDate(item.startsAt);
-  return from <= day && day <= to;
+  return (!from || from <= day) && (!to || day <= to);
 }
 
 function addMinutes(moment: string, minutes: number) {

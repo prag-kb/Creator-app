@@ -31,6 +31,19 @@ export function datesBetween(from: string, to: string) {
   return dates;
 }
 
+// The date for a word: "today", "tomorrow", "friday" (the first one after today) or "next friday" (a week later).
+// Anything else comes back unchanged.
+export function readDay(word: string, now: Date) {
+  const inDays = (days: number) => toIndiaDate(new Date(now.getTime() + days * DAY_MS));
+  if (word === "today") return inDays(0);
+  if (word === "tomorrow") return inDays(1);
+
+  const weekday = WEEKDAYS.indexOf(word.replace("next ", "") as WeekdayName);
+  if (weekday === -1) return word;
+  const daysAhead = (weekday - weekdayOf(inDays(0)) + 7) % 7 || 7;
+  return inDays(word.startsWith("next ") ? daysAhead + 7 : daysAhead);
+}
+
 // Such as "friday 2027-01-08, 15:00 to 17:00". The weekday is there because models often get it wrong.
 export function describeTime({ startsAt, endsAt }: { startsAt: string; endsAt: string }) {
   const date = toIndiaDate(startsAt);

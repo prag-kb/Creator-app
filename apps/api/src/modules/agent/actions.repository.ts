@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 import { query } from "../../db/pool.js";
 
 // A saved row of the calendar, with the column names of its table.
-export type EventState = { title: string; ends_at: string; edited_at: string };
+export type EventState = { title: string; starts_at: string; ends_at: string; edited_at: string };
 export type CallState = { title: string; starts_at: string; ends_at: string; new_time_to_confirm: boolean };
 
 export type Item =
@@ -14,6 +14,8 @@ export type Action =
   | { kind: "event"; itemId: string; before: EventState | null; after: EventState }
   | { kind: "call"; itemId: string; before: CallState; after: CallState }
   | { kind: "availability"; itemId: string; before: object | null; after: object };
+
+export const AVAILABILITY_TITLE = "Your weekly hours and days off"; // the only item without a title of its own
 
 // Everything the agent can change, directly or through the clash rules.
 export async function findItems(userId: string) {
@@ -41,6 +43,15 @@ export async function saveActions(userId: string, requestId: string, actions: Ac
       [userId, requestId, kind, itemId, before, after],
     );
   }
+}
+
+// What one request changed, in time order.
+export async function findActions(userId: string, requestId: string) {
+  return query<Action>(
+    `SELECT kind, item_id AS "itemId", before, after FROM agent_actions
+      WHERE creator_id = $1 AND request_id = $2 ORDER BY id`,
+    [userId, requestId],
+  );
 }
 
 // Marks a request as undone and returns its actions, the last one first.

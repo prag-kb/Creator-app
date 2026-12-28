@@ -58,9 +58,9 @@ describe("the agent's tools with the real calendar", () => {
     const toolbox = toolboxFor(userId);
     const schedule = await toolbox.run("list_schedule", { from: day, to: day });
     expect(schedule).toEqual([]);
-    for (const name of ["event-1", event!.id]) {
+    for (const name of ["event-1", event!.id, "Studio shoot"]) {
       expect(await toolbox.run("move_event", { name, date: day, start: "15:00" })).toHaveProperty("error");
-      expect(await toolbox.run("delete_event", { name })).toHaveProperty("error");
+      expect(await toolbox.run("cancel", { name })).toHaveProperty("error");
     }
     await expect(createCreatorCalendar(userId, crypto.randomUUID()).moveEvent(event!.id, event!.startsAt, event!.endsAt)).rejects.toThrow("gone");
     expect((await eventsService.getOverview(otherId)).events).toEqual([event]);

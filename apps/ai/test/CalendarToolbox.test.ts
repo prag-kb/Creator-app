@@ -90,18 +90,18 @@ describe("CalendarToolbox", () => {
 
     await toolbox.run("list_schedule", { from: "2027-01-08", to: "2027-01-08" });
     expect(await toolbox.run("move_event", { name: "call-2", date: "2027-01-09", start: "10:00" })).toEqual({
-      error: "call-2 is a call, and this tool only works with a event",
+      error: "call-2 is a call, and this tool only works with: event",
     });
   });
 
   it("only asks before cancelling, and asks once", async () => {
     await toolbox.run("list_schedule", { from: "2027-01-08", to: "2027-01-08" });
-    await toolbox.run("cancel_call", { name: "call-1" });
-    await toolbox.run("cancel_call", { name: "call-1" });
+    await toolbox.run("cancel", { name: "call-1" });
+    await toolbox.run("cancel", { name: "call-1" });
 
     expect(calendar.items).toEqual([call]);
     expect(toolbox.confirmations).toEqual([
-      { action: "cancel_call", id: "real-call-id", title: "Call with Meera Iyer", when: "friday 2027-01-08, 12:00 to 12:30" },
+      { action: "cancel_call", id: "real-call-id", title: "Call with Meera Iyer", startsAt: call.startsAt, endsAt: call.endsAt },
     ]);
   });
 
@@ -136,4 +136,27 @@ describe("CalendarToolbox", () => {
     await toolbox.run("set_weekly_hours", { weekdays: ["sunday"], ranges: [] });
     expect(calendar.availability.weekly).toMatchObject({ 0: [], 1: [{ start: "10:00", end: "13:00" }] });
   });
+});
+
+it("accepts a weekday instead of a date, and refuses a date that does not exist", async () => {
+  const shoot = { title: "Shoot", type: "shoot", start: "15:00" };
+  expect(await toolbox.run("create_event", { ...shoot, date: "friday" })).toMatchObject({
+    saved: [{ when: "friday 2027-01-08, 15:00 to 16:00" }],
+  });
+  expect(await toolbox.run("create_event", { ...shoot, date: "2027-02-30" })).toHaveProperty("error");
+  expect(await toolbox.run("create_event", { ...shoot, date: "someday" })).toHaveProperty("error");
+  expect(await toolbox.run("list_schedule", {})).toHaveLength(2);
+});
+
+it("finds an event by a part of its title, and asks when more than one matches", async () => {
+  const add = (title: string, start: string) => toolbox.run("create_event", { title, type: "shoot", date: "friday", start });
+  await add("Beach shoot", "15:00");
+  await add("Studio shoot", "17:00");
+  const move = (name: string) => toolbox.run("move_event", { name, date: "saturday", start: "10:00" });
+
+  expect(await move("beach")).toMatchObject({ moved: [{ title: "Beach shoot", when: "saturday 2027-01-09, 10:00 to 11:00" }] });
+  expect(await move("shoot")).toEqual({ error: expect.stringContaining("More than one matches") });
+  expect(await move("dentist")).toEqual({ error: expect.stringMatching(/nothing named dentist.*Beach shoot.*Studio shoot/) });
+  expect(await toolbox.run("cancel", { name: "meera" })).toMatchObject({ title: "Call with Meera Iyer" });
+  expect(await toolbox.run("list_schedule", { from: "2027-01-09", to: "2027-01-08" })).toHaveProperty("error");
 });
