@@ -11,6 +11,8 @@
     "db:migrate": "tsx --env-file=.env db/migrate.ts",
     "db:deploy": "tsx db/migrate.ts",
     "db:seed": "tsx --env-file=.env db/seed.ts",
+    "documents:load": "tsx --env-file=.env db/loadDocuments.ts",
+    "documents:search": "tsx --env-file=.env db/searchDocuments.ts",
     "test:db": "tsx --env-file=.env.test db/migrate.ts"
   },
   "devDependencies": {

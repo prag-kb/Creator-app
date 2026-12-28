@@ -43,7 +43,7 @@ Both apps are deployed on Vercel from this repo, as two projects, with a Neon Po
 | --- | --- | --- |
 | Root Directory | `apps/api` | `apps/web` |
 | Framework Preset | Express | Next.js |
-| Build Command | `cd ../.. && npm run build -w @creatorapp/shared && npm run db:deploy -w api` | `cd ../.. && npm run build -w @creatorapp/shared && npm run build -w web` |
+| Build Command | `cd ../.. && npm run build -w @creatorapp/shared && npm run build -w @creatorapp/ai && npm run db:deploy -w api` | `cd ../.. && npm run build -w @creatorapp/shared && npm run build -w web` |
 | Environment variables | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (added by the Neon integration), `OTP_SECRET`, `WEB_ORIGIN` (the web URL), `OTP_DEMO_PHONE`, `OTP_DEMO_CODE` | `API_URL` (the API project's URL) |
 
 - The API build applies any new migrations (`db:deploy`) before the function is built. The demo account is seeded once, by running `db/seed.ts` locally against Neon's `DATABASE_URL_UNPOOLED`.
