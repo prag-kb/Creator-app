@@ -14,7 +14,7 @@ afterAll(closeDb);
 
 const day = istDateString(new Date(), 20);
 const shoot = { title: "Studio shoot", type: "shoot", date: day, start: "10:00", end: "12:00" };
-const toolboxFor = (id: string) => new CalendarToolbox(createCreatorCalendar(id));
+const toolboxFor = (id: string) => new CalendarToolbox(createCreatorCalendar(id, crypto.randomUUID()));
 
 describe("the agent's tools with the real calendar", () => {
   it("follows the same clash rules as the form", async () => {
@@ -62,7 +62,7 @@ describe("the agent's tools with the real calendar", () => {
       expect(await toolbox.run("move_event", { name, date: day, start: "15:00" })).toHaveProperty("error");
       expect(await toolbox.run("delete_event", { name })).toHaveProperty("error");
     }
-    await expect(createCreatorCalendar(userId).moveEvent(event!.id, event!.startsAt, event!.endsAt)).rejects.toThrow("gone");
+    await expect(createCreatorCalendar(userId, crypto.randomUUID()).moveEvent(event!.id, event!.startsAt, event!.endsAt)).rejects.toThrow("gone");
     expect((await eventsService.getOverview(otherId)).events).toEqual([event]);
   });
 });

@@ -6,12 +6,14 @@ import { findAvailability, saveAvailability } from "../availability/availability
 import { buildDefaultAvailability } from "../availability/defaultAvailability.js";
 import { getOverview } from "../bookings/bookings.service.js";
 import { eventsService } from "../events/index.js";
+import { recordChange } from "./undo.service.js";
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 
 // The calendar of one creator, for the agent's tools. The user id comes from the session, never from the model.
-export function createCreatorCalendar(userId: string): CreatorCalendar {
+// Every change is recorded under the request id, so one Undo reverses the whole request.
+export function createCreatorCalendar(userId: string, requestId: string): CreatorCalendar {
   return {
     async getSchedule() {
       const { requests, upcoming } = await getOverview(userId);
@@ -30,14 +32,16 @@ export function createCreatorCalendar(userId: string): CreatorCalendar {
     },
 
     async addEvent(event) {
-      await explainErrors(() => eventsService.add(userId, event));
+      await explainErrors(() => recordChange(userId, requestId, () => eventsService.add(userId, event)));
     },
 
     async moveEvent(id, startsAt, endsAt) {
       const { events } = await eventsService.getOverview(userId);
       const event = events.find((one: CalendarEvent) => one.id === id);
       if (!event) throw new ToolError("This event is gone");
-      await explainErrors(() => eventsService.update(userId, id, { ...event, startsAt, endsAt }));
+      await explainErrors(() =>
+        recordChange(userId, requestId, () => eventsService.update(userId, id, { ...event, startsAt, endsAt })),
+      );
     },
 
     async findFreeTimes(from, to, minutes) {
@@ -56,7 +60,7 @@ export function createCreatorCalendar(userId: string): CreatorCalendar {
     },
 
     async saveAvailability(availability) {
-      await saveAvailability(userId, availability);
+      await recordChange(userId, requestId, () => saveAvailability(userId, availability));
     },
   };
 }

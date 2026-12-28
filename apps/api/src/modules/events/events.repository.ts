@@ -66,7 +66,7 @@ export const eventsRepository: EventsRepository = {
     // Changing only the title or priority doesn't make the event "newer".
     const rows = await query(
       `UPDATE events
-          SET title = $3, type = $4, priority = $5, starts_at = $6, ends_at = $7, moved_from = NULL,
+          SET title = $3, type = $4, priority = $5, starts_at = $6, ends_at = $7, moved_from = NULL, edited_at = $8,
               time_set_at = CASE WHEN starts_at = $6 AND ends_at = $7 THEN time_set_at ELSE $8 END
         WHERE creator_id = $1 AND id = $2
         RETURNING id`,
