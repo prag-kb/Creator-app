@@ -1,6 +1,5 @@
 import type { Embedder } from "./Embedder.js";
-
-const TIMEOUT_MS = 120_000;
+import { postJson } from "./postJson.js";
 
 export class OllamaEmbedder implements Embedder {
   readonly model = "nomic-embed-text";
@@ -19,15 +18,10 @@ export class OllamaEmbedder implements Embedder {
 
   private async embed(input: string[]): Promise<number[][]> {
     if (input.length === 0) return [];
-    const response = await fetch(`${this.baseUrl}/embeddings`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: this.model, input }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+    const { data } = await postJson<{ data: { embedding: number[] }[] }>(`${this.baseUrl}/embeddings`, {
+      model: this.model,
+      input,
     });
-    if (!response.ok) throw new Error(`Ollama answered ${response.status}: ${await response.text()}`);
-
-    const { data } = (await response.json()) as { data: { embedding: number[] }[] };
     if (data.length !== input.length) throw new Error("Ollama did not return one embedding for each text");
     return data.map((item) => item.embedding);
   }

@@ -13,6 +13,7 @@ export type ErrorCode =
   | "AVATAR_TOO_LARGE"
   | "AVATAR_WRONG_TYPE"
   | "BOOKING_STATUS_CONFLICT"
+  | "AI_UNAVAILABLE"
   | "NOT_FOUND"
   | "INTERNAL";
 

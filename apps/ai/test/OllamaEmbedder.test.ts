@@ -21,7 +21,7 @@ it("marks passages and questions differently", async () => {
 
 it("fails clearly when Ollama has a problem or an embedding is missing", async () => {
   answerWith({ error: "model not found" }, 404);
-  await expect(new OllamaEmbedder().embedQuestion("c")).rejects.toThrow("Ollama answered 404");
+  await expect(new OllamaEmbedder().embedQuestion("c")).rejects.toThrow("The AI model answered 404");
 
   answerWith({ data: [{ embedding: [1] }] });
   await expect(new OllamaEmbedder().embedPassages(["a", "b"])).rejects.toThrow("one embedding for each text");

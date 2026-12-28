@@ -6,6 +6,10 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   OTP_SECRET: z.string().min(32),
   WEB_ORIGIN: z.url(),
+  // The AI model. These defaults are Ollama on this computer.
+  AI_BASE_URL: z.url().default("http://localhost:11434/v1"),
+  AI_MODEL: z.string().min(1).default("qwen3:4b"),
+  AI_API_KEY: z.string().min(1).default("ollama"),
   OTP_DEMO_CODE: z.string().regex(/^\d{6}$/).optional(),
   OTP_DEMO_PHONE: z.string().regex(/^\+91[6-9]\d{9}$/).optional(),
 });

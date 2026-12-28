@@ -16,3 +16,4 @@ function createLimiter() {
 
 export const authLimiter = createLimiter();
 export const otpVerifyLimiter = createLimiter();
+export const aiLimiter = createLimiter();
