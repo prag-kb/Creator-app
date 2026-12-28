@@ -85,12 +85,22 @@ describe("decideClash", () => {
 describe("findFreeSlot", () => {
   const call = item(at(8, "11:00"), at(8, "11:30"), { kind: "call" });
 
-  it("an event moves to the next free time, right after what is in the way", () => {
+  it("an event moves to 30 minutes after the end of what is in the way", () => {
     const shoot = item(at(8, "15:00"), at(8, "17:00"));
     const other = item(at(8, "16:00"), at(8, "17:30"));
     expect(findFreeSlot(shoot, [shoot, other], availability, NOW)).toEqual({
-      startsAt: at(8, "17:30"),
-      endsAt: at(8, "19:30"),
+      startsAt: at(8, "18:00"),
+      endsAt: at(8, "20:00"),
+    });
+  });
+
+  it("when something else is there too, it goes 30 minutes after the end of that one", () => {
+    const dentist = item(at(8, "10:00"), at(8, "11:00"));
+    const shoot = item(at(8, "10:00"), at(8, "11:00"));
+    const nextCall = item(at(8, "12:00"), at(8, "12:30"), { kind: "call" });
+    expect(findFreeSlot(dentist, [dentist, shoot, nextCall], availability, NOW)).toEqual({
+      startsAt: at(8, "13:00"),
+      endsAt: at(8, "14:00"),
     });
   });
 
@@ -117,7 +127,7 @@ describe("findFreeSlot", () => {
   it("never offers a time in the past", () => {
     const now = at(8, "16:05");
     const shoot = item(at(8, "15:00"), at(8, "16:00"));
-    expect(findFreeSlot(shoot, [], availability, now)?.startsAt).toEqual(at(8, "16:15"));
+    expect(findFreeSlot(shoot, [], availability, now)?.startsAt).toEqual(now);
   });
 
   it("uses the date in India, also when it is still the day before in UTC", () => {
@@ -137,7 +147,7 @@ describe("findFreeSlot", () => {
 describe("arrangeCalendar", () => {
   const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000);
   const early = item(at(8, "15:00"), at(8, "17:00"), { timeSetAt: minutesAgo(600) });
-  const slotAfterEarly = { startsAt: at(8, "17:00"), endsAt: at(8, "19:00") };
+  const slotAfterEarly = { startsAt: at(8, "17:30"), endsAt: at(8, "19:30") };
 
   it("does nothing when nothing clashes", () => {
     const other = item(at(8, "17:00"), at(8, "18:00"));
@@ -177,7 +187,7 @@ describe("arrangeCalendar", () => {
     const now = at(8, "15:10");
     const high = item(at(8, "15:30"), at(8, "17:30"), { priority: "high", timeSetAt: now });
     const { moves } = arrangeCalendar([early, high], availability, now);
-    expect(moves).toEqual([{ item: high, slot: { startsAt: at(8, "17:00"), endsAt: at(8, "19:00") } }]);
+    expect(moves).toEqual([{ item: high, slot: slotAfterEarly }]);
   });
 
   it("changes nothing when there is no free time", () => {
@@ -192,7 +202,7 @@ describe("arrangeCalendar", () => {
     const high = item(at(8, "15:00"), at(8, "17:00"), { priority: "high" });
     const lows = [1, 2].map(() => item(at(8, "15:00"), at(8, "16:00"), { priority: "low" }));
     const { moves } = arrangeCalendar([...lows, high], availability, NOW);
-    expect(moves.map((move) => move.slot.startsAt)).toEqual([at(8, "17:00"), at(8, "18:00")]);
+    expect(moves.map((move) => move.slot.startsAt)).toEqual([at(8, "17:30"), at(8, "19:00")]);
   });
 
   it("doesn't suggest a time that was just taken", () => {

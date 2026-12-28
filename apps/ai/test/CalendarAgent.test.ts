@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CalendarAgent } from "../src/agent/CalendarAgent.js";
 import type { CalendarToolbox } from "../src/agent/CalendarToolbox.js";
 import { describeTools } from "../src/agent/describeTools.js";
-import { readDay } from "../src/agent/istTime.js";
+import { readDay, readPeriod } from "../src/agent/istTime.js";
 import { defineTool } from "../src/agent/Tool.js";
 import type { LlmClient, ModelReply, Prompt } from "../src/model/LlmClient.js";
 import { ModelUnavailableError, WrongFormatError } from "../src/model/postJson.js";
@@ -51,7 +51,7 @@ it("runs a tool, shows the model the result, and returns its answer", async () =
   expect(await result).toEqual({ reply: "I added it.", rounds: 2, tokens: 200, isFinished: true });
   expect(added).toEqual(["Shoot"]);
   expect(llm.prompts[0]!.instructions).toContain("add(title) - Adds one");
-  expect(llm.prompts[0]!.instructions).toContain("Now it is monday 2026-12-28, 15:30. Next week is 2027-01-04 to 2027-01-10.");
+  expect(llm.prompts[0]!.instructions).toContain("Now it is monday 2026-12-28, 15:30.");
   expect(llm.prompts[1]!.message).toBe('Result: {"saved":"Shoot"}');
   expect(llm.prompts[1]!.earlier).toEqual([
     { role: "user", content: "Add a shoot" },
@@ -110,4 +110,23 @@ it("works out the date for a word", () => {
   ]);
   // Late on Sunday evening in London it is already Monday in India.
   expect(readDay("tuesday", new Date("2026-12-27T20:00:00Z"))).toBe("2026-12-29");
+});
+
+it("works out the dates for a period", () => {
+  const read = (words: string, now = NOW) => Object.values(readPeriod(words, now)).join(" ");
+  expect(read("friday")).toBe("2027-01-01 2027-01-01");
+  expect(read("this week")).toBe("2026-12-28 2027-01-03");
+  expect(read("next week")).toBe("2027-01-04 2027-01-10");
+  expect(read("this weekend")).toBe("2027-01-02 2027-01-03");
+  expect(read("next weekend")).toBe("2027-01-09 2027-01-10");
+  expect(read("this month")).toBe("2026-12-28 2026-12-31");
+  expect(read("next month")).toBe("2027-01-01 2027-01-31");
+  expect(read("february")).toBe("2027-02-01 2027-02-28");
+  expect(read("december")).toBe("2026-12-28 2026-12-31");
+  expect(read("2027-01-05 to 2027-01-09")).toBe("2027-01-05 2027-01-09");
+
+  const sunday = new Date("2027-01-03T10:00:00.000Z");
+  expect(read("this week", sunday)).toBe("2027-01-03 2027-01-03");
+  expect(read("this weekend", sunday)).toBe("2027-01-03 2027-01-03");
+  expect(read("next week", sunday)).toBe("2027-01-04 2027-01-10");
 });

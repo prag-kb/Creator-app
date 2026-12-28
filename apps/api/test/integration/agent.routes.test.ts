@@ -77,7 +77,7 @@ it("flags a clash, and shows one line for an event that changed twice", async ()
   modelTakes(addShoot, answer("Added."));
   await ask(agent);
 
-  const list = { tool: "list_schedule", input: { from: day, to: day } };
+  const list = { tool: "list_schedule", input: { period: day } };
   modelTakes(
     list,
     { tool: "move_event", input: { name: "event-1", date: day, start: "10:00" } },
@@ -114,7 +114,7 @@ it("allows 20 requests a day for each account", async () => {
   modelTakes(answer("Hi."), answer("Hi."));
   const both = await Promise.all([ask(agent), ask(agent)]);
   expect(both.map(({ status }) => status).sort()).toEqual([200, 429]);
-  expect(both.find(({ status }) => status === 429)?.body.error.message).toContain("20 requests for today");
+  expect(both.find(({ status }) => status === 429)?.body.error.code).toBe("DAILY_LIMIT");
 
   modelTakes(answer("Hi."));
   expect((await ask(await signedIn("other@example.com"))).status).toBe(200);

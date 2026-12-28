@@ -66,7 +66,7 @@ describe("EventsService with a fake repository", () => {
         id: "2",
         title: "Dentist",
         withTitle: "Studio shoot",
-        freeSlot: { startsAt: "2027-01-08T11:30:00.000Z", endsAt: "2027-01-08T13:30:00.000Z" },
+        freeSlot: { startsAt: "2027-01-08T12:00:00.000Z", endsAt: "2027-01-08T14:00:00.000Z" },
         movesAt: "2027-01-07T05:01:00.000Z",
       },
     ]);
@@ -79,7 +79,7 @@ describe("EventsService with a fake repository", () => {
     const { events, clashes } = await service.getOverview("user", new Date(NOW.getTime() + 30 * MINUTE));
     expect(clashes).toEqual([]);
     expect(events[0]).toMatchObject({ title: "Studio shoot", startsAt: shoot.startsAt, movedFrom: null });
-    expect(events[1]).toMatchObject({ startsAt: shoot.endsAt, movedFrom: shoot.startsAt });
+    expect(events[1]).toMatchObject({ startsAt: "2027-01-08T12:00:00.000Z", movedFrom: shoot.startsAt });
   });
 
   it("raising the priority moves the other one", async () => {

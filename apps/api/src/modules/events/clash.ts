@@ -1,3 +1,4 @@
+import moment from "moment";
 import type { Availability, Priority, TimeRange, Weekday } from "@creatorapp/shared";
 import { istDateString, istWallClock } from "../../lib/istTime.js";
 
@@ -22,6 +23,7 @@ const MINUTE_MS = 60 * 1000;
 const STEP_MS = 15 * MINUTE_MS;
 const ANSWER_MS = 30 * MINUTE_MS; // how long the creator has to answer a clash
 const LAST_CHANCE_MS = 10 * MINUTE_MS; // don't wait longer than this before the start
+const BREAK_MIN = 30; // between the end of one thing and the start of the one that moves
 const DAYS_TO_SEARCH = 30;
 
 // Two things overlap when each one starts before the other ends.
@@ -42,19 +44,29 @@ export function decideClash(a: CalendarItem, b: CalendarItem) {
 }
 
 // The next free time that is long enough, or null when there is none in the next 30 days.
+// It starts 30 minutes after the end of what is in the way. If something else is there too, 30 minutes after that one.
 export function findFreeSlot(item: CalendarItem, calendar: CalendarItem[], availability: Availability, now: Date): Slot | null {
-  const length = item.endsAt.getTime() - item.startsAt.getTime();
-  const searchFrom = item.startsAt > now ? item.startsAt : now;
+  const minutes = moment(item.endsAt).diff(item.startsAt, "minutes");
 
+  const pushPastClashes = (from: Date) => {
+    let slot = { startsAt: from, endsAt: moment(from).add(minutes, "minutes").toDate() };
+    let clashes = findClashes({ ...item, ...slot }, calendar);
+    while (clashes.length > 0) {
+      const lastEnd = moment.max(clashes.map((clash) => moment(clash.endsAt)));
+      const startsAt = lastEnd.add(BREAK_MIN, "minutes").toDate();
+      slot = { startsAt, endsAt: moment(startsAt).add(minutes, "minutes").toDate() };
+      clashes = findClashes({ ...item, ...slot }, calendar);
+    }
+    return slot;
+  };
+
+  const earliest = pushPastClashes(item.startsAt > now ? item.startsAt : now).startsAt;
   for (let day = 0; day <= DAYS_TO_SEARCH; day++) {
-    for (const hours of allowedHours(item, istDateString(searchFrom, day), availability)) {
-      const opens = istWallClock(searchFrom, day, hours.start).getTime();
-      const closes = istWallClock(searchFrom, day, hours.end).getTime();
-
-      for (let start = opens; start + length <= closes; start += STEP_MS) {
-        const slot = { startsAt: new Date(start), endsAt: new Date(start + length) };
-        if (slot.startsAt > searchFrom && findClashes({ ...item, ...slot }, calendar).length === 0) return slot;
-      }
+    for (const hours of allowedHours(item, istDateString(earliest, day), availability)) {
+      const opens = istWallClock(earliest, day, hours.start);
+      const closes = istWallClock(earliest, day, hours.end);
+      const slot = pushPastClashes(opens > earliest ? opens : earliest);
+      if (slot.endsAt <= closes) return slot;
     }
   }
   return null;

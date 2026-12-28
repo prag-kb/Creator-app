@@ -71,8 +71,8 @@ describe("undo", () => {
     const before = await calendar();
 
     const second = newRequest();
-    await second.run("plan_events", { title: "Reel", type: "shoot", count: 4, minutes: 60, from: day, to: istDateString(new Date(), 30) });
-    await second.run("list_schedule", { from: day, to: day });
+    await second.run("plan_events", { title: "Reel", type: "shoot", count: 4, minutes: 60, period: `${day} to ${istDateString(new Date(), 30)}` });
+    await second.run("list_schedule", { period: day });
     await second.run("move_event", { name: "event-1", date: laterDay, start: "15:00" });
     await second.run("move_event", { name: "event-1", date: laterDay, start: "18:00" });
     expect(await calendar()).toHaveLength(5);
@@ -133,7 +133,7 @@ describe("undo", () => {
     const before = await calendar();
 
     const request = newRequest();
-    const names = (await request.run("list_schedule", { from: laterDay, to: laterDay })) as { name: string }[];
+    const names = (await request.run("list_schedule", { period: laterDay })) as { name: string }[];
     await request.run("move_event", { name: names[0]!.name, date: day, start: "10:00" });
 
     freezeClock();
@@ -147,7 +147,7 @@ describe("undo", () => {
   it("does not move an event back to a time that is over", async () => {
     await newRequest().run("create_event", shoot);
     const request = newRequest();
-    await request.run("list_schedule", { from: day, to: day });
+    await request.run("list_schedule", { period: day });
     await request.run("move_event", { name: "event-1", date: laterDay, start: "10:00" });
     const moved = await calendar();
 
@@ -160,7 +160,7 @@ describe("undo", () => {
     const hours = async () => (await agent.get("/api/availability")).body;
     const defaults = await hours();
     const first = newRequest();
-    await first.run("block_days", { from: day, to: day });
+    await first.run("block_days", { period: day });
     const afterFirst = await hours();
     const second = newRequest();
     await second.run("set_weekly_hours", { weekdays: ["monday"], ranges: [] });
@@ -172,7 +172,7 @@ describe("undo", () => {
     expect(await query("SELECT * FROM availability")).toEqual([]);
 
     const third = newRequest();
-    await third.run("block_days", { from: day, to: day });
+    await third.run("block_days", { period: day });
     const mine = { ...(await hours()), unavailable: [] };
     await agent.put("/api/availability").send(mine);
     expect((await undo(third.id)).body.leftAlone).toEqual([{ title: "Your weekly hours and days off", reason: "changed" }]);

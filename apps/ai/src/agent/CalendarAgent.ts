@@ -3,7 +3,7 @@ import type { ChatMessage, LlmClient } from "../model/LlmClient.js";
 import { ModelUnavailableError, WrongFormatError } from "../model/postJson.js";
 import type { CalendarToolbox } from "./CalendarToolbox.js";
 import { describeTools } from "./describeTools.js";
-import { readDay, toIndiaDate, toIndiaTime, toMoment, WEEKDAYS, weekdayOf } from "./istTime.js";
+import { toIndiaDate, toIndiaTime, WEEKDAYS, weekdayOf } from "./istTime.js";
 import type { Tool } from "./Tool.js";
 
 export type AgentTurn = { message: string; reply: string };
@@ -18,7 +18,6 @@ export type AgentResult = {
 
 const MAX_ROUNDS = 8;
 const MAX_TIME_MS = 110_000; // no new round after this, so a request always ends
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const STOPPED = "I had to stop before I was finished. Below is what I changed, if anything. You can undo it, or ask me again.";
 
@@ -26,7 +25,9 @@ const RULES = `You are the calendar assistant of a creator. Each time, you choos
 You see the result of each step before you choose the next one.
 Rules:
 - When the request is clear, do it right away. Do not ask for permission.
-- For DAY, copy the word of the creator: today, tomorrow, friday, next friday. Use YYYY-MM-DD only when the creator gives a date or a period.
+- For DAY and PERIOD, copy the words of the creator. Never work out dates yourself.
+- DAY is today, tomorrow, a weekday such as "friday" or "next friday", or YYYY-MM-DD.
+- PERIOD is a DAY, "this week", "next week", "this weekend", "next weekend", "this month", "next month", a month such as "january", or "YYYY-MM-DD to YYYY-MM-DD".
 - If the creator gives no title, use a short one, such as "Shoot".
 - To move or cancel something, use its title as the name. You do not have to list the schedule first.
 - Do not repeat a step. When everything the creator asked for is done, use "answer".
@@ -39,7 +40,7 @@ export class CalendarAgent {
   constructor(private llm: LlmClient) {}
 
   async run(message: string, toolbox: CalendarToolbox, previous?: AgentTurn, now = new Date()): Promise<AgentResult> {
-    const instructions = `${RULES}\n\nTools:\n${describeTools(toolbox.tools)}\n\n${describeDays(now)}`;
+    const instructions = `${RULES}\n\nTools:\n${describeTools(toolbox.tools)}\n\n${describeNow(now)}`;
     let stepSchema = makeStepSchema(toolbox.tools);
     const stopAt = Date.now() + MAX_TIME_MS;
     const done = new Set<string>();
@@ -98,10 +99,7 @@ function makeStepSchema(tools: Tool[]) {
   return z.discriminatedUnion("tool", [answer, ...steps]) as unknown as z.ZodType<Step>;
 }
 
-// Next week runs from Monday to Sunday.
-function describeDays(now: Date) {
+function describeNow(now: Date) {
   const today = toIndiaDate(now);
-  const monday = readDay("monday", now);
-  const sunday = toIndiaDate(new Date(Date.parse(toMoment(monday, "12:00")) + 6 * DAY_MS));
-  return `Now it is ${WEEKDAYS[weekdayOf(today)]} ${today}, ${toIndiaTime(now)}. Next week is ${monday} to ${sunday}.`;
+  return `Now it is ${WEEKDAYS[weekdayOf(today)]} ${today}, ${toIndiaTime(now)}.`;
 }

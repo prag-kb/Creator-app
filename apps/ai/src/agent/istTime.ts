@@ -8,6 +8,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
 export type WeekdayName = (typeof WEEKDAYS)[number];
 
+export const MONTHS = [
+  "january", "february", "march", "april", "may", "june",
+  "july", "august", "september", "october", "november", "december",
+] as const;
+type MonthName = (typeof MONTHS)[number];
+
 export function toMoment(date: string, time: string) {
   return new Date(`${date}T${time}:00+05:30`).toISOString();
 }
@@ -42,6 +48,36 @@ export function readDay(word: string, now: Date) {
   if (weekday === -1) return word;
   const daysAhead = (weekday - weekdayOf(inDays(0)) + 7) % 7 || 7;
   return inDays(word.startsWith("next ") ? daysAhead + 7 : daysAhead);
+}
+
+// The first and last date for words such as "friday", "next week", "this month" or "january", or for "2027-01-05 to 2027-01-09".
+// Weeks run from Monday to Sunday, and a period that has started begins today.
+export function readPeriod(words: string, now: Date) {
+  if (words.includes(" to ")) {
+    const [from, to] = words.split(" to ");
+    return { from: from!, to: to! };
+  }
+
+  const today = readDay("today", now);
+  const daysToSunday = (7 - weekdayOf(today)) % 7;
+  if (words === "this week") return { from: today, to: addDays(today, daysToSunday) };
+  if (words === "next week") return { from: addDays(today, daysToSunday + 1), to: addDays(today, daysToSunday + 7) };
+  if (words === "this weekend") return { from: daysToSunday === 0 ? today : addDays(today, daysToSunday - 1), to: addDays(today, daysToSunday) };
+  if (words === "next weekend") return { from: addDays(today, daysToSunday + 6), to: addDays(today, daysToSunday + 7) };
+
+  const thisMonth = Number(today.slice(5, 7)) - 1;
+  const month = words === "this month" ? thisMonth : words === "next month" ? thisMonth + 1 : MONTHS.indexOf(words as MonthName);
+  if (month === -1) return { from: readDay(words, now), to: readDay(words, now) };
+
+  // A month that is over means the one next year.
+  const year = Number(today.slice(0, 4)) + (month < thisMonth ? 1 : 0);
+  const firstDay = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).toISOString().slice(0, 10);
+  return { from: firstDay < today ? today : firstDay, to: lastDay };
+}
+
+function addDays(date: string, days: number) {
+  return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
 // Such as "friday 2027-01-08, 15:00 to 17:00". The weekday is there because models often get it wrong.

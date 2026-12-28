@@ -23,7 +23,7 @@ describe("the agent's tools with the real calendar", () => {
 
     // The same priority: it is saved, and waits for an answer.
     expect(await toolbox.run("create_event", { ...shoot, title: "Dentist" })).toMatchObject({
-      saved: [{ title: "Dentist", clash: { with: "Studio shoot", nextFreeTime: expect.stringContaining(`${day}, 12:00 to 14:00`) } }],
+      saved: [{ title: "Dentist", clash: { with: "Studio shoot", nextFreeTime: expect.stringContaining(`${day}, 12:30 to 14:30`) } }],
     });
 
     // A higher priority keeps the time, and both others move at once.
@@ -35,16 +35,16 @@ describe("the agent's tools with the real calendar", () => {
   it("finds free times around events, and none on a day off", async () => {
     const toolbox = toolboxFor(userId);
     await toolbox.run("create_event", shoot);
-    const find = (minutes: number) => toolbox.run("find_free_times", { from: day, to: day, minutes });
+    const find = (minutes: number) => toolbox.run("find_free_times", { period: day, minutes });
     expect(await find(60)).toMatchObject([{ start: "08:00", end: "10:00" }, { start: "12:00", end: "21:00" }]);
     expect(await find(180)).toMatchObject([{ start: "12:00", end: "21:00" }]);
 
-    await toolbox.run("block_days", { from: day, to: day });
+    await toolbox.run("block_days", { period: day });
     expect(await find(60)).toEqual([]);
   });
 
   it("lists the demo calls and requests of this creator", async () => {
-    const schedule = await toolboxFor(userId).run("list_schedule", { from: istDateString(new Date()), to: day });
+    const schedule = await toolboxFor(userId).run("list_schedule", { period: `${istDateString(new Date())} to ${day}` });
     const titles = (schedule as { title: string }[]).map((item) => item.title);
     expect(titles).toContain("Call with Meera Iyer");
     expect(titles).toContain("Request from Priya Sharma");
@@ -56,7 +56,7 @@ describe("the agent's tools with the real calendar", () => {
     const [event] = (await eventsService.getOverview(otherId)).events;
 
     const toolbox = toolboxFor(userId);
-    const schedule = await toolbox.run("list_schedule", { from: day, to: day });
+    const schedule = await toolbox.run("list_schedule", { period: day });
     expect(schedule).toEqual([]);
     for (const name of ["event-1", event!.id, "Studio shoot"]) {
       expect(await toolbox.run("move_event", { name, date: day, start: "15:00" })).toHaveProperty("error");

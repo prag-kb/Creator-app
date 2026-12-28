@@ -26,6 +26,10 @@ export function confirmTime(id: string): Promise<BookingsOverview> {
   return apiRequest<BookingsOverview>(bookings.confirmTime(id), { method: "POST" });
 }
 
+export function cancelCall(id: string): Promise<BookingsOverview> {
+  return apiRequest<BookingsOverview>(bookings.cancel(id), { method: "POST" });
+}
+
 export function cancelAllUpcoming(): Promise<BookingsOverview> {
   return apiRequest<BookingsOverview>(bookings.cancelUpcoming, { method: "POST" });
 }

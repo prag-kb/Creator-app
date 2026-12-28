@@ -12,7 +12,7 @@ const agent = new CalendarAgent(llm);
 export async function askAgent(userId: string, { message, previous }: AgentMessage): Promise<AgentReply> {
   const requestId = await startRun(userId, AGENT_REQUESTS_PER_DAY);
   if (!requestId) {
-    throw new AppError(429, "RATE_LIMITED", `You have used your ${AGENT_REQUESTS_PER_DAY} requests for today. Please try again tomorrow.`);
+    throw new AppError(429, "DAILY_LIMIT", `You have used your ${AGENT_REQUESTS_PER_DAY} requests for today. Please try again tomorrow.`);
   }
 
   const toolbox = new CalendarToolbox(createCreatorCalendar(userId, requestId));

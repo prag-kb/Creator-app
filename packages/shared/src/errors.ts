@@ -8,6 +8,7 @@ export type ErrorCode =
   | "OTP_TOO_MANY_ATTEMPTS"
   | "OTP_COOLDOWN"
   | "RATE_LIMITED"
+  | "DAILY_LIMIT"
   | "USERNAME_TAKEN"
   | "AVATAR_REQUIRED"
   | "AVATAR_TOO_LARGE"

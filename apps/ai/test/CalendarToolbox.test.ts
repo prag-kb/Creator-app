@@ -60,7 +60,7 @@ describe("CalendarToolbox", () => {
     });
     expect(calendar.items[1]).toMatchObject({ startsAt: "2027-01-08T09:30:00.000Z", priority: "normal" });
 
-    const schedule = await toolbox.run("list_schedule", { from: "2027-01-08", to: "2027-01-08" });
+    const schedule = await toolbox.run("list_schedule", { period: "2027-01-08 to 2027-01-08" });
     expect(schedule).toHaveLength(2);
     expect(JSON.stringify(schedule)).not.toContain("real-");
   });
@@ -72,7 +72,7 @@ describe("CalendarToolbox", () => {
       ["create_event", { ...shoot, date: "2027-01-06" }, "It is now 2027-01-07"],
       ["create_event", { ...shoot, date: "2027-02-30" }, "date"],
       ["move_event", { name: "real-call-id", date: "2027-01-09", start: "10:00" }, "nothing named"],
-      ["block_days", { from: "2027-01-01", to: "2027-12-31" }, "at most 92 days"],
+      ["block_days", { period: "2027-01-01 to 2027-12-31" }, "at most 92 days"],
       ["set_weekly_hours", { weekdays: ["monday"], ranges: [{ start: "15:00", end: "10:00" }] }, "end after it starts"],
       ["drop_database", {}, "no tool named"],
     ];
@@ -88,14 +88,14 @@ describe("CalendarToolbox", () => {
       moved: [{ when: "saturday 2027-01-09, 10:00 to 12:00", before: "friday 2027-01-08, 15:00 to 17:00" }],
     });
 
-    await toolbox.run("list_schedule", { from: "2027-01-08", to: "2027-01-08" });
+    await toolbox.run("list_schedule", { period: "2027-01-08 to 2027-01-08" });
     expect(await toolbox.run("move_event", { name: "call-2", date: "2027-01-09", start: "10:00" })).toEqual({
       error: "call-2 is a call, and this tool only works with: event",
     });
   });
 
   it("only asks before cancelling, and asks once", async () => {
-    await toolbox.run("list_schedule", { from: "2027-01-08", to: "2027-01-08" });
+    await toolbox.run("list_schedule", { period: "2027-01-08 to 2027-01-08" });
     await toolbox.run("cancel", { name: "call-1" });
     await toolbox.run("cancel", { name: "call-1" });
 
@@ -111,7 +111,7 @@ describe("CalendarToolbox", () => {
       start: i === 1 ? "18:00" : "08:00",
       end: "21:00",
     }));
-    const plan = { title: "Shoot", type: "shoot", minutes: 120, from: "2027-01-08", to: "2027-01-31" };
+    const plan = { title: "Shoot", type: "shoot", minutes: 120, period: "2027-01-08 to 2027-01-31" };
 
     expect(await toolbox.run("plan_events", { ...plan, count: 2 })).toMatchObject({
       asked: 2,
@@ -122,7 +122,7 @@ describe("CalendarToolbox", () => {
   });
 
   it("blocks only the chosen weekdays, and says what is still booked on them", async () => {
-    const result = await toolbox.run("block_days", { from: "2027-01-08", to: "2027-01-17", weekdays: ["friday", "saturday"] });
+    const result = await toolbox.run("block_days", { period: "2027-01-08 to 2027-01-17", weekdays: ["friday", "saturday"] });
     // The 16th was already a day off.
     expect(result).toMatchObject({
       daysOff: ["2027-01-08", "2027-01-09", "2027-01-15"],
@@ -158,5 +158,5 @@ it("finds an event by a part of its title, and asks when more than one matches",
   expect(await move("shoot")).toEqual({ error: expect.stringContaining("More than one matches") });
   expect(await move("dentist")).toEqual({ error: expect.stringMatching(/nothing named dentist.*Beach shoot.*Studio shoot/) });
   expect(await toolbox.run("cancel", { name: "meera" })).toMatchObject({ title: "Call with Meera Iyer" });
-  expect(await toolbox.run("list_schedule", { from: "2027-01-09", to: "2027-01-08" })).toHaveProperty("error");
+  expect(await toolbox.run("list_schedule", { period: "2027-01-09 to 2027-01-08" })).toHaveProperty("error");
 });
