@@ -9,7 +9,7 @@ def signed_in(new_client):
     return client
 
 
-def test_patch_shows_up_on_me(new_client):
+def test_patch_shows_up_on_account_context(new_client):
     client = signed_in(new_client)
     res = client.patch("/api/site", json={"colorId": "orange", "fontId": "figtree", "extra": 1})
     assert res.status_code == 200
@@ -23,6 +23,21 @@ def test_the_theme_can_be_changed(new_client):
     client.patch("/api/site", json={"colorId": "orange", "fontId": "figtree"})
     client.patch("/api/site", json={"colorId": "red", "fontId": "dm-sans"})
     assert query("SELECT color_id, font_id FROM sites") == [{"color_id": "red", "font_id": "dm-sans"}]
+
+
+def test_an_error_undoes_both_queries(new_client, monkeypatch):
+    client = signed_in(new_client)
+
+    def query_with_an_error(sql, params, conn=None):
+        query(sql, params, conn)
+        if sql.startswith("UPDATE users"):
+            raise RuntimeError("The second query failed.")
+
+    monkeypatch.setattr("app.site.repository.query", query_with_an_error)
+    res = client.patch("/api/site", json={"colorId": "orange", "fontId": "figtree"})
+    assert res.status_code == 500
+    assert query("SELECT * FROM sites") == []
+    assert query("SELECT site_completed_at FROM users") == [{"site_completed_at": None}]
 
 
 @pytest.mark.parametrize("body", [{"colorId": "teal", "fontId": "geist"}, {"colorId": "red", "fontId": "arial"}, {}])

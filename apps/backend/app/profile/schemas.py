@@ -16,11 +16,6 @@ USERNAME_TAKEN = "This username is already taken."
 AVATAR_MAX_BYTES = 5 * 1024 * 1024
 NAME_MAX_LENGTH = 50
 USERNAME_PATTERN = r"[a-z0-9._]{3,30}"
-# The id pattern Zod uses. Python's UUID type also accepts other spellings.
-UUID_PATTERN = (
-    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}"
-    r"|0{8}-0{4}-0{4}-0{4}-0{12}|f{8}-f{4}-f{4}-f{4}-f{12}"
-)
 
 
 def check_username_characters(username: str) -> str:
@@ -29,16 +24,9 @@ def check_username_characters(username: str) -> str:
     return username
 
 
-def check_user_id(user_id: str) -> str:
-    if not re.fullmatch(UUID_PATTERN, user_id):
-        raise ValueError("Invalid UUID")
-    return user_id
-
-
 # The length is counted after the spaces are trimmed.
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NAME_MAX_LENGTH)]
 Username = Annotated[str, AfterValidator(str.strip), AfterValidator(check_username_characters)]
-UserId = Annotated[str, AfterValidator(check_user_id)]
 
 
 class ProfileBody(ApiModel):
