@@ -1,0 +1,10 @@
+{
+  "name": "backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "python -m uv run uvicorn app.main:app --reload --port 4000",
+    "lint": "python -m uv run ruff check .",
+    "test": "python -m uv run pytest"
+  }
+}
