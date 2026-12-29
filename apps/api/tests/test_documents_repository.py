@@ -1,6 +1,6 @@
 import pytest
-from creatorapp_ai.rag.document_search import EmbeddedPassage, FoundPassage
 
+from ai.rag.document_search import EmbeddedPassage, FoundPassage
 from app.db import query
 from app.documents import repository
 

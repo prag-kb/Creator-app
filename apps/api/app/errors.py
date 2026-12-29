@@ -1,12 +1,12 @@
 import logging
 
-from creatorapp_ai.model.post_json import ModelUnavailableError
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg.errors import InvalidTextRepresentation
 from starlette.exceptions import HTTPException
 
+from ai.model.post_json import ModelUnavailableError
 from app.session_cookie import clear_session_cookie
 
 logger = logging.getLogger(__name__)

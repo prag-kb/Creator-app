@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import Protocol
 
-from creatorapp_ai.model.embedder import Embedder
-from creatorapp_ai.rag.read_documents import Passage
+from ai.model.embedder import Embedder
+from ai.rag.read_documents import Passage
 
 
 @dataclass

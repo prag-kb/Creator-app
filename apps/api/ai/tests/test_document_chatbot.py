@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from creatorapp_ai.rag.document_chatbot import DocumentAnswer, DocumentChatbot, ModelAnswer
-from creatorapp_ai.rag.document_search import FoundPassage
-from creatorapp_ai.rag.read_documents import Passage
+from ai.rag.document_chatbot import DocumentAnswer, DocumentChatbot, ModelAnswer
+from ai.rag.document_search import FoundPassage
+from ai.rag.read_documents import Passage
 
 PRICE = Passage(document="pricing.pdf", page=1, text="A video call costs ₹1,500")
 REFUND = Passage(document="policies.pdf", page=2, text="A refund takes 7 days")

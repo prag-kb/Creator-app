@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from creatorapp_ai.rag.read_documents import Passage, SkippedFile, read_documents
+from ai.rag.read_documents import Passage, SkippedFile, read_documents
 
 
 def test_it_reads_each_page_and_keeps_its_document_name_and_page_number(tmp_path):

@@ -3,7 +3,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-from creatorapp_ai.rag.split_text import split_text
+from ai.rag.split_text import split_text
 
 # pypdf gives this invisible character for some bullets. The old library gave the bullet itself.
 UNREADABLE_BULLET = "\x7f"

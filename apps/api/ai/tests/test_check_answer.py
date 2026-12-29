@@ -1,7 +1,7 @@
-from creatorapp_ai.quality.check_answer import has_right_passage, is_right_answer
-from creatorapp_ai.quality.questions import CoveredQuestion
-from creatorapp_ai.rag.document_chatbot import DocumentAnswer
-from creatorapp_ai.rag.read_documents import Passage
+from ai.quality.check_answer import has_right_passage, is_right_answer
+from ai.quality.questions import CoveredQuestion
+from ai.rag.document_chatbot import DocumentAnswer
+from ai.rag.read_documents import Passage
 
 EXPECTED = CoveredQuestion("Price?", passage_has="₹1,500 for a call", answer_has=["1,500", "Call"])
 RIGHT = Passage(document="pricing.pdf", page=1, text="She charges ₹1,500 for\na call")

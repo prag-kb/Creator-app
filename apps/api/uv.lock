@@ -194,39 +194,18 @@ wheels = [
 ]
 
 [[package]]
-name = "creatorapp-ai"
-version = "0.1.0"
-source = { editable = "../ai" }
-dependencies = [
-    { name = "httpx" },
-    { name = "pydantic" },
-    { name = "pypdf" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "httpx", specifier = ">=0.29.0" },
-    { name = "pydantic", specifier = ">=2.14.4" },
-    { name = "pypdf", specifier = ">=7.4.2" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "ruff", specifier = ">=0.17.8" },
-]
-
-[[package]]
 name = "creatorapp-api"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "argon2-cffi" },
-    { name = "creatorapp-ai" },
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "limits" },
     { name = "psycopg", extra = ["binary", "pool"] },
+    { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "pypdf" },
     { name = "python-multipart" },
     { name = "tzdata" },
     { name = "uvicorn" },
@@ -234,7 +213,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "httpx2" },
     { name = "pytest" },
     { name = "ruff" },
@@ -244,11 +222,13 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "argon2-cffi", specifier = ">=25.1.0" },
-    { name = "creatorapp-ai", editable = "../ai" },
     { name = "fastapi", specifier = ">=0.170.3" },
+    { name = "httpx", specifier = ">=0.29.0" },
     { name = "limits", specifier = ">=5.8.0" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3.11" },
+    { name = "pydantic", specifier = ">=2.14.4" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
+    { name = "pypdf", specifier = ">=7.4.2" },
     { name = "python-multipart", specifier = ">=0.0.37" },
     { name = "tzdata", specifier = ">=2026.6" },
     { name = "uvicorn", specifier = ">=0.58.0" },
@@ -256,7 +236,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx", specifier = ">=0.29.0" },
     { name = "httpx2", specifier = ">=2.18.4" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.8" },

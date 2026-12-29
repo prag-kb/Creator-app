@@ -2,8 +2,8 @@ import json
 
 import httpx
 import pytest
-from creatorapp_ai.rag.document_search import EmbeddedPassage
 
+from ai.rag.document_search import EmbeddedPassage
 from app.documents import repository
 
 EMBEDDING = [1] + [0] * 767
@@ -21,7 +21,7 @@ def replace_ollama(monkeypatch):
 
     def replace(handle):
         fake = httpx.Client(transport=httpx.MockTransport(handle))
-        monkeypatch.setattr("creatorapp_ai.model.post_json.http", fake)
+        monkeypatch.setattr("ai.model.post_json.http", fake)
 
     return replace
 

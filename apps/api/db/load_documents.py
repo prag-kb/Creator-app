@@ -5,13 +5,11 @@ uv run python -m db.load_documents
 
 from pathlib import Path
 
-from creatorapp_ai.rag.read_documents import read_documents
-
+from ai.rag.read_documents import read_documents
 from app.db import pool
 from app.documents.setup import document_search
 
-APPS_FOLDER = Path(__file__).parent.parent.parent
-DOCUMENTS_FOLDER = APPS_FOLDER / "ai" / "documents"
+DOCUMENTS_FOLDER = Path(__file__).parent.parent / "ai" / "documents"
 
 
 def main() -> None:

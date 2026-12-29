@@ -1,8 +1,8 @@
 import re
 
-from creatorapp_ai.quality.questions import CoveredQuestion
-from creatorapp_ai.rag.document_chatbot import DocumentAnswer
-from creatorapp_ai.rag.read_documents import Passage
+from ai.quality.questions import CoveredQuestion
+from ai.rag.document_chatbot import DocumentAnswer
+from ai.rag.read_documents import Passage
 
 
 def has_right_passage(passages: list[Passage], expected: CoveredQuestion) -> bool:

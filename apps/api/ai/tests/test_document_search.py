@@ -1,7 +1,7 @@
 import pytest
 
-from creatorapp_ai.rag.document_search import DocumentSearch, EmbeddedPassage, FoundPassage
-from creatorapp_ai.rag.read_documents import Passage
+from ai.rag.document_search import DocumentSearch, EmbeddedPassage, FoundPassage
+from ai.rag.read_documents import Passage
 
 
 def count_words(text: str) -> list[float]:

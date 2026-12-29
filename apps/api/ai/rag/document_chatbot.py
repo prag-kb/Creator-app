@@ -2,9 +2,9 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, StrictBool, StrictInt
 
-from creatorapp_ai.model.llm_client import LlmClient, Prompt
-from creatorapp_ai.rag.document_search import DocumentSearch, FoundPassage
-from creatorapp_ai.rag.read_documents import Passage
+from ai.model.llm_client import LlmClient, Prompt
+from ai.rag.document_search import DocumentSearch, FoundPassage
+from ai.rag.read_documents import Passage
 
 INSTRUCTIONS = """You answer questions about the creator Ananya Kapoor, using only the numbered passages.
 "answer" is a short, direct answer in one to three full sentences. Do not write passage numbers in it.

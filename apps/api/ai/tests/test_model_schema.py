@@ -4,8 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from creatorapp_ai.model.model_schema import to_model_schema
-from creatorapp_ai.rag.document_chatbot import ModelAnswer
+from ai.model.model_schema import to_model_schema
+from ai.rag.document_chatbot import ModelAnswer
 
 GOLDEN = json.loads((Path(__file__).parent / "golden" / "prompts.json").read_text(encoding="utf-8"))
 LARGEST_JS_NUMBER = 9007199254740991

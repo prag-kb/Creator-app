@@ -4,9 +4,9 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
-from creatorapp_ai.model.llm_client import ModelReply, Prompt
-from creatorapp_ai.model.model_schema import to_model_schema
-from creatorapp_ai.model.post_json import WrongFormatError, post_json
+from ai.model.llm_client import ModelReply, Prompt
+from ai.model.model_schema import to_model_schema
+from ai.model.post_json import WrongFormatError, post_json
 
 
 class OpenAiStyleClient:

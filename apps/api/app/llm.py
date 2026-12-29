@@ -1,5 +1,4 @@
-from creatorapp_ai.model.open_ai_style_client import OpenAiStyleClient
-
+from ai.model.open_ai_style_client import OpenAiStyleClient
 from app.config import settings
 
 # The language model, shared by the document chatbot and the calendar agent.

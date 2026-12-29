@@ -4,9 +4,9 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from creatorapp_ai.model.llm_client import ChatMessage, ModelReply, Prompt
-from creatorapp_ai.model.open_ai_style_client import OpenAiStyleClient
-from creatorapp_ai.model.post_json import ModelUnavailableError, WrongFormatError, http
+from ai.model.llm_client import ChatMessage, ModelReply, Prompt
+from ai.model.open_ai_style_client import OpenAiStyleClient
+from ai.model.post_json import ModelUnavailableError, WrongFormatError, http
 
 
 class Greeting(BaseModel):
@@ -34,7 +34,7 @@ def answer_with(monkeypatch):
             return answer
 
         fake = httpx.Client(transport=httpx.MockTransport(handle))
-        monkeypatch.setattr("creatorapp_ai.model.post_json.http", fake)
+        monkeypatch.setattr("ai.model.post_json.http", fake)
         return requests
 
     return start

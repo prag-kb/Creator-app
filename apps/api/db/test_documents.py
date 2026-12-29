@@ -7,10 +7,9 @@ The real model's answers too, which takes minutes: uv run python -m db.test_docu
 import sys
 import time
 
-from creatorapp_ai.quality.check_answer import has_right_passage, is_right_answer
-from creatorapp_ai.quality.questions import COVERED_QUESTIONS, UNCOVERED_QUESTIONS
-from creatorapp_ai.rag.document_chatbot import DocumentAnswer
-
+from ai.quality.check_answer import has_right_passage, is_right_answer
+from ai.quality.questions import COVERED_QUESTIONS, UNCOVERED_QUESTIONS
+from ai.rag.document_chatbot import DocumentAnswer
 from app.db import pool
 from app.documents.setup import document_chatbot
 

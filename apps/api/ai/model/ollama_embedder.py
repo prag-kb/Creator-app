@@ -1,4 +1,4 @@
-from creatorapp_ai.model.post_json import post_json
+from ai.model.post_json import post_json
 
 
 class OllamaEmbedder:

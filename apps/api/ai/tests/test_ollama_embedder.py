@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from creatorapp_ai.model.ollama_embedder import OllamaEmbedder
+from ai.model.ollama_embedder import OllamaEmbedder
 
 embedder = OllamaEmbedder("http://localhost:11434/v1")
 
@@ -21,7 +21,7 @@ def answer_with(monkeypatch):
             return httpx.Response(status, json=body)
 
         fake = httpx.Client(transport=httpx.MockTransport(handle))
-        monkeypatch.setattr("creatorapp_ai.model.post_json.http", fake)
+        monkeypatch.setattr("ai.model.post_json.http", fake)
         return sent
 
     return start

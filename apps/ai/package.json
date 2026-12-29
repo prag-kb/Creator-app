@@ -1,9 +1,0 @@
-{
-  "name": "ai",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "lint": "python -m uv run ruff check .",
-    "test": "python -m uv run pytest"
-  }
-}

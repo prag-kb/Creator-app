@@ -1,11 +1,11 @@
-"""Prints how the PDFs in the documents folder are split: uv run python -m creatorapp_ai.rag.show_passages"""
+"""Prints how the PDFs in the documents folder are split: uv run python -m ai.rag.show_passages"""
 
 import sys
 from pathlib import Path
 
-from creatorapp_ai.rag.read_documents import read_documents
+from ai.rag.read_documents import read_documents
 
-DOCUMENTS_FOLDER = Path(__file__).parent.parent.parent / "documents"
+DOCUMENTS_FOLDER = Path(__file__).parent.parent / "documents"
 
 
 def main() -> None:
@@ -20,7 +20,7 @@ def main() -> None:
     document_count = len({passage.document for passage in result.passages})
     print(f"\n{document_count} document(s), {len(result.passages)} passage(s)")
     if document_count == 0:
-        print("Add PDF files to apps/ai/documents, then run this again.")
+        print("Add PDF files to apps/api/ai/documents, then run this again.")
 
 
 if __name__ == "__main__":

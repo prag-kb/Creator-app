@@ -1,4 +1,4 @@
-from creatorapp_ai.rag.split_text import PASSAGE_MAX, split_text
+from ai.rag.split_text import PASSAGE_MAX, split_text
 
 
 def test_a_short_page_stays_one_passage_with_tidy_spaces():

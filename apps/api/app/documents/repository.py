@@ -1,7 +1,6 @@
 import json
 
-from creatorapp_ai.rag.document_search import EmbeddedPassage, FoundPassage
-
+from ai.rag.document_search import EmbeddedPassage, FoundPassage
 from app.db import query, transaction
 
 
