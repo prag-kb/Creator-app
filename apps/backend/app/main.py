@@ -9,6 +9,8 @@ from app.config import settings
 from app.db import pool
 from app.documents.routes import router as documents_router
 from app.errors import add_error_handlers, error_response
+from app.profile.routes import router as profile_router
+from app.site.routes import router as site_router
 
 JSON_MAX_BYTES = 100 * 1024
 SECURITY_HEADERS = {
@@ -48,3 +50,5 @@ app.include_router(auth_router, prefix="/api")
 app.include_router(account_context_router, prefix="/api")
 app.include_router(availability_router, prefix="/api")
 app.include_router(documents_router, prefix="/api")
+app.include_router(profile_router, prefix="/api")
+app.include_router(site_router, prefix="/api")
