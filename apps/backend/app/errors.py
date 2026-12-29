@@ -1,0 +1,52 @@
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from psycopg.errors import InvalidTextRepresentation
+from starlette.exceptions import HTTPException
+
+from app.session_cookie import clear_session_cookie
+
+
+class AppError(Exception):
+    def __init__(self, status: int, code: str, message: str = ""):
+        super().__init__(message or code)
+        self.status = status
+        self.code = code
+        self.message = message or code
+
+
+def error_response(status: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
+
+
+def add_error_handlers(app: FastAPI) -> None:
+    """Every error becomes { error: { code, message } }."""
+
+    @app.exception_handler(AppError)
+    def handle_app_error(_request, error: AppError):
+        response = error_response(error.status, error.code, error.message)
+        if error.code == "UNAUTHENTICATED":
+            clear_session_cookie(response)  # an expired cookie is no use to the browser
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    def handle_validation_error(_request, error: RequestValidationError):
+        message = error.errors()[0]["msg"].removeprefix("Value error, ")
+        return error_response(400, "VALIDATION_FAILED", message)
+
+    # An unknown address, a wrong method, or a request that FastAPI can't read.
+    @app.exception_handler(HTTPException)
+    def handle_http_error(_request, error: HTTPException):
+        if error.status_code in (404, 405):
+            return error_response(404, "NOT_FOUND", "Not found.")
+        return error_response(400, "VALIDATION_FAILED", "Invalid request.")
+
+    # An id that PostgreSQL can't read.
+    @app.exception_handler(InvalidTextRepresentation)
+    def handle_bad_id(_request, _error):
+        return error_response(400, "VALIDATION_FAILED", "Invalid request.")
+
+    # Anything else is a bug on our side. Uvicorn prints the details in the terminal.
+    @app.exception_handler(Exception)
+    def handle_bug(_request, _error):
+        return error_response(500, "INTERNAL", "Something went wrong.")
