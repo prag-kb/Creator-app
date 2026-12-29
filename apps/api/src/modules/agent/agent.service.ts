@@ -15,7 +15,10 @@ export async function askAgent(userId: string, { message, previous }: AgentMessa
     throw new AppError(429, "DAILY_LIMIT", `You have used your ${AGENT_REQUESTS_PER_DAY} requests for today. Please try again tomorrow.`);
   }
 
-  const toolbox = new CalendarToolbox(createCreatorCalendar(userId, requestId));
+  const toolbox = new CalendarToolbox(createCreatorCalendar(userId, requestId), new Date(), {
+    message,
+    isFollowUp: previous !== undefined,
+  });
   let result: AgentResult;
   try {
     result = await agent.run(message, toolbox, previous);

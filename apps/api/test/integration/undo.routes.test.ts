@@ -160,7 +160,7 @@ describe("undo", () => {
     const hours = async () => (await agent.get("/api/availability")).body;
     const defaults = await hours();
     const first = newRequest();
-    await first.run("block_days", { period: day });
+    await first.run("block_days", { period: day, weekdays: [] });
     const afterFirst = await hours();
     const second = newRequest();
     await second.run("set_weekly_hours", { weekdays: ["monday"], ranges: [] });
@@ -172,7 +172,7 @@ describe("undo", () => {
     expect(await query("SELECT * FROM availability")).toEqual([]);
 
     const third = newRequest();
-    await third.run("block_days", { period: day });
+    await third.run("block_days", { period: day, weekdays: [] });
     const mine = { ...(await hours()), unavailable: [] };
     await agent.put("/api/availability").send(mine);
     expect((await undo(third.id)).body.leftAlone).toEqual([{ title: "Your weekly hours and days off", reason: "changed" }]);

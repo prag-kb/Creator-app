@@ -38,14 +38,14 @@ export function datesBetween(from: string, to: string) {
 }
 
 // The date for a word: "today", "tomorrow", "friday" (the first one after today) or "next friday" (a week later).
-// Anything else comes back unchanged.
+// A date comes back as it is, except for its year when that is clearly wrong.
 export function readDay(word: string, now: Date) {
   const inDays = (days: number) => toIndiaDate(new Date(now.getTime() + days * DAY_MS));
   if (word === "today") return inDays(0);
   if (word === "tomorrow") return inDays(1);
 
   const weekday = WEEKDAYS.indexOf(word.replace("next ", "") as WeekdayName);
-  if (weekday === -1) return word;
+  if (weekday === -1) return fixYear(word, inDays(0));
   const daysAhead = (weekday - weekdayOf(inDays(0)) + 7) % 7 || 7;
   return inDays(word.startsWith("next ") ? daysAhead + 7 : daysAhead);
 }
@@ -55,7 +55,7 @@ export function readDay(word: string, now: Date) {
 export function readPeriod(words: string, now: Date) {
   if (words.includes(" to ")) {
     const [from, to] = words.split(" to ");
-    return { from: from!, to: to! };
+    return { from: readDay(from!, now), to: readDay(to!, now) };
   }
 
   const today = readDay("today", now);
@@ -76,12 +76,25 @@ export function readPeriod(words: string, now: Date) {
   return { from: firstDay < today ? today : firstDay, to: lastDay };
 }
 
+// In December, models often write "5 January" with the year that is ending. More than half a year ago means the next one.
+function fixYear(date: string, today: string) {
+  if (date > addDays(today, -183)) return date;
+  const year = Number(today.slice(0, 4));
+  const thisYear = `${year}${date.slice(4)}`;
+  return thisYear > addDays(today, -183) ? thisYear : `${year + 1}${date.slice(4)}`;
+}
+
 function addDays(date: string, days: number) {
   return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
-// Such as "friday 2027-01-08, 15:00 to 17:00". The weekday is there because models often get it wrong.
+// Such as "friday 2027-01-08, 3:00 PM to 5:00 PM". The weekday is there because models often get it wrong.
 export function describeTime({ startsAt, endsAt }: { startsAt: string; endsAt: string }) {
   const date = toIndiaDate(startsAt);
-  return `${WEEKDAYS[weekdayOf(date)]} ${date}, ${toIndiaTime(startsAt)} to ${toIndiaTime(endsAt)}`;
+  return `${WEEKDAYS[weekdayOf(date)]} ${date}, ${toClockTime(startsAt)} to ${toClockTime(endsAt)}`;
+}
+
+// "3:00 PM", because the model makes mistakes when it has to convert "15:00" itself.
+function toClockTime(moment: string) {
+  return new Date(moment).toLocaleTimeString("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" });
 }

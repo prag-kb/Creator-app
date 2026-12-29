@@ -37,7 +37,7 @@ async function signedIn(email?: string) {
   return agent;
 }
 
-const ask = (agent: ReturnType<typeof newAgent>, message = "Add a shoot at 3 PM") =>
+const ask = (agent: ReturnType<typeof newAgent>, message = `Add a shoot on ${day} at 3 PM`) =>
   agent.post("/api/agent/requests").send({ message });
 const runs = () => query("SELECT status, rounds, tokens FROM agent_runs ORDER BY id");
 

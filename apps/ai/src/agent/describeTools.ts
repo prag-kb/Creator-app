@@ -14,7 +14,7 @@ type JsonSchema = {
 // The full JSON schemas say the same in three times as many tokens, and a small model reads slowly.
 export function describeTools(tools: Tool[]) {
   return tools.map(({ name, input, description }) => {
-    const schema = z.toJSONSchema(input, { io: "input" }) as JsonSchema;
+    const schema = z.toJSONSchema(input) as JsonSchema;
     return `${name}(${describeFields(schema)}) - ${description}`;
   }).join("\n");
 }

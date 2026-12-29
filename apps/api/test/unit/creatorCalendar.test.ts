@@ -23,12 +23,12 @@ describe("the agent's tools with the real calendar", () => {
 
     // The same priority: it is saved, and waits for an answer.
     expect(await toolbox.run("create_event", { ...shoot, title: "Dentist" })).toMatchObject({
-      saved: [{ title: "Dentist", clash: { with: "Studio shoot", nextFreeTime: expect.stringContaining(`${day}, 12:30 to 14:30`) } }],
+      saved: [{ title: "Dentist", clash: expect.stringMatching(new RegExp(`Clashes with Studio shoot.*${day}, 12:30 PM to 2:30 PM`)) }],
     });
 
     // A higher priority keeps the time, and both others move at once.
     const result = await toolbox.run("create_event", { ...shoot, title: "Brand shoot", priority: "high" });
-    expect(result).toMatchObject({ saved: [{ title: "Brand shoot", when: expect.stringContaining("10:00 to 12:00") }], clashes: [] });
+    expect(result).toMatchObject({ saved: [{ title: "Brand shoot", when: expect.stringContaining("10:00 AM to 12:00 PM") }], clashes: [] });
     expect((result as { moved: unknown[] }).moved).toHaveLength(2);
   });
 
@@ -39,7 +39,7 @@ describe("the agent's tools with the real calendar", () => {
     expect(await find(60)).toMatchObject([{ start: "08:00", end: "10:00" }, { start: "12:00", end: "21:00" }]);
     expect(await find(180)).toMatchObject([{ start: "12:00", end: "21:00" }]);
 
-    await toolbox.run("block_days", { period: day });
+    await toolbox.run("block_days", { period: day, weekdays: [] });
     expect(await find(60)).toEqual([]);
   });
 

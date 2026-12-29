@@ -112,6 +112,14 @@ it("works out the date for a word", () => {
   expect(readDay("tuesday", new Date("2026-12-27T20:00:00Z"))).toBe("2026-12-29");
 });
 
+it("corrects a year that is clearly wrong", () => {
+  expect(readDay("2026-01-05", NOW)).toBe("2027-01-05");
+  expect(readDay("2025-12-30", NOW)).toBe("2026-12-30");
+  expect(readDay("2026-12-20", NOW)).toBe("2026-12-20"); // last week stays, and the tool says that it is over
+  expect(readPeriod("2026-01-05 to 2026-01-09", NOW)).toEqual({ from: "2027-01-05", to: "2027-01-09" });
+  expect(readPeriod("2026-12-30 to 2026-01-02", NOW)).toEqual({ from: "2026-12-30", to: "2027-01-02" });
+});
+
 it("works out the dates for a period", () => {
   const read = (words: string, now = NOW) => Object.values(readPeriod(words, now)).join(" ");
   expect(read("friday")).toBe("2027-01-01 2027-01-01");

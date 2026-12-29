@@ -33,7 +33,7 @@ export class OpenAiStyleClient implements LlmClient {
         ],
         response_format: {
           type: "json_schema",
-          json_schema: { name: "answer", strict: true, schema: z.toJSONSchema(schema, { io: "input" }) },
+          json_schema: { name: "answer", strict: true, schema: z.toJSONSchema(schema) },
         },
       },
       apiKey,

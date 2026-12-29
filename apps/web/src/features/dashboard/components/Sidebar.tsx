@@ -135,7 +135,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const profile = me?.profile ?? null;
   const fullName = profile ? `${profile.firstName} ${profile.lastName}`.trim() : "";
   const contact = me?.user.email || me?.user.phone || "";
-  const siteUrl = profile?.username ? `${SITE_DOMAIN}/${profile.username}` : SITE_DOMAIN;
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-5 overflow-y-auto bg-coral-light pt-[25px] pr-5 pb-[25px] pl-[21px]">
@@ -145,24 +144,37 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <h2 id="sidebar-website" className="pt-1 pb-1.5 text-xs leading-4 font-normal text-text-tertiary">
           YOUR WEBSITE
         </h2>
-        <Button
-          isDisabled
-          className={`h-14 w-full justify-start gap-2.5 rounded-xl border border-border-default px-3 text-[13px] leading-none font-medium md:h-14 [--button-bg:var(--color-surface-raised)] [--button-fg:var(--color-text-primary)] ${inactiveClass}`}
-        >
-          {me ? (
-            <>
-              <Avatar src={profile?.avatarUrl} name={fullName || siteUrl} />
-              <span className="min-w-0 flex-1 truncate text-left">{siteUrl}</span>
-              <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
-            </>
-          ) : (
-            <>
-              <Skeleton className="size-8 shrink-0 rounded-full" />
-              <Skeleton className="h-3.5 flex-1 rounded-md" />
-            </>
-          )}
-          <CaretRight className="m-0 size-4 shrink-0" />
-        </Button>
+         <Button
+        isDisabled
+        aria-label={me ? `Account: ${fullName || contact}` : "Account"}
+        className={`h-auto w-full shrink-0 justify-start gap-3 rounded-xl border border-border-default px-2.5 py-[9px] md:h-auto [--button-bg:var(--color-surface-raised)] [--button-fg:var(--color-text-primary)] ${inactiveClass}`}
+      >
+        {me ? (
+          <>
+            <Avatar src={profile?.avatarUrl} name={fullName || contact} />
+            <span className="flex min-w-0 flex-1 flex-col text-left">
+              {fullName && <span className="truncate text-sm leading-6 font-semibold">{fullName}</span>}
+              <span
+                className={
+                  fullName
+                    ? "mt-px truncate text-[11px] leading-4 font-normal text-text-tertiary"
+                    : "truncate text-sm leading-6 font-semibold"
+                }
+              >
+                {contact}
+              </span>
+            </span>
+          </>
+        ) : (
+          <>
+            <Skeleton className="size-8 shrink-0 rounded-full" />
+            <span className="flex flex-1 flex-col gap-2 py-1">
+              <Skeleton className="h-3.5 w-24 rounded-md" />
+              <Skeleton className="h-3 w-32 rounded-md" />
+            </span>
+          </>
+        )}
+      </Button>
       </section>
 
       <nav aria-label="Dashboard" className="flex flex-col gap-5">
@@ -222,40 +234,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="flex-1" />
-
-      <Button
-        isDisabled
-        aria-label={me ? `Account: ${fullName || contact}` : "Account"}
-        className={`h-auto w-full shrink-0 justify-start gap-3 rounded-xl border border-border-default px-2.5 py-[9px] md:h-auto [--button-bg:var(--color-surface-raised)] [--button-fg:var(--color-text-primary)] ${inactiveClass}`}
-      >
-        {me ? (
-          <>
-            <Avatar src={profile?.avatarUrl} name={fullName || contact} />
-            <span className="flex min-w-0 flex-1 flex-col text-left">
-              {fullName && <span className="truncate text-sm leading-6 font-semibold">{fullName}</span>}
-              <span
-                className={
-                  fullName
-                    ? "mt-px truncate text-[11px] leading-4 font-normal text-text-tertiary"
-                    : "truncate text-sm leading-6 font-semibold"
-                }
-              >
-                {contact}
-              </span>
-            </span>
-          </>
-        ) : (
-          <>
-            <Skeleton className="size-8 shrink-0 rounded-full" />
-            <span className="flex flex-1 flex-col gap-2 py-1">
-              <Skeleton className="h-3.5 w-24 rounded-md" />
-              <Skeleton className="h-3 w-32 rounded-md" />
-            </span>
-          </>
-        )}
-        <UpDown className="m-0 h-[33px] w-4 shrink-0" />
-      </Button>
-
       <SignOutButton />
     </div>
   );

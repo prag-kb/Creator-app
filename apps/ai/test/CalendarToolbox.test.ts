@@ -54,7 +54,7 @@ describe("CalendarToolbox", () => {
   it("adds an event at the India time, with normal priority, and never shows a real id", async () => {
     const result = await toolbox.run("create_event", shoot);
     expect(result).toEqual({
-      saved: [{ name: "event-1", title: "Studio shoot", when: "friday 2027-01-08, 15:00 to 17:00" }],
+      saved: [{ name: "event-1", title: "Studio shoot", when: "friday 2027-01-08, 3:00 PM to 5:00 PM" }],
       moved: [],
       clashes: [],
     });
@@ -72,7 +72,7 @@ describe("CalendarToolbox", () => {
       ["create_event", { ...shoot, date: "2027-01-06" }, "It is now 2027-01-07"],
       ["create_event", { ...shoot, date: "2027-02-30" }, "date"],
       ["move_event", { name: "real-call-id", date: "2027-01-09", start: "10:00" }, "nothing named"],
-      ["block_days", { period: "2027-01-01 to 2027-12-31" }, "at most 92 days"],
+      ["block_days", { period: "2027-01-01 to 2027-12-31", weekdays: [] }, "at most 92 days"],
       ["set_weekly_hours", { weekdays: ["monday"], ranges: [{ start: "15:00", end: "10:00" }] }, "end after it starts"],
       ["drop_database", {}, "no tool named"],
     ];
@@ -85,7 +85,7 @@ describe("CalendarToolbox", () => {
   it("moves an event and keeps its length, but not a call", async () => {
     await toolbox.run("create_event", shoot);
     expect(await toolbox.run("move_event", { name: "event-1", date: "2027-01-09", start: "10:00" })).toMatchObject({
-      moved: [{ when: "saturday 2027-01-09, 10:00 to 12:00", before: "friday 2027-01-08, 15:00 to 17:00" }],
+      moved: [{ when: "saturday 2027-01-09, 10:00 AM to 12:00 PM", before: "friday 2027-01-08, 3:00 PM to 5:00 PM" }],
     });
 
     await toolbox.run("list_schedule", { period: "2027-01-08 to 2027-01-08" });
@@ -116,7 +116,7 @@ describe("CalendarToolbox", () => {
     expect(await toolbox.run("plan_events", { ...plan, count: 2 })).toMatchObject({
       asked: 2,
       added: 2,
-      saved: [{ when: "friday 2027-01-08, 08:00 to 10:00" }, { when: "sunday 2027-01-10, 08:00 to 10:00" }],
+      saved: [{ when: "friday 2027-01-08, 8:00 AM to 10:00 AM" }, { when: "sunday 2027-01-10, 8:00 AM to 10:00 AM" }],
     });
     expect(await toolbox.run("plan_events", { ...plan, count: 8 })).toMatchObject({ asked: 8, added: 4 });
   });
@@ -141,10 +141,13 @@ describe("CalendarToolbox", () => {
 it("accepts a weekday instead of a date, and refuses a date that does not exist", async () => {
   const shoot = { title: "Shoot", type: "shoot", start: "15:00" };
   expect(await toolbox.run("create_event", { ...shoot, date: "friday" })).toMatchObject({
-    saved: [{ when: "friday 2027-01-08, 15:00 to 16:00" }],
+    saved: [{ when: "friday 2027-01-08, 3:00 PM to 4:00 PM" }],
   });
   expect(await toolbox.run("create_event", { ...shoot, date: "2027-02-30" })).toHaveProperty("error");
   expect(await toolbox.run("create_event", { ...shoot, date: "someday" })).toHaveProperty("error");
+  expect(await toolbox.run("create_event", { ...shoot, date: "unknown" })).toEqual({
+    error: expect.stringContaining("did not say which day"),
+  });
   expect(await toolbox.run("list_schedule", {})).toHaveLength(2);
 });
 
@@ -154,9 +157,36 @@ it("finds an event by a part of its title, and asks when more than one matches",
   await add("Studio shoot", "17:00");
   const move = (name: string) => toolbox.run("move_event", { name, date: "saturday", start: "10:00" });
 
-  expect(await move("beach")).toMatchObject({ moved: [{ title: "Beach shoot", when: "saturday 2027-01-09, 10:00 to 11:00" }] });
+  expect(await move("beach")).toMatchObject({ moved: [{ title: "Beach shoot", when: "saturday 2027-01-09, 10:00 AM to 11:00 AM" }] });
   expect(await move("shoot")).toEqual({ error: expect.stringContaining("More than one matches") });
   expect(await move("dentist")).toEqual({ error: expect.stringMatching(/nothing named dentist.*Beach shoot.*Studio shoot/) });
   expect(await toolbox.run("cancel", { name: "meera" })).toMatchObject({ title: "Call with Meera Iyer" });
   expect(await toolbox.run("list_schedule", { period: "2027-01-09 to 2027-01-08" })).toHaveProperty("error");
+});
+
+it("knows which days a weekend has", async () => {
+  expect(await toolbox.run("block_days", { period: "next week", weekdays: ["weekend"] })).toMatchObject({ daysOff: ["2027-01-17"] }); // the 16th is off already
+});
+
+it("keeps to what the creator said about days and length", async () => {
+  const ask = (message: string) => new CalendarToolbox(calendar, NOW, { message, isFollowUp: false });
+  const shoot = { title: "Shoot", type: "shoot", start: "15:00" };
+
+  expect(await ask("Book a shoot tomorrow at 3 PM for 2 hours").run("create_event", { ...shoot, date: "tomorrow", minutes: 120 })).toMatchObject({
+    saved: [{ when: "friday 2027-01-08, 3:00 PM to 5:00 PM" }],
+  });
+  expect(await ask("Add a shoot at 3 PM").run("create_event", { ...shoot, date: "today" })).toHaveProperty("error");
+  // Without the weekdays, this would block the whole month.
+  expect(await ask("Keep weekends free in February").run("block_days", { period: "february", weekdays: [] })).toHaveProperty("error");
+  // And this would block only the weekend in it.
+  const trip = "2027-02-01 to 2027-02-05";
+  const blockTrip = (weekdays: string[]) => ask("Take 1 February to 5 February off").run("block_days", { period: trip, weekdays });
+  expect(await blockTrip(["weekend"])).toHaveProperty("error");
+  expect(await blockTrip([])).toMatchObject({ daysOff: { length: 5 } });
+  expect(await ask("I am off on Sundays").run("block_days", { period: "unknown", weekdays: ["sunday"] })).toMatchObject({ saved: "every week" });
+  expect(calendar.availability.weekly[0]).toEqual([]);
+  expect(await toolbox.run("cancel", { name: "my call with Meera" })).toMatchObject({ title: "Call with Meera Iyer" });
+  expect(await ask("Move my shoot to 6 PM").run("move_event", { name: "shoot", date: "unknown", start: "18:00" })).toMatchObject({
+    moved: [{ when: "friday 2027-01-08, 6:00 PM to 8:00 PM" }],
+  });
 });

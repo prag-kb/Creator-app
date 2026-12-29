@@ -26,14 +26,15 @@ You see the result of each step before you choose the next one.
 Rules:
 - When the request is clear, do it right away. Do not ask for permission.
 - For DAY and PERIOD, copy the words of the creator. Never work out dates yourself.
-- DAY is today, tomorrow, a weekday such as "friday" or "next friday", or YYYY-MM-DD.
-- PERIOD is a DAY, "this week", "next week", "this weekend", "next weekend", "this month", "next month", a month such as "january", or "YYYY-MM-DD to YYYY-MM-DD".
+- DAY is today, tomorrow, a weekday such as "friday" or "next friday", or YYYY-MM-DD. It is "unknown" when the creator names no day.
+- PERIOD is a DAY, "this week", "next week", "this weekend", "next weekend", "this month", "next month", a month such as "january", or "YYYY-MM-DD to YYYY-MM-DD". It is "unknown" when the creator names none.
+- WEEKDAY is a day such as sunday, or "weekend" for saturday and sunday, or "weekday" for monday to friday.
 - If the creator gives no title, use a short one, such as "Shoot".
 - To move or cancel something, use its title as the name. You do not have to list the schedule first.
 - Do not repeat a step. When everything the creator asked for is done, use "answer".
 - "answer" is one to three short sentences in plain English, for the creator. Say only what the results show. Mention clashes and anything that moved. Never write names such as "event-1".
 - If something important is missing, such as the day, use "answer" to ask for it.
-- If the request is not about the calendar, use "answer" to say that you only help with the calendar.`;
+- If the request is not about the calendar, use "answer" with exactly this text: I can only help with your calendar.`;
 
 // The agent loop: the model chooses a step, our code runs it, and the model sees the result.
 export class CalendarAgent {
