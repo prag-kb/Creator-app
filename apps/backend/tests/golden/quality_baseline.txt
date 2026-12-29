@@ -1,0 +1,48 @@
+
+> api@0.1.0 documents:test
+> tsx --env-file=.env db/testDocuments.ts --answers
+
+Search: is the right passage found?
+  right  What do I charge for a 30-minute video call?
+  right  Can a fan get their money back if they cancel?
+  right  What does Ananya charge for a 45-minute video call?
+  right  How much would a brand pay for a reel in 3 days?
+  right  Which languages does Ananya speak?
+  right  How long does a reel take to deliver?
+  right  Can a brand use my content in paid ads?
+  right  least amount?
+  right  and for voice?
+  WRONG  What is my refund policy?
+9 of 10 (needs 9)
+
+Answers: right words and right source?
+  right  What do I charge for a 30-minute video call?
+         63s: ₹1,500
+  right  Can a fan get their money back if they cancel?
+         48s: Yes, if the fan cancels at least 24 hours before the call, they get a full refund. If they cancel less than 24 hours before or don't show up, there is no refund.
+  right  What does Ananya charge for a 45-minute video call?
+         46s: Ananya does not offer 45-minute video calls.
+  right  How much would a brand pay for a reel in 3 days?
+         48s: ₹15,000
+  right  Which languages does Ananya speak?
+         49s: Ananya speaks English and Hindi.
+  right  How long does a reel take to deliver?
+         39s: Ananya delivers a reel within 7 days of the signed agreement.
+  right  Can a brand use my content in paid ads?
+         44s: Yes, but with a 20 percent extra cost for every 30 days of use
+  right  least amount?
+         20s: The cheapest call is a 15-minute voice call at ₹800.
+  right  and for voice?
+         39s: ₹1,300 for a 30-minute voice call
+  WRONG  What is my refund policy?
+         34s: A fan who had a problem with a call should report it within 7 days of the call and say what went wrong. A finished call is not refunded only because the fan changed their mind.
+9 of 10 (needs 9)
+
+Not in the documents: does it say so?
+  right  Does Ananya own a car?
+         34s: I couldn't find that
+  right  How do I bake bread?
+         43s: I couldn't find that
+  right  What is the capital of France?
+         42s: I couldn't find that
+3 of 3 (needs all)

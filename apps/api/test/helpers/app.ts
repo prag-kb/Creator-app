@@ -5,7 +5,7 @@ import { aiLimiter, authLimiter, otpVerifyLimiter } from "../../src/middleware/r
 export const app = createApp();
 
 export function newAgent() {
-  return request.agent(app);
+  return request.agent(process.env.API_TEST_URL ?? app);
 }
 
 const LOOPBACK_KEYS = ["127.0.0.1", "::ffff:127.0.0.1", "::1", "::/56"];
