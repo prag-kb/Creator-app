@@ -10,7 +10,7 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     {
-      command: "npm run dev -w backend",
+      command: "npm run dev -w api",
       cwd: "../..",
       port: 4000,
       reuseExistingServer: true,
