@@ -27,7 +27,8 @@ def check_email(email: str) -> str:
 
 
 def check_characters(password: str) -> str:
-    # Half an emoji can't be hashed. encode() raises a ValueError for it, so the answer is a 400.
+    # Only for a new password: half an emoji can't be hashed, and encode() raises a ValueError for it,
+    # so the answer is a 400. A login password needs no check, because its max_length already refuses it.
     password.encode()
     return password
 
@@ -53,9 +54,7 @@ def check_new_password(password: str) -> str:
 Email = Annotated[str, AfterValidator(check_email)]
 # Only the first form trims the email.
 TrimmedEmail = Annotated[str, AfterValidator(str.strip), AfterValidator(check_email)]
-LoginPassword = Annotated[
-    str, Field(max_length=PASSWORD_MAX_LENGTH), AfterValidator(check_login_password), AfterValidator(check_characters)
-]
+LoginPassword = Annotated[str, Field(max_length=PASSWORD_MAX_LENGTH), AfterValidator(check_login_password)]
 NewPassword = Annotated[str, AfterValidator(check_new_password), AfterValidator(check_characters)]
 
 

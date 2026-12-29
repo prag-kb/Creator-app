@@ -257,3 +257,10 @@ def test_half_an_emoji_in_a_password_is_400(new_client, path):
 
 def test_an_emoji_counts_as_one_character(new_client):
     assert register(new_client(), password="Abcdefg1234567\U0001f600@").status_code == 201
+
+
+def test_a_16_character_password_can_sign_in(new_client):
+    password = "Creator@12345678"
+    assert len(password) == 16
+    register(new_client(), password=password)
+    assert log_in(new_client(), password=password).status_code == 200

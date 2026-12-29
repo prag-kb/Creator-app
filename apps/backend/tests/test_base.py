@@ -48,3 +48,16 @@ def test_the_size_check_ignores_the_case_of_the_content_type(new_client):
     body = b'"' + b"x" * (150 * 1024) + b'"'
     res = new_client().post("/api/nope", content=body, headers={"content-type": "Application/JSON"})
     assert res.status_code == 413
+
+
+def test_a_big_json_body_sent_in_chunks_is_413(new_client):
+    def chunks():  # sent this way, a request has no Content-Length
+        yield b'"'
+        for _ in range(150):
+            yield b"x" * 1024
+        yield b'"'
+
+    res = new_client().post("/api/auth/lookup", content=chunks(), headers={"content-type": "application/json"})
+    assert "content-length" not in res.request.headers
+    assert res.status_code == 413
+    assert res.json()["error"]["code"] == "VALIDATION_FAILED"
