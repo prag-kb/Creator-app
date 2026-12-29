@@ -137,8 +137,13 @@ def test_it_rejects_bad_days_off(changes):
     assert not is_accepted(with_days_off(**changes))
 
 
-def test_like_the_old_checks_a_date_only_has_to_look_like_one():
-    assert is_accepted(with_days_off(**{"from": "2026-02-30", "to": "2026-99-99"}))
+@pytest.mark.parametrize("day", ["2026-02-31", "2026-04-31", "2026-13-01", "2026-12-00", "2027-02-29"])
+def test_it_rejects_a_date_that_does_not_exist(day):
+    assert not is_accepted(with_days_off(**{"from": day, "to": day}))
+
+
+def test_it_accepts_29_february_in_a_leap_year():
+    assert is_accepted(with_days_off(**{"from": "2028-02-29", "to": "2028-02-29"}))
 
 
 def test_a_note_is_trimmed_and_has_no_length_limit():
