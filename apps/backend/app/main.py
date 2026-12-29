@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 
 from app.account_context.routes import router as account_context_router
 from app.auth.routes import router as auth_router
+from app.availability.routes import router as availability_router
 from app.config import settings
 from app.db import pool
 from app.errors import add_error_handlers, error_response
@@ -44,3 +45,4 @@ async def check_size_and_add_headers(request: Request, call_next):
 
 app.include_router(auth_router, prefix="/api")
 app.include_router(account_context_router, prefix="/api")
+app.include_router(availability_router, prefix="/api")
