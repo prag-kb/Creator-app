@@ -1,10 +1,15 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg.errors import InvalidTextRepresentation
 from starlette.exceptions import HTTPException
 
+from app.ai.model.post_json import ModelUnavailableError
 from app.session_cookie import clear_session_cookie
+
+logger = logging.getLogger(__name__)
 
 
 class AppError(Exception):
@@ -44,6 +49,13 @@ def add_error_handlers(app: FastAPI) -> None:
         if error.status_code in (404, 405):
             return error_response(404, "NOT_FOUND", "Not found.")
         return error_response(400, "VALIDATION_FAILED", "Invalid request.")
+
+    # The AI model is off, too slow or out of free requests.
+    @app.exception_handler(ModelUnavailableError)
+    def handle_model_unavailable(_request, error: ModelUnavailableError):
+        logger.error(str(error))  # the real reason is for us, not for the visitor
+        message = "The assistant can't answer right now. Please try again later."
+        return error_response(503, "AI_UNAVAILABLE", message)
 
     # An id that PostgreSQL can't read.
     @app.exception_handler(InvalidTextRepresentation)
