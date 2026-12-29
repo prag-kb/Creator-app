@@ -47,7 +47,8 @@ test("demo login: home, both bookings pages, reset demo and sign out", async ({ 
         })
       : route.fulfill({ status: 503, json: { error: { code: "AI_UNAVAILABLE", message: "" } } }),
   );
-  await assistant.getByLabel("Question for your AI assistant").fill("What does a call cost?");
+  await assistant.getByRole("tab", { name: "Documents" }).click();
+  await assistant.getByLabel("Message to your AI assistant").fill("What does a call cost?");
   await assistant.getByRole("button", { name: "Send" }).click();
   const chat = page.getByRole("dialog", { name: "AI assistant" });
   await expect(chat.getByText("The assistant can't answer right now.")).toBeVisible();
@@ -84,8 +85,43 @@ test("demo login: home, both bookings pages, reset demo and sign out", async ({ 
   const dentist = events.getByRole("listitem", { name: "Dentist" });
   await expect(dentist.getByText("Clashes with Studio shoot.")).toBeVisible();
   await dentist.getByRole("button", { name: "Move now" }).click();
-  await expect(dentist.getByText("11:00 AM – 12:00 PM")).toBeVisible();
+  await expect(dentist.getByText("11:30 AM – 12:30 PM")).toBeVisible();
   await expect(events.getByText("Clashes with")).toHaveCount(0);
+
+  // The agent's reply is a fixed one too. "Yes" deletes the real event, and the page behind the chat shows it.
+  const { events: saved } = await (await page.request.get("/api/events")).json();
+  const { id, title, startsAt, endsAt } = saved.find((event: { title: string }) => event.title === "Dentist");
+  await page.route("**/api/agent/requests", (route) =>
+    route.fulfill({
+      json: {
+        requestId: "request-1",
+        reply: "I added a reel. Press Yes to delete the dentist.",
+        changes: [{ kind: "event", title: "Reel", before: null, after: { startsAt, endsAt } }],
+        clashes: [],
+        confirmations: [{ action: "delete_event", id, title, startsAt, endsAt }],
+      },
+    }),
+  );
+  await page.route("**/api/agent/requests/request-1/undo", (route) => route.fulfill({ json: { leftAlone: [] } }));
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await chat.getByRole("tab", { name: "Calendar" }).click();
+  await expect(chat.getByText("You charge ₹1,500.")).toHaveCount(0);
+  await chat.getByLabel("Message to your AI assistant").fill("Add a reel and delete my dentist");
+  await chat.getByRole("button", { name: "Send" }).click();
+  await expect(chat.getByText("Added: Reel")).toBeVisible();
+  await chat.getByRole("button", { name: "Undo" }).click();
+  await expect(chat.getByText("Undone")).toBeVisible();
+  await chat.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(chat.getByText("Deleted", { exact: true })).toBeVisible();
+  await chat.getByRole("button", { name: "Close" }).click();
+  await expect(chat).toHaveCount(0);
+  await expect(dentist).toHaveCount(0);
+
+  // The chat remembers what was pressed.
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await expect(chat.getByText("Undone")).toBeVisible();
+  await expect(chat.getByRole("button", { name: "Undo" })).toHaveCount(0);
+  await chat.getByRole("button", { name: "Close" }).click();
 
   // A high priority event moves a call, and the creator confirms the new time.
   const { upcoming } = await (await page.request.get("/api/bookings")).json();
@@ -97,9 +133,9 @@ test("demo login: home, both bookings pages, reset demo and sign out", async ({ 
 
   // Events are still there after a reload, and can be deleted.
   await page.reload();
-  await events.getByRole("listitem", { name: "Dentist" }).getByRole("button", { name: "Delete" }).click();
-  await expect(events.getByText("Dentist")).toHaveCount(0);
-  await expect(events.getByText("Studio shoot")).toBeVisible();
+  await events.getByRole("listitem", { name: "Studio shoot" }).getByRole("button", { name: "Delete" }).click();
+  await expect(events.getByText("Studio shoot")).toHaveCount(0);
+  await expect(events.getByText("Brand shoot")).toBeVisible();
 
   await menu.getByRole("link", { name: "Availability & pricing" }).click();
   await expect(page).toHaveURL(/\/bookings\/availability$/);

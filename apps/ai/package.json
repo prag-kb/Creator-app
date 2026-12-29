@@ -16,13 +16,13 @@
   ],
   "scripts": {
     "build": "tsup",
-    "prepare": "tsup",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "passages": "tsx scripts/showPassages.ts"
   },
   "dependencies": {
+    "@creatorapp/shared": "^0.1.0",
     "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },

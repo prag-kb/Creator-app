@@ -68,6 +68,22 @@ describe("bookings routes", () => {
     expect(cancelled.body.upcoming).toEqual([]);
   });
 
+  it("cancels one call, only once and only for its own creator", async () => {
+    const agent = await signedIn();
+    const [first, ...others] = (await agent.get("/api/bookings")).body.upcoming;
+    const cancel = `/api/bookings/${first.id}/cancel`;
+
+    expect((await newAgent().post(cancel)).status).toBe(401);
+    const other = newAgent();
+    await register(other, "other@example.com");
+    expect((await other.post(cancel)).status).toBe(404);
+
+    const cancelled = await agent.post(cancel);
+    expect(cancelled.status).toBe(200);
+    expect(cancelled.body.upcoming).toEqual(others);
+    expect((await agent.post(cancel)).status).toBe(409);
+  });
+
   it("an invalid move is 409 BOOKING_STATUS_CONFLICT", async () => {
     const agent = await signedIn();
     const [priya] = (await agent.get("/api/bookings")).body.requests;

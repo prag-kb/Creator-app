@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
-    // An AI answer from a laptop can take longer than the default 30 seconds.
-    proxyTimeout: 180_000,
+    // The AI agent can take a few minutes on a laptop. The default is 30 seconds.
+    proxyTimeout: 300_000,
   },
   async rewrites() {
     return [

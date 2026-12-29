@@ -1,9 +1,14 @@
+export { CalendarAgent, type AgentResult, type AgentTurn } from "./agent/CalendarAgent.js";
+export { CalendarToolbox, type Confirmation } from "./agent/CalendarToolbox.js";
+export type { CreatorCalendar, FreeTime, ScheduleItem } from "./agent/CreatorCalendar.js";
+export { ToolError, type Tool } from "./agent/Tool.js";
 export type { Embedder } from "./model/Embedder.js";
-export type { LlmClient, Prompt } from "./model/LlmClient.js";
+export type { ChatMessage, LlmClient, ModelReply, Prompt } from "./model/LlmClient.js";
 export { OllamaEmbedder } from "./model/OllamaEmbedder.js";
 export { OpenAiStyleClient, type ModelSettings } from "./model/OpenAiStyleClient.js";
 export { ModelUnavailableError } from "./model/postJson.js";
 export { hasRightPassage, isRightAnswer } from "./quality/checkAnswer.js";
+export { AGENT_REQUESTS, type AgentRequest, type Outcome } from "./quality/requests.js";
 export { COVERED_QUESTIONS, UNCOVERED_QUESTIONS } from "./quality/questions.js";
 export { DocumentChatbot, type DocumentAnswer } from "./rag/DocumentChatbot.js";
 export { DocumentSearch, type EmbeddedPassage, type FoundPassage, type PassageStore } from "./rag/DocumentSearch.js";

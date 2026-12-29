@@ -2,7 +2,7 @@ import type { Moment } from "moment";
 import moment from "moment";
 import type { CallRequest, UpcomingCall } from "@creatorapp/shared";
 import { LinkButton } from "@/components/ui";
-import { QuestionForm } from "@/features/assistant";
+import { ModeTabs, QuestionForm } from "@/features/assistant";
 import { PersonAvatar, RespondInChip } from "@/features/bookings";
 import { formatRupees, formatTime, modeLabel } from "@/lib/callTime";
 import { ROUTES } from "@/lib/routes";
@@ -18,7 +18,7 @@ export function AssistantPanel({ requests, calls, now }: AssistantPanelProps) {
         <h2 id="assistant-title" className="text-lg font-semibold">
           AI assistant
         </h2>
-        <p className="text-sm text-text-secondary">Answers from your documents. Soon it will run your calendar too</p>
+        <p className="text-sm text-text-secondary">Changes your calendar and answers from your documents</p>
       </div>
 
       <p>{summary(callsToday, requests.length)}</p>
@@ -31,7 +31,10 @@ export function AssistantPanel({ requests, calls, now }: AssistantPanelProps) {
         </ul>
       )}
 
-      <QuestionForm />
+      <div className="grid gap-3">
+        <ModeTabs />
+        <QuestionForm />
+      </div>
     </section>
   );
 }

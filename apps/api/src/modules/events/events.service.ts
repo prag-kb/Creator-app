@@ -1,7 +1,7 @@
 import type { Availability, CalendarEvent, EventInput, EventsOverview } from "@creatorapp/shared";
 import { AppError } from "../../lib/AppError.js";
 import { buildDefaultAvailability } from "../availability/defaultAvailability.js";
-import { arrangeCalendar, type CalendarItem, type Slot } from "./clash.js";
+import { arrangeCalendar, findFreeStretches, type CalendarItem, type Slot } from "./clash.js";
 
 // What the service needs from its storage. The real one uses PostgreSQL, and a test can pass a fake.
 export type EventsRepository = {
@@ -41,6 +41,13 @@ export class EventsService {
     const isFound = await this.repository.deleteEvent(userId, id);
     if (!isFound) throw new AppError(404, "NOT_FOUND");
     return this.getOverview(userId, now);
+  }
+
+  // Free times on these dates that are at least this long.
+  async findFree(userId: string, dates: string[], minutes: number, now = new Date()): Promise<Slot[]> {
+    const calendar = await this.repository.findCalendar(userId, now);
+    const availability = (await this.repository.findAvailability(userId)) ?? buildDefaultAvailability(now);
+    return dates.flatMap((date) => findFreeStretches(date, minutes, calendar, availability, now));
   }
 
   // Moves what has to move, and returns the clashes that wait for the creator.

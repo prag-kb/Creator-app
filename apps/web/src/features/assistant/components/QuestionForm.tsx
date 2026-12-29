@@ -6,7 +6,7 @@ import { PaperPlaneTilt } from "@/components/icons";
 import { useAssistant } from "./AssistantProvider";
 
 export function QuestionForm() {
-  const { ask, isWaiting } = useAssistant();
+  const { mode, ask, isWaiting } = useAssistant();
   const [question, setQuestion] = useState("");
   const canSend = question.trim() !== "" && !isWaiting;
 
@@ -27,8 +27,8 @@ export function QuestionForm() {
         value={question}
         onChange={(event) => setQuestion(event.target.value)}
         maxLength={QUESTION_MAX}
-        aria-label="Question for your AI assistant"
-        placeholder="Ask about prices or policies"
+        aria-label="Message to your AI assistant"
+        placeholder={mode === "calendar" ? "Add a shoot on Friday at 3 PM" : "Ask about prices or policies"}
         className="h-12 min-w-0 flex-1 bg-transparent px-3 outline-none placeholder:text-text-placeholder"
       />
       <button

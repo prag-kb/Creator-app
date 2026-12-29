@@ -6,6 +6,7 @@ import { meRouter } from "./me/me.routes.js";
 import { availabilityRouter } from "./availability/availability.routes.js";
 import { bookingsRouter } from "./bookings/bookings.routes.js";
 import { eventsRouter } from "./events/events.routes.js";
+import { agentRouter } from "./agent/agent.routes.js";
 import { documentsRouter } from "./documents/documents.routes.js";
 
 export const apiRouter = Router();
@@ -18,3 +19,4 @@ apiRouter.use(availabilityRouter);
 apiRouter.use(bookingsRouter);
 apiRouter.use(eventsRouter);
 apiRouter.use(documentsRouter);
+apiRouter.use(agentRouter);

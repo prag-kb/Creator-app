@@ -28,7 +28,7 @@ export function SignOutButton() {
   return (
     <div>
       {error && <ErrorText announce>{error}</ErrorText>}
-      <Button variant="outline" isPending={isLoading} onPress={handleSignOut} className="w-full">
+      <Button variant="danger" isPending={isLoading} onPress={handleSignOut} className="w-full">
         Sign out
       </Button>
     </div>
