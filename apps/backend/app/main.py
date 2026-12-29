@@ -2,6 +2,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 
+from app.account_context.routes import router as account_context_router
+from app.auth.routes import router as auth_router
 from app.config import settings
 from app.db import pool
 from app.errors import add_error_handlers, error_response
@@ -30,10 +32,15 @@ add_error_handlers(app)
 
 @app.middleware("http")
 async def check_size_and_add_headers(request: Request, call_next):
-    is_json = request.headers.get("content-type", "").startswith("application/json")
-    if is_json and int(request.headers.get("content-length", 0)) > JSON_MAX_BYTES:
+    is_json = request.headers.get("content-type", "").lower().startswith("application/json")
+    # Read it all first: answering while the browser is still sending breaks the connection.
+    if is_json and len(await request.body()) > JSON_MAX_BYTES:
         return error_response(413, "VALIDATION_FAILED", "Request body is too large.")
     response = await call_next(request)
     for name, value in SECURITY_HEADERS.items():
         response.headers.setdefault(name, value)  # a route can set its own value, as the photo route does
     return response
+
+
+app.include_router(auth_router, prefix="/api")
+app.include_router(account_context_router, prefix="/api")

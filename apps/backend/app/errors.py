@@ -31,7 +31,11 @@ def add_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     def handle_validation_error(_request, error: RequestValidationError):
-        message = error.errors()[0]["msg"].removeprefix("Value error, ")
+        first = error.errors()[0]
+        # Broken JSON gets the general message, not the parser's own.
+        if first["type"] == "json_invalid":
+            return error_response(400, "VALIDATION_FAILED", "Invalid request.")
+        message = first["msg"].removeprefix("Value error, ")
         return error_response(400, "VALIDATION_FAILED", message)
 
     # An unknown address, a wrong method, or a request that FastAPI can't read.
