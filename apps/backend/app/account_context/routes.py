@@ -7,7 +7,7 @@ from app.auth.session import CurrentUser
 from app.errors import AppError
 from app.profile.avatar import avatar_url_for
 
-router = APIRouter(prefix="/api")
+router = APIRouter()
 
 
 def to_profile(row: dict) -> ProfileSummary | None:

@@ -4,8 +4,8 @@ from app.db import query
 from app.profile.avatar import avatar_url_for
 
 
-def sign_up(client):
-    body = {"email": "aanya@example.com", "password": "Creator@123"}
+def sign_up(client, email="aanya@example.com"):
+    body = {"email": email, "password": "Creator@123"}
     return client.post("/api/auth/register", json=body).json()["user"]["id"]
 
 
@@ -46,6 +46,32 @@ def test_a_finished_account_has_a_profile_and_a_site(new_client):
     )
     avatar_url = client.get("/api/me").json()["profile"]["avatarUrl"]
     assert avatar_url == f"/api/avatars/{user_id}?v=1798538400123"
+
+
+def finish_account(user_id, first_name, username, color_id):
+    query(
+        "UPDATE users SET first_name = $2, last_name = 'Rao', username = $3, profile_completed_at = now()"
+        " WHERE id = $1",
+        [user_id, first_name, username],
+    )
+    query("INSERT INTO sites (user_id, color_id, font_id) VALUES ($1, $2, 'serif')", [user_id, color_id])
+
+
+def test_each_user_sees_only_their_own_account(new_client):
+    first, second = new_client(), new_client()
+    first_id = sign_up(first)
+    second_id = sign_up(second, "vikram@example.com")
+    finish_account(first_id, "Aanya", "aanya", "ocean")
+    finish_account(second_id, "Vikram", "vikram", "forest")
+
+    for client, user_id, username, color_id in [
+        (first, first_id, "aanya", "ocean"),
+        (second, second_id, "vikram", "forest"),
+    ]:
+        res = client.get("/api/me").json()
+        assert res["user"]["id"] == user_id
+        assert res["profile"]["username"] == username
+        assert res["site"]["colorId"] == color_id
 
 
 def test_the_avatar_address_ends_with_javascript_milliseconds():

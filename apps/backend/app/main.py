@@ -28,8 +28,6 @@ async def lifespan(_app: FastAPI):
 is_production = settings.environment == "production"
 app = FastAPI(lifespan=lifespan, openapi_url=None if is_production else "/openapi.json")
 add_error_handlers(app)
-app.include_router(auth_router)
-app.include_router(account_context_router)
 
 
 @app.middleware("http")
@@ -41,3 +39,7 @@ async def check_size_and_add_headers(request: Request, call_next):
     for name, value in SECURITY_HEADERS.items():
         response.headers.setdefault(name, value)  # a route can set its own value, as the photo route does
     return response
+
+
+app.include_router(auth_router, prefix="/api")
+app.include_router(account_context_router, prefix="/api")
