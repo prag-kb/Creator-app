@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 from pydantic import ValidationError
 
-from ai.agent import creator_calendar as agent
+from ai.agent import creator_calendar as agent_shapes
 from ai.agent.ist_time import dates_between
 from ai.agent.tool import ToolError
 from app.agent.undo_service import record_change
@@ -33,7 +33,7 @@ class RealCalendar:
         self.user_id = user_id
         self.request_id = request_id
 
-    def get_schedule(self) -> list[agent.ScheduleItem]:
+    def get_schedule(self) -> list[agent_shapes.ScheduleItem]:
         bookings = get_overview(self.user_id)
         events = events_service.get_overview(self.user_id)
         items = [
@@ -47,7 +47,12 @@ class RealCalendar:
         return sorted(items, key=lambda item: item.starts_at)
 
     def add_event(
-        self, title: str, type: agent.EventType, priority: agent.Priority, starts_at: datetime, ends_at: datetime
+        self,
+        title: str,
+        type: agent_shapes.EventType,
+        priority: agent_shapes.Priority,
+        starts_at: datetime,
+        ends_at: datetime,
     ) -> None:
         event = make_event_input(title, type, priority, starts_at, ends_at)
         self.change(lambda: events_service.add(self.user_id, event))
@@ -60,10 +65,10 @@ class RealCalendar:
         moved = make_event_input(event.title, event.type, event.priority, starts_at, ends_at)
         self.change(lambda: events_service.update(self.user_id, id, moved))
 
-    def find_free_times(self, from_date: str, to_date: str, minutes: int) -> list[agent.FreeTime]:
+    def find_free_times(self, from_date: str, to_date: str, minutes: int) -> list[agent_shapes.FreeTime]:
         slots = events_service.find_free(self.user_id, dates_between(from_date, to_date), minutes)
         return [
-            agent.FreeTime(
+            agent_shapes.FreeTime(
                 date=ist_date_string(slot.starts_at),
                 start=ist_time_string(slot.starts_at),
                 end=ist_time_string(slot.ends_at),
@@ -71,16 +76,17 @@ class RealCalendar:
             for slot in slots
         ]
 
-    def get_availability(self) -> agent.Availability:
+    def get_availability(self) -> agent_shapes.Availability:
         saved = self.saved_availability()
-        return agent.Availability(
+        return agent_shapes.Availability(
             weekly={
-                day: [agent.TimeRange(one.start, one.end) for one in ranges] for day, ranges in saved.weekly.items()
+                day: [agent_shapes.TimeRange(one.start, one.end) for one in ranges]
+                for day, ranges in saved.weekly.items()
             },
-            unavailable=[agent.DaysOff(days.id, days.from_, days.to, days.note) for days in saved.unavailable],
+            unavailable=[agent_shapes.DaysOff(days.id, days.from_, days.to, days.note) for days in saved.unavailable],
         )
 
-    def save_availability(self, availability: agent.Availability) -> None:
+    def save_availability(self, availability: agent_shapes.Availability) -> None:
         saved = self.saved_availability()
         days_off = [
             UnavailableDays(id=days.id, from_=days.from_date, to=days.to_date, note=days.note)
@@ -110,7 +116,7 @@ class RealCalendar:
 
 
 def make_event_input(
-    title: str, type: agent.EventType, priority: agent.Priority, starts_at: datetime, ends_at: datetime
+    title: str, type: agent_shapes.EventType, priority: agent_shapes.Priority, starts_at: datetime, ends_at: datetime
 ) -> EventInput:
     """Runs the checks of the website's form. The tools did most of them already, but not the one for the year."""
     try:
@@ -119,15 +125,17 @@ def make_event_input(
         raise ToolError(error.errors()[0]["msg"].removeprefix("Value error, ")) from error
 
 
-def event_item(event: CalendarEvent) -> agent.ScheduleItem:
-    return agent.ScheduleItem(event.id, "event", event.title, event.starts_at, event.ends_at, event.priority)
+def event_item(event: CalendarEvent) -> agent_shapes.ScheduleItem:
+    return agent_shapes.ScheduleItem(event.id, "event", event.title, event.starts_at, event.ends_at, event.priority)
 
 
-def call_item(call: UpcomingCall, kind: agent.ItemKind, title: str) -> agent.ScheduleItem:
+def call_item(call: UpcomingCall, kind: agent_shapes.ItemKind, title: str) -> agent_shapes.ScheduleItem:
     ends_at = call.starts_at + timedelta(minutes=call.duration_min)
-    return agent.ScheduleItem(call.id, kind, title, call.starts_at, ends_at, call.priority)
+    return agent_shapes.ScheduleItem(call.id, kind, title, call.starts_at, ends_at, call.priority)
 
 
-def item_clash(clash: Clash) -> agent.ItemClash:
+def item_clash(clash: Clash) -> agent_shapes.ItemClash:
     slot = clash.free_slot
-    return agent.ItemClash(clash.with_title, agent.TimeSlot(slot.starts_at, slot.ends_at) if slot else None)
+    return agent_shapes.ItemClash(
+        clash.with_title, agent_shapes.TimeSlot(slot.starts_at, slot.ends_at) if slot else None
+    )

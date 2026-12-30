@@ -60,7 +60,8 @@ def run_request(request: AgentRequest) -> bool:
 
 def score(request: AgentRequest, user_id: str, start: float) -> bool:
     now = datetime.now(UTC)
-    for event in request.before(now) if request.before else []:
+    events_before = request.before(now) if request.before else []
+    for event in events_before:
         events_service.add(user_id, to_event_input(event))
 
     answer = ask_agent(user_id, AgentMessage(message=request.message))
