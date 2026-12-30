@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from app.account_context.routes import router as account_context_router
 from app.auth.routes import router as auth_router
 from app.availability.routes import router as availability_router
+from app.bookings.routes import router as bookings_router
 from app.config import settings
 from app.db import pool
 from app.documents.routes import router as documents_router
@@ -50,6 +51,7 @@ async def check_size_and_add_headers(request: Request, call_next):
 app.include_router(auth_router, prefix="/api")
 app.include_router(account_context_router, prefix="/api")
 app.include_router(availability_router, prefix="/api")
+app.include_router(bookings_router, prefix="/api")
 app.include_router(documents_router, prefix="/api")
 app.include_router(events_router, prefix="/api")
 app.include_router(profile_router, prefix="/api")

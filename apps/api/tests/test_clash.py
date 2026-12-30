@@ -183,6 +183,16 @@ def test_an_event_of_thousands_of_years_fits_nowhere_and_does_not_break_the_sear
     assert find_free_slot(until_year_9998, [other], AVAILABILITY, NOW) is None
 
 
+def test_it_looks_for_30_days_and_no_longer():
+    shoot = item(at(8, "15:00"), at(8, "17:00"))
+    free_on_day_30 = with_days_off("2027-01-08", "2027-02-06")
+    opens = datetime.fromisoformat("2027-02-07T08:00:00+05:30")
+    assert find_free_slot(shoot, [], free_on_day_30, NOW).starts_at == opens
+
+    free_on_day_31 = with_days_off("2027-01-08", "2027-02-07")
+    assert find_free_slot(shoot, [], free_on_day_31, NOW) is None
+
+
 # find_free_stretches
 
 
@@ -241,6 +251,13 @@ def test_same_priority_the_later_one_waits_30_minutes_then_moves():
     just_before = moves_at - timedelta(milliseconds=1)
     assert arrange_calendar([later, EARLY], AVAILABILITY, just_before) == ([], [waiting])
     assert arrange_calendar([later, EARLY], AVAILABILITY, moves_at) == ([Move(later, SLOT_AFTER_EARLY)], [])
+
+
+def test_it_does_not_wait_when_only_one_of_the_two_in_the_way_has_the_same_priority():
+    high = item(at(8, "15:00"), at(8, "16:00"), priority="high")
+    same = item(at(8, "16:00"), at(8, "17:00"))
+    later = item(at(8, "15:00"), at(8, "17:00"), time_set_at=NOW)
+    assert arrange_calendar([high, same, later], AVAILABILITY, NOW) == ([Move(later, SLOT_AFTER_EARLY)], [])
 
 
 def test_it_waits_less_when_the_event_starts_soon():
