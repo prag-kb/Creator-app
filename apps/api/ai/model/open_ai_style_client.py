@@ -54,16 +54,27 @@ def read_answer(text: str, answer_type: Any) -> Any:
     try:
         return TypeAdapter(answer_type).validate_json(text)
     except ValidationError as error:
-        problem = describe_problems(error)
+        problem = describe_problems(error, to_model_schema(answer_type))
         raise WrongFormatError(f"The AI model gave an answer in the wrong format. {problem}") from error
 
 
-def describe_problems(error: ValidationError) -> str:
+def describe_problems(error: ValidationError, schema: dict) -> str:
     """Short lines, because the agent sends them back to the model."""
     problems = error.errors()
     if problems[0]["type"] == "json_invalid":
         return "It is not complete JSON"
-    return "\n".join(f"✖ {problem['msg']}{describe_place(problem['loc'])}" for problem in problems)
+
+    steps = schema.get("oneOf")  # only there when the model chooses one of several steps, as in the agent
+    if problems[0]["type"] in ("union_tag_not_found", "union_tag_invalid"):
+        names = " | ".join(f"'{step['properties']['tool']['const']}'" for step in steps)
+        return f"✖ Invalid discriminator value. Expected {names}\n  → at tool"
+
+    lines = []
+    for problem in problems:
+        # With several steps, Pydantic puts the name of the step in front, but that is not a place in the model's JSON.
+        path = problem["loc"][1:] if steps else problem["loc"]
+        lines.append(f"✖ {problem['msg']}{describe_place(path)}")
+    return "\n".join(lines)
 
 
 def describe_place(path: tuple) -> str:

@@ -137,6 +137,17 @@ def test_it_finds_free_times_on_each_date(service):
     ]
 
 
+def test_it_finds_the_free_times_of_every_date_in_the_order_of_the_dates(service):
+    service.add("user", SHOOT, NOW)
+    slots = service.find_free("user", ["2027-01-08", "2027-01-09", "2027-01-10"], 60, NOW)
+    assert slots == [
+        Slot(datetime(2027, 1, 8, 2, 30, tzinfo=UTC), SHOOT.starts_at),
+        Slot(SHOOT.ends_at, datetime(2027, 1, 8, 15, 30, tzinfo=UTC)),
+        Slot(datetime(2027, 1, 9, 2, 30, tzinfo=UTC), datetime(2027, 1, 9, 15, 30, tzinfo=UTC)),
+        Slot(datetime(2027, 1, 10, 2, 30, tzinfo=UTC), datetime(2027, 1, 10, 15, 30, tzinfo=UTC)),
+    ]
+
+
 def test_it_uses_the_saved_availability_and_not_the_default_one():
     repository = FakeRepository()
     repository.availability = build_default_availability(NOW)

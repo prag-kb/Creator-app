@@ -40,13 +40,13 @@ def get_overview(user_id: str, now: datetime | None = None) -> BookingsOverview:
     events_service.arrange(user_id, now)  # a call may have to move because of a clash
 
     bookings = find_open_bookings(user_id)
-    requests = [one for one in bookings if one.status == "pending" and not is_expired(one, now)]
-    upcoming = [one for one in bookings if one.status == "accepted" and not has_ended(one, now)]
+    requests = [booking for booking in bookings if booking.status == "pending" and not is_expired(booking, now)]
+    upcoming = [booking for booking in bookings if booking.status == "accepted" and not has_ended(booking, now)]
 
     return BookingsOverview(
         is_set_up=find_availability(user_id) is not None,
-        requests=[to_call_request(one) for one in requests],
-        upcoming=[to_upcoming_call(one) for one in upcoming],
+        requests=[to_call_request(booking) for booking in requests],
+        upcoming=[to_upcoming_call(booking) for booking in upcoming],
         stats=DEMO_STATS,
     )
 

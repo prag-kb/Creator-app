@@ -189,5 +189,10 @@ def test_reset_demo_adds_a_fresh_demo_once_even_when_clicked_twice(signed_in):
     assert count_bookings() == 5
 
 
+def test_confirming_the_time_of_a_request_that_is_not_accepted_yet_is_404(signed_in):
+    priya = signed_in.get(URL).json()["requests"][0]
+    assert_error(signed_in.post(f"{URL}/{priya['id']}/confirm-time"), 404, "NOT_FOUND")
+
+
 def test_confirming_the_time_of_an_unknown_booking_is_404(signed_in):
     assert_error(signed_in.post(f"{URL}/{UNKNOWN_ID}/confirm-time"), 404, "NOT_FOUND")

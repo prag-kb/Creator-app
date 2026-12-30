@@ -1,13 +1,15 @@
 """The rules of the bookings. Each test passes its own time, so no test has to wait."""
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from psycopg.errors import InvalidTextRepresentation
 
 from app.availability.defaults import build_default_availability
 from app.availability.repository import save_availability
 from app.bookings.demo_bookings import build_demo_bookings
-from app.bookings.repository import change_status, find_booking
+from app.bookings.repository import change_status, find_booking, reset_demo_bookings
 from app.bookings.schemas import DeclineInput
 from app.bookings.service import (
     accept_request,
@@ -21,6 +23,8 @@ from app.bookings.service import (
 )
 from app.db import query
 from app.errors import AppError
+from app.events.schemas import EventInput
+from app.events.setup import events_service
 
 NOW = datetime(2026, 12, 19, 6, 2, 30, tzinfo=UTC)
 AFTER_THE_DEADLINE = NOW + timedelta(hours=40, milliseconds=1)  # of Rohan's request, made 8 hours before NOW
@@ -57,6 +61,72 @@ def test_the_first_overview_adds_2_requests_and_3_upcoming_calls(user_id):
     assert overview.requests[0].other_requests_for_slot == 1
     for call in overview.requests + overview.upcoming:
         assert (call.priority, call.new_time_to_confirm) == ("normal", False)
+
+
+def test_the_demo_is_exactly_the_one_from_figma(user_id):
+    """The whole answer, so a wrong price, name, day or time format can't slip in."""
+    answer = get_overview(user_id, NOW).model_dump(mode="json", by_alias=True)
+    for call in answer["requests"] + answer["upcoming"]:
+        assert call.pop("id")
+
+    unchanged = {"booker": "fan", "priority": "normal", "newTimeToConfirm": False}
+    assert answer["requests"] == [
+        unchanged
+        | {
+            "person": {"name": "Priya Sharma", "handle": "@priya.wellness", "avatarUrl": None},
+            "mode": "video",
+            "durationMin": 30,
+            "price": 1500,
+            "startsAt": "2026-12-22T10:30:00.000Z",
+            "history": "First-time booking",
+            "fanSince": "Fan since Oct 2026",
+            "requestedAt": "2026-12-18T04:02:30.000Z",
+            "message": "Excited to chat about my wellness routine — first time booking!",
+            "fullMessage": "Excited to chat about my wellness routine — first time booking! "
+            "I’d love tips on building a morning habit.",
+            "otherRequestsForSlot": 1,
+        },
+        unchanged
+        | {
+            "person": {"name": "Rohan Mehta", "handle": "@rohan.lifts", "avatarUrl": None},
+            "mode": "voice",
+            "durationMin": 15,
+            "price": 800,
+            "startsAt": "2026-12-23T05:30:00.000Z",
+            "history": "Booked 2 calls before",
+            "fanSince": "Fan since May 2026",
+            "requestedAt": "2026-12-18T22:02:30.000Z",
+            "message": "Quick fitness Q&A, following up on your last reel.",
+            "fullMessage": "Quick fitness Q&A, following up on your last reel.",
+            "otherRequestsForSlot": 0,
+        },
+    ]
+    assert answer["upcoming"] == [
+        unchanged
+        | {
+            "person": {"name": "Kabir Singh", "handle": "@kabir.singh", "avatarUrl": None},
+            "mode": "video",
+            "durationMin": 30,
+            "price": 1500,
+            "startsAt": "2026-12-19T06:20:00.000Z",
+        },
+        unchanged
+        | {
+            "person": {"name": "Ananya Rao", "handle": "@ananya.rao", "avatarUrl": None},
+            "mode": "voice",
+            "durationMin": 15,
+            "price": 800,
+            "startsAt": "2026-12-21T12:30:00.000Z",
+        },
+        unchanged
+        | {
+            "person": {"name": "Meera Iyer", "handle": "@meera.iyer", "avatarUrl": None},
+            "mode": "video",
+            "durationMin": 30,
+            "price": 1500,
+            "startsAt": "2026-12-24T06:30:00.000Z",
+        },
+    ]
 
 
 @pytest.mark.parametrize(
@@ -183,6 +253,23 @@ def test_reset_demo_brings_the_demo_back_for_this_creator_only(user_id):
     reset = get_overview(user_id, NOW)
     assert (len(reset.requests), len(reset.upcoming)) == (2, 3)
     assert get_overview(other_user_id, NOW) == others
+
+
+def test_a_reset_that_fails_leaves_everything_as_it_was(user_id):
+    get_overview(user_id, NOW)
+    starts_at = NOW + timedelta(days=9)
+    shoot = EventInput(title="Shoot", type="shoot", starts_at=starts_at, ends_at=starts_at + timedelta(hours=1))
+    events_service.add(user_id, shoot, NOW)
+
+    def saved_rows():
+        return [query(f"SELECT * FROM {table} ORDER BY id") for table in ("users", "bookings", "events")]
+
+    before = saved_rows()
+    good, *others = build_demo_bookings(NOW)
+    # The first new booking is added, and then the database refuses the second one.
+    with pytest.raises(InvalidTextRepresentation):
+        reset_demo_bookings(user_id, NOW + timedelta(hours=1), [good, replace(others[0], mode="fax")])
+    assert saved_rows() == before
 
 
 def test_cancel_upcoming_leaves_requests_ended_calls_and_other_creators_alone(user_id):

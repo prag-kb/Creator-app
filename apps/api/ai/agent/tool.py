@@ -24,6 +24,7 @@ class Tool:
             checked = self.input_type.model_validate(tool_input)
         except ValidationError as error:
             raise ToolError(f"Wrong input. {describe_mistakes(error)}") from error
+        # ** makes each field an argument: {"date": "friday", "start": "15:00"} becomes action(date="friday", start="15:00").
         return self.action(**dict(checked))
 
 
