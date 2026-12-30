@@ -1,4 +1,4 @@
-"""The same shapes and rules as packages/shared/src/availability.ts."""
+"""The shapes and rules of packages/shared/src/availability.ts. Here, a date must also exist."""
 
 import re
 from datetime import date

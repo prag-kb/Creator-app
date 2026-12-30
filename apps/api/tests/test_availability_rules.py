@@ -125,6 +125,7 @@ def test_days_off_may_be_a_single_day():
     "changes",
     [
         {"to": "2026-12-19"},  # ends before it starts
+        {"to": "2026-12-32"},  # only the last day does not exist
         {"id": ""},
         {"id": 5},
         {"note": None},
