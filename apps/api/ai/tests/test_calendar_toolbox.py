@@ -1,10 +1,10 @@
-import json
 from dataclasses import replace
 from datetime import UTC, datetime
 from itertools import pairwise
 
 import pytest
 
+from ai.agent.calendar_agent import to_json
 from ai.agent.calendar_toolbox import CalendarToolbox, Confirmation
 from ai.agent.creator_calendar import Availability, DaysOff, FreeTime, ItemClash, ScheduleItem, TimeRange, TimeSlot
 from ai.agent.creator_words import CreatorRequest
@@ -27,6 +27,7 @@ class FakeCalendar:
 
     def __init__(self):
         self.items = [CALL]
+        self.types = []  # of the events that were added. A ScheduleItem has no type
         self.free = []
         self.availability = Availability(
             weekly={0: [TimeRange("10:00", "12:00")], 1: [], 2: [], 3: [], 4: [], 5: [], 6: []},
@@ -39,6 +40,7 @@ class FakeCalendar:
     def add_event(self, title, type, priority, starts_at, ends_at):
         event = ScheduleItem(f"real-event-id-{len(self.items)}", "event", title, starts_at, ends_at, priority)
         self.items = [*self.items, event]
+        self.types.append(type)
 
     def move_event(self, id, starts_at, ends_at):
         self.items = [
@@ -73,11 +75,7 @@ def toolbox(calendar):
 STUDIO_SHOOT = {"title": "Studio shoot", "type": "shoot", "date": "2027-01-08", "start": "15:00", "end": "17:00"}
 SHOOT = {"title": "Shoot", "type": "shoot", "start": "15:00"}
 FRIDAY = {"period": "2027-01-08 to 2027-01-08"}
-
-
-def as_text(result) -> str:
-    """The text that the model gets."""
-    return json.dumps(result, ensure_ascii=False, separators=(",", ":"))
+PLAN = {"title": "Shoot", "type": "shoot", "count": 2, "minutes": 120, "period": "2027-01-08 to 2027-01-31"}
 
 
 def test_it_adds_an_event_at_the_india_time_with_normal_priority_and_never_shows_a_real_id(calendar, toolbox):
@@ -88,10 +86,11 @@ def test_it_adds_an_event_at_the_india_time_with_normal_priority_and_never_shows
     }
     assert calendar.items[1].starts_at == datetime(2027, 1, 8, 9, 30, tzinfo=UTC)
     assert calendar.items[1].priority == "normal"
+    assert calendar.types == ["shoot"]
 
     schedule = toolbox.run("list_schedule", FRIDAY)
     assert len(schedule) == 2
-    assert "real-" not in as_text(schedule)
+    assert "real-" not in to_json(schedule)
 
 
 @pytest.mark.parametrize(
@@ -101,6 +100,12 @@ def test_it_adds_an_event_at_the_india_time_with_normal_priority_and_never_shows
         ("create_event", {**STUDIO_SHOOT, "end": "14:00"}, "end must be after"),
         ("create_event", {**STUDIO_SHOOT, "date": "2027-01-06"}, "It is now 2027-01-07"),
         ("create_event", {**STUDIO_SHOOT, "date": "2027-02-30"}, "date"),
+        ("create_event", {**STUDIO_SHOOT, "date": "2027-01-08\n"}, "date"),
+        ("create_event", {**SHOOT, "date": "friday", "minutes": "60"}, "minutes"),
+        ("find_free_times", {**FRIDAY, "minutes": "60"}, "minutes"),
+        ("plan_events", {**PLAN, "count": "2"}, "count"),
+        ("plan_events", {**PLAN, "minutes": "120"}, "minutes"),
+        ("list_schedule", {"period": "2027-01-04 to 2027-01-06"}, "Those days are over. It is now 2027-01-07"),
         ("move_event", {"name": "real-call-id", "date": "2027-01-09", "start": "10:00"}, "nothing named"),
         ("block_days", {"period": "2027-01-01 to 2027-12-31", "weekdays": []}, "at most 92 days"),
         (
@@ -150,6 +155,29 @@ def test_it_only_asks_before_cancelling_and_asks_once(calendar, toolbox):
     ]
 
 
+@pytest.mark.parametrize(
+    ("kind", "action"), [("event", "delete_event"), ("call", "cancel_call"), ("request", "decline_request")]
+)
+def test_the_yes_button_does_the_right_thing_for_each_kind(calendar, toolbox, kind, action):
+    calendar.items = [replace(CALL, kind=kind)]
+    toolbox.run("cancel", {"name": "meera"})
+    assert [one.action for one in toolbox.confirmations] == [action]
+
+
+def test_a_change_lists_every_clash_in_the_calendar(calendar, toolbox):
+    calendar.items = [replace(CALL, clash=ItemClash(with_title="Studio shoot", free_slot=None))]
+    result = toolbox.run("create_event", STUDIO_SHOOT)
+    assert [one["name"] for one in result["saved"]] == ["event-1"]
+    assert result["clashes"] == [
+        {
+            "name": "call-2",
+            "title": "Call with Meera Iyer",
+            "when": "friday 2027-01-08, 12:00 PM to 12:30 PM",
+            "clash": "Clashes with Studio shoot. It has not moved yet. There is no free time to move it to",
+        }
+    ]
+
+
 def test_it_plans_several_events_on_different_free_days_spread_over_the_period(calendar, toolbox):
     calendar.free = [
         FreeTime("2027-01-08", "08:00", "21:00"),
@@ -158,31 +186,55 @@ def test_it_plans_several_events_on_different_free_days_spread_over_the_period(c
         FreeTime("2027-01-10", "08:00", "21:00"),
         FreeTime("2027-01-11", "08:00", "21:00"),
     ]
-    plan = {"title": "Shoot", "type": "shoot", "minutes": 120, "period": "2027-01-08 to 2027-01-31"}
-
-    result = toolbox.run("plan_events", {**plan, "count": 2})
+    result = toolbox.run("plan_events", PLAN)
     assert (result["asked"], result["added"]) == (2, 2)
     assert [one["when"] for one in result["saved"]] == [
         "friday 2027-01-08, 8:00 AM to 10:00 AM",
         "sunday 2027-01-10, 8:00 AM to 10:00 AM",
     ]
-    result = toolbox.run("plan_events", {**plan, "count": 8})
+    result = toolbox.run("plan_events", {**PLAN, "type": "blocked", "count": 8})
     assert (result["asked"], result["added"]) == (8, 4)
+    assert calendar.types == ["shoot"] * 2 + ["blocked"] * 4
 
 
 def test_it_blocks_only_the_chosen_weekdays_and_says_what_is_still_booked_on_them(calendar, toolbox):
-    result = toolbox.run("block_days", {"period": "2027-01-08 to 2027-01-17", "weekdays": ["friday", "saturday"]})
+    result = toolbox.run(
+        "block_days", {"period": "2027-01-08 to 2027-01-17", "weekdays": ["friday", "saturday"], "note": " Goa "}
+    )
     # The 16th was already a day off.
     assert result["daysOff"] == ["2027-01-08", "2027-01-09", "2027-01-15"]
     assert [one["title"] for one in result["stillBookedOnThoseDays"]] == ["Call with Meera Iyer"]
-    assert len(calendar.availability.unavailable) == 4
+    trip, *added = calendar.availability.unavailable
+    assert trip.id == "trip"
+    assert [(off.from_date, off.to_date, off.note) for off in added] == [(day, day, "Goa") for day in result["daysOff"]]
+    assert len({off.id for off in added}) == 3
 
 
 def test_it_clears_the_hours_on_a_weekday_and_leaves_the_others(calendar, toolbox):
-    toolbox.run("set_weekly_hours", {"weekdays": ["monday"], "ranges": [{"start": "10:00", "end": "13:00"}]})
-    toolbox.run("set_weekly_hours", {"weekdays": ["sunday"], "ranges": []})
+    ranges = [{"start": "10:00", "end": "13:00"}]
+    changed = toolbox.run("set_weekly_hours", {"weekdays": ["monday"], "ranges": ranges})
+    assert changed == {"saved": "every week", "weekdays": ["monday"], "ranges": ranges}
+    cleared = toolbox.run("set_weekly_hours", {"weekdays": ["sunday"], "ranges": []})
+    assert cleared == {"saved": "every week", "weekdays": ["sunday"], "ranges": "off"}
     assert calendar.availability.weekly[0] == []
     assert calendar.availability.weekly[1] == [TimeRange("10:00", "13:00")]
+
+
+def test_weekday_means_monday_to_friday(calendar, toolbox):
+    toolbox.run("set_weekly_hours", {"weekdays": ["weekday"], "ranges": [{"start": "10:00", "end": "13:00"}]})
+    weekly = calendar.availability.weekly
+    assert [weekly[day] for day in range(1, 6)] == [[TimeRange("10:00", "13:00")]] * 5
+    assert (weekly[0], weekly[6]) == ([TimeRange("10:00", "12:00")], [])
+
+
+def test_it_shows_at_most_20_free_times(calendar, toolbox):
+    calendar.free = [FreeTime("2027-01-08", "08:00", "21:00")] * 21
+    assert len(toolbox.run("find_free_times", {**FRIDAY, "minutes": 60})) == 20
+
+
+def test_a_name_may_have_a_capital(toolbox):
+    toolbox.run("create_event", STUDIO_SHOOT)
+    assert toolbox.run("cancel", {"name": "Event-1"})["title"] == "Studio shoot"
 
 
 def test_it_accepts_a_weekday_instead_of_a_date_and_refuses_a_date_that_does_not_exist(toolbox):
@@ -261,18 +313,18 @@ def test_the_model_reads_the_same_text_as_before(calendar, toolbox):
     slot = TimeSlot(datetime(2027, 1, 9, 3, 30, tzinfo=UTC), datetime(2027, 1, 9, 4, 0, tzinfo=UTC))
     clash = ItemClash(with_title="Shoot at ₹500", free_slot=slot)
     calendar.items = [replace(CALL, priority="high", clash=clash)]
-    assert as_text(toolbox.run("list_schedule", {})) == (
+    assert to_json(toolbox.run("list_schedule", {})) == (
         '[{"name":"call-1","title":"Call with Meera Iyer","when":"friday 2027-01-08, 12:00 PM to 12:30 PM",'
         '"priority":"high","clash":"Clashes with Shoot at ₹500. It has not moved yet. If the creator changes nothing '
         'in 30 minutes, it moves to saturday 2027-01-09, 9:00 AM to 9:30 AM"}]'
     )
-    assert as_text(toolbox.run("get_availability", {})) == (
+    assert to_json(toolbox.run("get_availability", {})) == (
         '{"weeklyHours":{"sunday":[{"start":"10:00","end":"12:00"}],"monday":[],"tuesday":[],"wednesday":[],'
         '"thursday":[],"friday":[],"saturday":[]},'
         '"daysOff":[{"from":"2027-01-16","to":"2027-01-16","note":"Travelling"}]}'
     )
     calendar.free = [FreeTime("2027-01-08", "08:00", "21:00")]
-    assert as_text(toolbox.run("find_free_times", {"period": "friday", "minutes": 60})) == (
+    assert to_json(toolbox.run("find_free_times", {"period": "friday", "minutes": 60})) == (
         '[{"weekday":"friday","date":"2027-01-08","start":"08:00","end":"21:00"}]'
     )
 

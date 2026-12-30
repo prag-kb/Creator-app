@@ -1,8 +1,9 @@
 import json
+from typing import Annotated, Literal
 
 import httpx
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ai.model.llm_client import ChatMessage, ModelReply, Prompt
 from ai.model.open_ai_style_client import OpenAiStyleClient
@@ -112,6 +113,35 @@ def test_the_error_says_what_is_wrong(answer_with):
     answer_with(model_writes('{"answer": "Hel'))
     with pytest.raises(WrongFormatError, match="It is not complete JSON"):
         ask()
+
+
+class AddStep(BaseModel):
+    tool: Literal["add"]
+    input: Greeting
+
+
+class StopStep(BaseModel):
+    tool: Literal["stop"]
+
+
+@pytest.mark.parametrize(
+    ("content", "problem"),
+    [
+        # Without a tool, or with an unknown one, the model gets the list again.
+        ("{}", "✖ Invalid discriminator value. Expected 'add' | 'stop'\n  → at tool"),
+        ('{"tool": "sing"}', "✖ Invalid discriminator value. Expected 'add' | 'stop'\n  → at tool"),
+        # The place is where it is in the JSON of the model, so without the name of the tool in front.
+        ('{"tool": "add", "input": {"answer": 5}}', "✖ Input should be a valid string\n  → at input.answer"),
+        ('{"tool": "add"}', "✖ Field required\n  → at input"),
+        ("5", "✖ Input should be an object"),
+    ],
+)
+def test_the_error_is_clear_when_the_model_can_choose_a_step(answer_with, content, problem):
+    answer_with(model_writes(content))
+    step_type = Annotated[AddStep | StopStep, Field(discriminator="tool")]
+    with pytest.raises(WrongFormatError) as error:
+        client.ask(Prompt(instructions="Be short", message="Hi"), step_type)
+    assert str(error.value) == f"The AI model gave an answer in the wrong format. {problem}"
 
 
 @pytest.mark.parametrize("problem", [httpx.ConnectError("refused"), httpx.ReadTimeout("too slow")])

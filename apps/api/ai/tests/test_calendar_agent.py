@@ -24,7 +24,10 @@ def answer(text: str) -> str:
 
 
 class FakeLlm:
-    """Writes the steps we choose, one after the other. An error in the list is raised."""
+    """Writes the steps we choose, one after the other. An error in the list is raised.
+
+    A pair is a text that the model wrote, and the error it led to.
+    """
 
     def __init__(self, steps: list):
         self.steps = steps
@@ -33,6 +36,9 @@ class FakeLlm:
     def ask(self, prompt, answer_type, on_reply=None):
         step = self.steps[len(self.prompts)]
         self.prompts.append(prompt)
+        if isinstance(step, tuple):
+            written, step = step
+            on_reply(ModelReply(text=written, tokens=100))
         if isinstance(step, Exception):
             raise step
         on_reply(ModelReply(text=step, tokens=100))
@@ -89,6 +95,28 @@ def test_it_lets_the_model_correct_a_step_in_the_wrong_format(toolbox):
     llm, result = run_with(toolbox, [WrongFormatError("title is missing"), add("Shoot"), answer("Done.")])
     assert (result.reply, result.rounds) == ("Done.", 3)
     assert llm.prompts[1].message == "This step could not be used. title is missing"
+
+
+def test_the_wrong_step_stays_in_the_conversation(toolbox):
+    llm, result = run_with(toolbox, [("add a shoot", WrongFormatError("not JSON")), add("Shoot"), answer("Done.")])
+    wrong_turn = [ChatMessage("user", "Add a shoot"), ChatMessage("assistant", "add a shoot")]
+    assert llm.prompts[1].earlier == wrong_turn
+    assert llm.prompts[2].earlier == [
+        *wrong_turn,
+        ChatMessage("user", "This step could not be used. not JSON"),
+        ChatMessage("assistant", add("Shoot")),
+    ]
+    assert result.tokens == 300  # a wrong step costs tokens too
+
+
+def test_a_round_without_a_text_does_not_repeat_the_text_of_the_round_before(toolbox):
+    llm, _ = run_with(toolbox, [add("Shoot"), WrongFormatError("no text"), answer("Done.")])
+    assert llm.prompts[2].earlier[-1] == ChatMessage("assistant", "")
+
+
+def test_the_model_can_read_every_sign_in_a_result(toolbox):
+    llm, _ = run_with(toolbox, [add("Shoot for ₹500 – “café”"), answer("Done.")])
+    assert llm.prompts[1].message == 'Result: {"saved":"Shoot for ₹500 – “café”"}'
 
 
 def test_it_stops_after_8_rounds(toolbox):
@@ -159,6 +187,12 @@ def test_it_corrects_a_year_that_is_clearly_wrong():
     assert read_day("2026-12-20", NOW) == "2026-12-20"  # last week stays, and the tool says that it is over
     assert read_period("2026-01-05 to 2026-01-09", NOW) == ("2027-01-05", "2027-01-09")
     assert read_period("2026-12-30 to 2026-01-02", NOW) == ("2026-12-30", "2027-01-02")
+
+
+def test_a_year_is_wrong_when_the_date_is_183_days_ago_or_more():
+    # 183 days before 28 December is 28 June.
+    assert read_day("2026-06-29", NOW) == "2026-06-29"
+    assert read_day("2026-06-28", NOW) == "2027-06-28"
 
 
 def test_29_february_becomes_1_march_when_the_corrected_year_does_not_have_it():

@@ -41,6 +41,7 @@ class CalendarToolbox:
     """The agent's tools for one request. Make a new one for each request.
 
     make_tools lists what the model can choose. Below it, each tool has a function with the same name.
+    A new tool needs three things: its input shape in tool_inputs.py, a Tool in make_tools, and that function.
     """
 
     def __init__(self, calendar: CreatorCalendar, now: datetime | None = None, request: CreatorRequest | None = None):
