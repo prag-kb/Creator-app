@@ -1,6 +1,7 @@
-"""The same shapes and rules as packages/shared/src/availability.ts."""
+"""The shapes and rules of packages/shared/src/availability.ts. Here, a date must also exist."""
 
 import re
+from datetime import date
 from itertools import pairwise
 from typing import Annotated, Literal
 
@@ -27,9 +28,10 @@ def check_time_of_day(time: str) -> str:
 
 
 def check_date(day: str) -> str:
-    """ "YYYY-MM-DD". Only the shape is checked, as before."""
+    """ "YYYY-MM-DD", for a day that exists."""
     if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day):
         raise ValueError("A date must look like 2026-12-31.")
+    date.fromisoformat(day)  # raises a ValueError for a day such as 31 February
     return day
 
 
