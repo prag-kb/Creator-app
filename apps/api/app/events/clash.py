@@ -82,7 +82,10 @@ def decide_clash(a: CalendarItem, b: CalendarItem) -> Decision:
         a_keeps = (a.time_set_at, a.id) < (b.time_set_at, b.id)
     else:
         a_keeps = RANK[a.priority] > RANK[b.priority]
-    return Decision(keeps=a, moves=b, is_tie=is_tie) if a_keeps else Decision(keeps=b, moves=a, is_tie=is_tie)
+
+    if a_keeps:
+        return Decision(keeps=a, moves=b, is_tie=is_tie)
+    return Decision(keeps=b, moves=a, is_tie=is_tie)
 
 
 def find_free_slot(
@@ -111,6 +114,7 @@ def push_past_clashes(item: CalendarItem, start: datetime, calendar: list[Calend
     """The first time from `start` on where the item clashes with nothing."""
     length = whole_minutes(item.ends_at - item.starts_at)
     moved = replace(item, starts_at=start, ends_at=start + length)
+    # := gives the list a name and also checks it: the loop ends when nothing clashes any more.
     while clashes := find_clashes(moved, calendar):
         start = max(clash.ends_at for clash in clashes) + BREAK
         moved = replace(item, starts_at=start, ends_at=start + length)
@@ -145,7 +149,9 @@ def find_free_stretches(
 def next_quarter(at: datetime) -> datetime:
     """Rounds up to 15 minutes. A time that is already on a quarter stays."""
     past_the_quarter = (at - START_OF_COUNTING) % QUARTER
-    return at + QUARTER - past_the_quarter if past_the_quarter else at
+    if past_the_quarter:
+        return at + QUARTER - past_the_quarter
+    return at
 
 
 def arrange_calendar(

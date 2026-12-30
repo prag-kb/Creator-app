@@ -4,6 +4,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from app.availability.defaults import build_default_availability
+from app.availability.schemas import Availability, UnavailableDays
 from app.errors import AppError
 from app.events.clash import CalendarItem, Slot
 from app.events.schemas import CalendarEvent, EventInput
@@ -14,6 +16,7 @@ class FakeRepository:
     def __init__(self):
         self.events: list[CalendarEvent] = []
         self.time_set_at: dict[str, datetime] = {}  # by event id
+        self.availability: Availability | None = None
 
     def find_events(self, user_id, now):
         return list(self.events)
@@ -33,7 +36,7 @@ class FakeRepository:
         ]
 
     def find_availability(self, user_id):
-        return None
+        return self.availability
 
     def add_event(self, user_id, event, now):
         event_id = str(len(self.events) + 1)
@@ -132,3 +135,15 @@ def test_it_finds_free_times_on_each_date(service):
     assert slots == [
         Slot(datetime(2027, 1, 8, 2, 30, tzinfo=UTC), datetime(2027, 1, 8, 9, 30, tzinfo=UTC)),
     ]
+
+
+def test_it_uses_the_saved_availability_and_not_the_default_one():
+    repository = FakeRepository()
+    repository.availability = build_default_availability(NOW)
+    repository.availability.unavailable = [UnavailableDays(id="1", from_="2027-01-08", to="2027-01-08", note="")]
+    service = EventsService(repository)
+
+    assert service.find_free("user", ["2027-01-08"], 60, NOW) == []
+    service.add("user", SHOOT, NOW)
+    [clash] = service.add("user", DENTIST, NOW).clashes
+    assert clash.free_slot.starts_at == datetime(2027, 1, 9, 2, 30, tzinfo=UTC)  # 8 AM the next day

@@ -7,6 +7,7 @@ from app.db import query
 from app.schemas import to_js_time
 
 URL = "/api/events"
+BOOKINGS_URL = "/api/bookings"
 UNKNOWN_ID = "00000000-0000-7000-8000-000000000000"
 
 
@@ -177,7 +178,6 @@ def test_changing_the_time_puts_it_at_the_end_of_the_queue(signed_in):
     assert (clash["title"], clash["withTitle"]) == ("Studio shoot", "Dentist")
 
 
-# The old test loads /api/bookings at the same time. Step 6 adds that one.
 def test_an_unanswered_clash_is_settled_once_even_with_two_page_loads(signed_in):
     event = shoot()
     signed_in.post(URL, json=event)
@@ -185,15 +185,64 @@ def test_an_unanswered_clash_is_settled_once_even_with_two_page_loads(signed_in)
     query("UPDATE events SET time_set_at = time_set_at - interval '31 minutes'")
 
     with ThreadPoolExecutor() as threads:
-        list(threads.map(signed_in.get, [URL, URL]))
+        list(threads.map(signed_in.get, [BOOKINGS_URL, URL]))
     after = signed_in.get(URL).json()
     assert after["clashes"] == []
     [dentist] = [one for one in after["events"] if one["title"] == "Dentist"]
-    assert dentist == dentist | clash["freeSlot"] | {"movedFrom": event["startsAt"]}
+    assert dentist["startsAt"] == clash["freeSlot"]["startsAt"]
+    assert dentist["endsAt"] == clash["freeSlot"]["endsAt"]
+    assert dentist["movedFrom"] == event["startsAt"]
+
+
+def test_reset_demo_deletes_the_events_of_this_creator_only(new_client, signed_in):
+    other = sign_up(new_client(), "other@example.com")
+    others = other.post(URL, json=shoot()).json()
+    signed_in.post(URL, json=shoot())
+    signed_in.post(f"{BOOKINGS_URL}/reset-demo")
+    assert signed_in.get(URL).json() == {"events": [], "clashes": []}
+    assert other.get(URL).json() == others
+
+
+def find_call(overview, call_id):
+    [call] = [one for one in overview["upcoming"] if one["id"] == call_id]
+    return call
+
+
+def hours_after(js_time, hours):
+    return to_js_time(datetime.fromisoformat(js_time) + timedelta(hours=hours))
+
+
+def test_a_high_priority_event_moves_a_booked_call_which_then_needs_a_new_yes(new_client, signed_in):
+    upcoming = signed_in.get(BOOKINGS_URL).json()["upcoming"]
+    [meera] = [call for call in upcoming if call["person"]["name"] == "Meera Iyer"]
+    end = hours_after(meera["startsAt"], 1)
+    added = signed_in.post(URL, json=shoot(priority="high", startsAt=meera["startsAt"], endsAt=end)).json()
+    assert added["events"][0]["startsAt"] == meera["startsAt"]
+
+    moved = find_call(signed_in.get(BOOKINGS_URL).json(), meera["id"])
+    assert moved["newTimeToConfirm"] is True
+    assert moved["startsAt"] >= end
+
+    confirm = f"{BOOKINGS_URL}/{meera['id']}/confirm-time"
+    other = sign_up(new_client(), "other@example.com")
+    assert other.post(confirm).status_code == 404
+    confirmed = signed_in.post(confirm)
+    assert confirmed.status_code == 200
+    assert find_call(confirmed.json(), meera["id"]) == moved | {"newTimeToConfirm": False}
+
+
+def test_accepting_a_request_over_a_high_priority_event_moves_the_call_too(signed_in):
+    priya = signed_in.get(BOOKINGS_URL).json()["requests"][0]
+    end = hours_after(priya["startsAt"], 0.5)
+    signed_in.post(URL, json=shoot(priority="high", startsAt=priya["startsAt"], endsAt=end))
+    accepted = signed_in.post(f"{BOOKINGS_URL}/{priya['id']}/accept").json()
+    call = find_call(accepted, priya["id"])
+    assert call["newTimeToConfirm"] is True
+    assert call["startsAt"] != priya["startsAt"]
 
 
 def add_call(status="accepted"):
-    """A call at the time of the shoot, straight into the table. The bookings feature comes in step 6."""
+    """A call at the time of the shoot, straight into the table."""
     [row] = query(
         """INSERT INTO bookings (creator_id, booker, person_name, person_handle, history, fan_since, mode, duration_min,
                                  price, starts_at, requested_at, message, full_message, status)

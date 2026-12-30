@@ -112,6 +112,13 @@ def test_it_reads_a_row_saved_by_the_old_api(new_client):
     assert client.get(URL).json() == BODY
 
 
+def test_the_first_save_sets_bookings_up(new_client):
+    client = signed_in(new_client)
+    assert client.get("/api/bookings").json()["isSetUp"] is False
+    client.put(URL, json=client.get(URL).json())
+    assert client.get("/api/bookings").json()["isSetUp"] is True
+
+
 def test_a_second_save_replaces_the_first(new_client):
     client = signed_in(new_client)
     client.put(URL, json=BODY)

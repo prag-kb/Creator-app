@@ -58,7 +58,11 @@ class EventsService:
         now = now or datetime.now(UTC)
         calendar = self.repository.find_calendar(user_id, now)
         availability = self.find_availability(user_id, now)
-        return [slot for day in dates for slot in find_free_stretches(day, minutes, calendar, availability, now)]
+
+        slots = []
+        for day in dates:
+            slots.extend(find_free_stretches(day, minutes, calendar, availability, now))
+        return slots
 
     def arrange(self, user_id: str, now: datetime | None = None) -> list[Clash]:
         """Moves what has to move, and returns the clashes that wait for the creator."""
