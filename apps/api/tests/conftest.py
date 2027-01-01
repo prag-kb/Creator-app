@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import pytest
@@ -6,12 +5,15 @@ from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 
 load_dotenv(Path(__file__).parent.parent / ".env.test", override=True)  # before any import from app
-if "test" not in os.environ["DATABASE_URL"].rsplit("/", 1)[-1]:
-    raise SystemExit("The tests empty the database, so its name must contain 'test'.")
 
+from app.config import settings
 from app.db import pool, query
 from app.main import app
 from app.rate_limits import limiter
+
+# Checks the address the app really uses. If something imported the app before the line above, that is still .env.
+if "test" not in settings.database_url.rsplit("/", 1)[-1]:
+    raise SystemExit("The tests empty the database, so its name must contain 'test'.")
 
 TABLES = (
     "users, sessions, otp_codes, password_resets, avatars, sites, bookings, events, availability, document_passages"
